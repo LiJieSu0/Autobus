@@ -1,0 +1,399 @@
+{
+ "fixtures": [
+  {
+   "file": "shared__loading__connecting.png",
+   "expected_scene": "loading",
+   "anchor": "loading.connecting"
+  },
+  {
+   "file": "shared__loading__waiting.png",
+   "expected_scene": "loading",
+   "anchor": "loading.waiting"
+  },
+  {
+   "file": "shared__loading__waiting_2.png",
+   "expected_scene": "loading",
+   "anchor": "loading.waiting_2"
+  },
+  {
+   "file": "shared__lobby__drive.png",
+   "expected_scene": "lobby",
+   "anchor": "lobby.drive"
+  },
+  {
+   "file": "shared__lobby__window.png",
+   "expected_scene": "lobby",
+   "anchor": "lobby.window"
+  },
+  {
+   "file": "shared__lobby__enkephalin_box.png",
+   "expected_scene": "lobby",
+   "anchor": "lobby.enkephalin_box"
+  },
+  {
+   "file": "shared__lobby__inferno_bus.png",
+   "expected_scene": "lobby",
+   "anchor": "lobby.inferno_bus"
+  },
+  {
+   "file": "en__md_entry__mirror_dungeons.png",
+   "expected_scene": "md_entry",
+   "anchor": "md_entry.mirror_dungeons"
+  },
+  {
+   "file": "shared__md_entry__enter_mirror.png",
+   "expected_scene": "md_entry",
+   "anchor": "md_entry.enter_mirror"
+  },
+  {
+   "file": "en__md_entry__enter.png",
+   "expected_scene": "md_entry",
+   "anchor": "md_entry.enter"
+  },
+  {
+   "file": "en__md_entry__resume.png",
+   "expected_scene": "md_entry",
+   "anchor": "md_entry.resume"
+  },
+  {
+   "file": "shared__starlight__enter.png",
+   "expected_scene": "starlight",
+   "anchor": "starlight.enter"
+  },
+  {
+   "file": "shared__starlight__coins.png",
+   "expected_scene": "starlight",
+   "anchor": "starlight.coins"
+  },
+  {
+   "file": "shared__starlight__confirm.png",
+   "expected_scene": "starlight",
+   "anchor": "starlight.confirm"
+  },
+  {
+   "file": "shared__team__select_stars.png",
+   "expected_scene": "team_select",
+   "anchor": "team.select_stars"
+  },
+  {
+   "file": "en__team__select_confirm.png",
+   "expected_scene": "team_select",
+   "anchor": "team.select_confirm"
+  },
+  {
+   "file": "shared__team__identify.png",
+   "expected_scene": "team_select",
+   "anchor": "team.identify"
+  },
+  {
+   "file": "en__team__to_battle.png",
+   "expected_scene": "team_select",
+   "anchor": "team.to_battle"
+  },
+  {
+   "file": "en__init_gift__confirm.png",
+   "expected_scene": "init_gift",
+   "anchor": "init_gift.confirm"
+  },
+  {
+   "file": "en__init_gift__burn.png",
+   "expected_scene": "init_gift",
+   "anchor": "init_gift.burn"
+  },
+  {
+   "file": "en__init_gift__bleed.png",
+   "expected_scene": "init_gift",
+   "anchor": "init_gift.bleed"
+  },
+  {
+   "file": "en__init_gift__tremor.png",
+   "expected_scene": "init_gift",
+   "anchor": "init_gift.tremor"
+  },
+  {
+   "file": "en__init_gift__rupture.png",
+   "expected_scene": "init_gift",
+   "anchor": "init_gift.rupture"
+  },
+  {
+   "file": "en__init_gift__sinking.png",
+   "expected_scene": "init_gift",
+   "anchor": "init_gift.sinking"
+  },
+  {
+   "file": "en__init_gift__poise.png",
+   "expected_scene": "init_gift",
+   "anchor": "init_gift.poise"
+  },
+  {
+   "file": "en__init_gift__charge.png",
+   "expected_scene": "init_gift",
+   "anchor": "init_gift.charge"
+  },
+  {
+   "file": "en__init_gift__slash.png",
+   "expected_scene": "init_gift",
+   "anchor": "init_gift.slash"
+  },
+  {
+   "file": "en__init_gift__pierce.png",
+   "expected_scene": "init_gift",
+   "anchor": "init_gift.pierce"
+  },
+  {
+   "file": "en__init_gift__blunt.png",
+   "expected_scene": "init_gift",
+   "anchor": "init_gift.blunt"
+  },
+  {
+   "file": "shared__theme_pack__feature.png",
+   "expected_scene": "theme_pack",
+   "anchor": "theme_pack.feature"
+  },
+  {
+   "file": "shared__theme_pack__setting.png",
+   "expected_scene": "theme_pack",
+   "anchor": "theme_pack.setting"
+  },
+  {
+   "file": "shared__map__legend.png",
+   "expected_scene": "map",
+   "anchor": "map.legend"
+  },
+  {
+   "file": "shared__map__floor_title.png",
+   "expected_scene": "map",
+   "anchor": "map.floor_title"
+  },
+  {
+   "file": "shared__battle__win_rate.png",
+   "expected_scene": "battle_select",
+   "anchor": "battle.win_rate"
+  },
+  {
+   "file": "shared__battle__more_information.png",
+   "expected_scene": "battle_select",
+   "anchor": "battle.more_information"
+  },
+  {
+   "file": "shared__battle__turn.png",
+   "expected_scene": "battle_select",
+   "anchor": "battle.turn"
+  },
+  {
+   "file": "shared__battle__pause.png",
+   "expected_scene": "battle_active",
+   "anchor": "battle.pause"
+  },
+  {
+   "file": "shared__battle__finish_confirm.png",
+   "expected_scene": "battle_result",
+   "anchor": "battle.finish_confirm"
+  },
+  {
+   "file": "shared__defeat__dead_all_confirm.png",
+   "expected_scene": "defeat",
+   "anchor": "defeat.dead_all_confirm"
+  },
+  {
+   "file": "en__event__choices.png",
+   "expected_scene": "event",
+   "anchor": "event.choices"
+  },
+  {
+   "file": "en__event__commence.png",
+   "expected_scene": "event",
+   "anchor": "event.commence"
+  },
+  {
+   "file": "en__event__commence_battle.png",
+   "expected_scene": "event",
+   "anchor": "event.commence_battle"
+  },
+  {
+   "file": "en__event__continue.png",
+   "expected_scene": "event",
+   "anchor": "event.continue"
+  },
+  {
+   "file": "en__event__proceed.png",
+   "expected_scene": "event",
+   "anchor": "event.proceed"
+  },
+  {
+   "file": "shared__event__skip.png",
+   "expected_scene": "event",
+   "anchor": "event.skip"
+  },
+  {
+   "file": "shared__event__check_feature.png",
+   "expected_scene": "event",
+   "anchor": "event.check_feature"
+  },
+  {
+   "file": "shared__shop__coins.png",
+   "expected_scene": "shop",
+   "anchor": "shop.coins"
+  },
+  {
+   "file": "en__shop__leave.png",
+   "expected_scene": "shop",
+   "anchor": "shop.leave"
+  },
+  {
+   "file": "en__shop__purchase.png",
+   "expected_scene": "shop",
+   "anchor": "shop.purchase"
+  },
+  {
+   "file": "en__shop__power_up.png",
+   "expected_scene": "shop",
+   "anchor": "shop.power_up"
+  },
+  {
+   "file": "en__shop__fuse.png",
+   "expected_scene": "shop",
+   "anchor": "shop.fuse"
+  },
+  {
+   "file": "shared__shop__refresh.png",
+   "expected_scene": "shop",
+   "anchor": "shop.refresh"
+  },
+  {
+   "file": "shared__rest__heal_sinner.png",
+   "expected_scene": "rest",
+   "anchor": "rest.heal_sinner"
+  },
+  {
+   "file": "shared__rest__heal_all.png",
+   "expected_scene": "rest",
+   "anchor": "rest.heal_all"
+  },
+  {
+   "file": "en__rest__return.png",
+   "expected_scene": "rest",
+   "anchor": "rest.return"
+  },
+  {
+   "file": "en__reward__select_card.png",
+   "expected_scene": "reward_card",
+   "anchor": "reward.select_card"
+  },
+  {
+   "file": "en__gift__acquire_select.png",
+   "expected_scene": "gift_get",
+   "anchor": "gift.acquire_select"
+  },
+  {
+   "file": "en__gift__refuse.png",
+   "expected_scene": "gift_get",
+   "anchor": "gift.refuse"
+  },
+  {
+   "file": "shared__gift__box.png",
+   "expected_scene": "gift_get",
+   "anchor": "gift.box"
+  },
+  {
+   "file": "shared__gift__get_confirm.png",
+   "expected_scene": "gift_get",
+   "anchor": "gift.get_confirm"
+  },
+  {
+   "file": "shared__gift__get_title.png",
+   "expected_scene": "gift_get",
+   "anchor": "gift.get_title"
+  },
+  {
+   "file": "shared__settle__battle_statistics.png",
+   "expected_scene": "settlement",
+   "anchor": "settle.battle_statistics"
+  },
+  {
+   "file": "shared__settle__claim_rewards.png",
+   "expected_scene": "settlement",
+   "anchor": "settle.claim_rewards"
+  },
+  {
+   "file": "shared__settle__claim_confirm.png",
+   "expected_scene": "settlement",
+   "anchor": "settle.claim_confirm"
+  },
+  {
+   "file": "shared__settle__complete_100.png",
+   "expected_scene": "settlement",
+   "anchor": "settle.complete_100"
+  },
+  {
+   "file": "shared__settle__rewards_acquired.png",
+   "expected_scene": "settlement",
+   "anchor": "settle.rewards_acquired"
+  },
+  {
+   "file": "en__settle__use_enkephalin.png",
+   "expected_scene": "settlement",
+   "anchor": "settle.use_enkephalin"
+  },
+  {
+   "file": "en__settle__claim_forfeit.png",
+   "expected_scene": "settlement",
+   "anchor": "settle.claim_forfeit"
+  },
+  {
+   "file": "shared__mirror_menu__to_window.png",
+   "expected_scene": "mirror_menu",
+   "anchor": "mirror_menu.to_window"
+  },
+  {
+   "file": "shared__mirror_menu__forfeit.png",
+   "expected_scene": "mirror_menu",
+   "anchor": "mirror_menu.forfeit"
+  },
+  {
+   "file": "shared__mirror_menu__confirm.png",
+   "expected_scene": "mirror_menu",
+   "anchor": "mirror_menu.confirm"
+  },
+  {
+   "file": "en__popup__notification_close.png",
+   "expected_scene": "popup",
+   "anchor": "popup.notification_close"
+  },
+  {
+   "file": "shared__popup__renew_confirm.png",
+   "expected_scene": "popup",
+   "anchor": "popup.renew_confirm"
+  },
+  {
+   "file": "shared__popup__update_confirm.png",
+   "expected_scene": "popup",
+   "anchor": "popup.update_confirm"
+  },
+  {
+   "file": "shared__popup__update_close.png",
+   "expected_scene": "popup",
+   "anchor": "popup.update_close"
+  },
+  {
+   "file": "shared__popup__only_option.png",
+   "expected_scene": "popup",
+   "anchor": "popup.only_option"
+  },
+  {
+   "file": "shared__popup__enkephalin_confirm.png",
+   "expected_scene": "popup",
+   "anchor": "popup.enkephalin_confirm"
+  },
+  {
+   "file": "shared__popup__enkephalin_cancel.png",
+   "expected_scene": "popup",
+   "anchor": "popup.enkephalin_cancel"
+  },
+  {
+   "file": "en__popup__use_lunacy.png",
+   "expected_scene": "popup",
+   "anchor": "popup.use_lunacy"
+  }
+ ]
+}

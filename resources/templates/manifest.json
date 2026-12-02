@@ -1,0 +1,3448 @@
+{
+ "version": 1,
+ "base_size": [
+  1920,
+  1080
+ ],
+ "scale_from_source": 0.75,
+ "source": {
+  "project": "AhabAssistantLimbusCompany",
+  "url": "https://github.com/KIYI671/AhabAssistantLimbusCompany",
+  "commit": "ad2700b3db1dc1ca401775781a69dbfcc0f39e42",
+  "license": "AGPL-3.0"
+ },
+ "templates": {
+  "loading.connecting": {
+   "language": "shared",
+   "category": "loading",
+   "file": "shared/loading/connecting.png",
+   "source": "assets/images/default/share/base/connecting_assets.png",
+   "source_size": [
+    2560,
+    1440
+   ],
+   "element_size": [
+    336,
+    62
+   ],
+   "masked": true,
+   "threshold": 0.8,
+   "roi": [
+    1531,
+    40,
+    343,
+    138
+   ]
+  },
+  "loading.waiting": {
+   "language": "shared",
+   "category": "loading",
+   "file": "shared/loading/waiting.png",
+   "source": "assets/images/default/share/base/waiting_assets.png",
+   "source_size": [
+    2560,
+    1440
+   ],
+   "element_size": [
+    97,
+    46
+   ],
+   "masked": true,
+   "threshold": 0.8,
+   "roi": [
+    1357,
+    950,
+    164,
+    125
+   ]
+  },
+  "loading.waiting_2": {
+   "language": "shared",
+   "category": "loading",
+   "file": "shared/loading/waiting_2.png",
+   "source": "assets/images/default/share/base/waiting_2_assets.png",
+   "source_size": [
+    2560,
+    1440
+   ],
+   "element_size": [
+    72,
+    55
+   ],
+   "masked": true,
+   "threshold": 0.8,
+   "roi": [
+    1732,
+    947,
+    145,
+    132
+   ]
+  },
+  "lobby.drive": {
+   "language": "shared",
+   "category": "lobby",
+   "file": "shared/lobby/drive.png",
+   "source": "assets/images/default/share/home/drive_assets.png",
+   "source_size": [
+    2560,
+    1440
+   ],
+   "element_size": [
+    110,
+    65
+   ],
+   "masked": true,
+   "threshold": 0.8,
+   "roi": [
+    1386,
+    879,
+    173,
+    139
+   ]
+  },
+  "lobby.window": {
+   "language": "shared",
+   "category": "lobby",
+   "file": "shared/lobby/window.png",
+   "source": "assets/images/default/share/home/window_assets.png",
+   "source_size": [
+    2560,
+    1440
+   ],
+   "element_size": [
+    106,
+    60
+   ],
+   "masked": true,
+   "threshold": 0.8,
+   "roi": [
+    1152,
+    886,
+    171,
+    136
+   ]
+  },
+  "lobby.enkephalin_box": {
+   "language": "shared",
+   "category": "lobby",
+   "file": "shared/lobby/enkephalin_box.png",
+   "source": "assets/images/default/share/home/enkephalin_box_assets.png",
+   "source_size": [
+    2560,
+    1440
+   ],
+   "element_size": [
+    76,
+    68
+   ],
+   "masked": true,
+   "threshold": 0.8,
+   "roi": [
+    399,
+    891,
+    148,
+    142
+   ]
+  },
+  "lobby.inferno_bus": {
+   "language": "shared",
+   "category": "lobby",
+   "file": "shared/lobby/inferno_bus.png",
+   "source": "assets/images/default/share/home/inferno_bus_assets.png",
+   "source_size": [
+    2560,
+    1440
+   ],
+   "element_size": [
+    105,
+    155
+   ],
+   "masked": true,
+   "threshold": 0.8,
+   "roi": [
+    1400,
+    127,
+    170,
+    207
+   ]
+  },
+  "lobby.mail": {
+   "language": "shared",
+   "category": "lobby",
+   "file": "shared/lobby/mail.png",
+   "source": "assets/images/default/share/home/mail_assets.png",
+   "source_size": [
+    2560,
+    1440
+   ],
+   "element_size": [
+    68,
+    50
+   ],
+   "masked": true,
+   "threshold": 0.8,
+   "roi": [
+    1609,
+    123,
+    142,
+    128
+   ]
+  },
+  "md_entry.mirror_dungeons": {
+   "language": "en",
+   "category": "md_entry",
+   "file": "en/md_entry/mirror_dungeons.png",
+   "source": "assets/images/default/en/home/mirror_dungeons_assets.png",
+   "source_size": [
+    2560,
+    1440
+   ],
+   "element_size": [
+    180,
+    64
+   ],
+   "masked": true,
+   "threshold": 0.8,
+   "roi": [
+    549,
+    261,
+    226,
+    139
+   ]
+  },
+  "md_entry.luxcavation": {
+   "language": "en",
+   "category": "md_entry",
+   "file": "en/md_entry/luxcavation.png",
+   "source": "assets/images/default/en/home/luxcavation_assets.png",
+   "source_size": [
+    2560,
+    1440
+   ],
+   "element_size": [
+    194,
+    44
+   ],
+   "masked": true,
+   "threshold": 0.8,
+   "roi": [
+    545,
+    132,
+    236,
+    124
+   ]
+  },
+  "md_entry.enter_mirror": {
+   "language": "shared",
+   "category": "md_entry",
+   "file": "shared/md_entry/enter_mirror.png",
+   "source": "assets/images/default/share/mirror/road_to_mir/enter_mirror_assets.png",
+   "source_size": [
+    2560,
+    1440
+   ],
+   "element_size": [
+    82,
+    56
+   ],
+   "masked": true,
+   "threshold": 0.8,
+   "roi": [
+    1025,
+    660,
+    152,
+    133
+   ]
+  },
+  "md_entry.infinity_enter": {
+   "language": "shared",
+   "category": "md_entry",
+   "file": "shared/md_entry/infinity_enter.png",
+   "source": "assets/images/default/share/mirror/road_to_mir/infinity_mirror_enter_assets.png",
+   "source_size": [
+    2560,
+    1440
+   ],
+   "element_size": [
+    55,
+    34
+   ],
+   "masked": true,
+   "threshold": 0.8,
+   "roi": [
+    1453,
+    507,
+    132,
+    117
+   ]
+  },
+  "md_entry.level_confirm": {
+   "language": "shared",
+   "category": "md_entry",
+   "file": "shared/md_entry/level_confirm.png",
+   "source": "assets/images/default/share/mirror/road_to_mir/level_confirm_assets.png",
+   "source_size": [
+    2560,
+    1440
+   ],
+   "element_size": [
+    70,
+    55
+   ],
+   "masked": true,
+   "threshold": 0.8,
+   "roi": [
+    1042,
+    678,
+    144,
+    133
+   ]
+  },
+  "md_entry.enter": {
+   "language": "en",
+   "category": "md_entry",
+   "file": "en/md_entry/enter.png",
+   "source": "assets/images/default/en/mirror/road_to_mir/enter_assets.png",
+   "source_size": [
+    2560,
+    1440
+   ],
+   "element_size": [
+    229,
+    80
+   ],
+   "masked": true,
+   "threshold": 0.8,
+   "roi": [
+    1510,
+    666,
+    263,
+    151
+   ]
+  },
+  "md_entry.resume": {
+   "language": "en",
+   "category": "md_entry",
+   "file": "en/md_entry/resume.png",
+   "source": "assets/images/default/en/mirror/road_to_mir/resume_assets.png",
+   "source_size": [
+    2560,
+    1440
+   ],
+   "element_size": [
+    443,
+    74
+   ],
+   "masked": true,
+   "threshold": 0.8,
+   "roi": [
+    748,
+    525,
+    423,
+    146
+   ]
+  },
+  "md_entry.infinity_mirror": {
+   "language": "shared",
+   "category": "md_entry",
+   "file": "shared/md_entry/infinity_mirror.png",
+   "source": "assets/images/default/share/mirror/infinity_mirror_assets.png",
+   "source_size": [
+    2560,
+    1440
+   ],
+   "element_size": [
+    74,
+    86
+   ],
+   "masked": true,
+   "threshold": 0.8,
+   "roi": [
+    642,
+    143,
+    147,
+    155
+   ]
+  },
+  "starlight.enter": {
+   "language": "shared",
+   "category": "starlight",
+   "file": "shared/starlight/enter.png",
+   "source": "assets/images/default/share/mirror/road_to_mir/dreaming_star/dreaming_star_enter_assets.png",
+   "source_size": [
+    2560,
+    1440
+   ],
+   "element_size": [
+    213,
+    42
+   ],
+   "masked": true,
+   "threshold": 0.8,
+   "roi": [
+    1668,
+    910,
+    250,
+    123
+   ]
+  },
+  "starlight.coins": {
+   "language": "shared",
+   "category": "starlight",
+   "file": "shared/starlight/coins.png",
+   "source": "assets/images/default/share/mirror/road_to_mir/dreaming_star/coins_assets.png",
+   "source_size": [
+    2560,
+    1440
+   ],
+   "element_size": [
+    45,
+    42
+   ],
+   "masked": true,
+   "threshold": 0.8,
+   "roi": [
+    1634,
+    6,
+    125,
+    122
+   ]
+  },
+  "starlight.confirm": {
+   "language": "shared",
+   "category": "starlight",
+   "file": "shared/starlight/confirm.png",
+   "source": "assets/images/default/share/mirror/road_to_mir/dreaming_star/select_star_confirm_assets.png",
+   "source_size": [
+    2560,
+    1440
+   ],
+   "element_size": [
+    61,
+    52
+   ],
+   "masked": true,
+   "threshold": 0.8,
+   "roi": [
+    1002,
+    732,
+    137,
+    130
+   ]
+  },
+  "starlight.level_one_bonus": {
+   "language": "shared",
+   "category": "starlight",
+   "file": "shared/starlight/level_one_bonus.png",
+   "source": "assets/images/default/share/mirror/road_to_mir/dreaming_star/level_one_bonus_assets.png",
+   "source_size": [
+    2560,
+    1440
+   ],
+   "element_size": [
+    171,
+    40
+   ],
+   "masked": true,
+   "threshold": 0.8,
+   "roi": [
+    1684,
+    792,
+    219,
+    121
+   ]
+  },
+  "starlight.level_two_bonus": {
+   "language": "shared",
+   "category": "starlight",
+   "file": "shared/starlight/level_two_bonus.png",
+   "source": "assets/images/default/share/mirror/road_to_mir/dreaming_star/level_two_bonus_assets.png",
+   "source_size": [
+    2560,
+    1440
+   ],
+   "element_size": [
+    168,
+    40
+   ],
+   "masked": true,
+   "threshold": 0.8,
+   "roi": [
+    1685,
+    833,
+    217,
+    121
+   ]
+  },
+  "starlight.convert_to_cost": {
+   "language": "shared",
+   "category": "starlight",
+   "file": "shared/starlight/convert_to_cost.png",
+   "source": "assets/images/default/share/mirror/road_to_mir/dreaming_star/convert_star_to_cost_assets.png",
+   "source_size": [
+    2560,
+    1440
+   ],
+   "element_size": [
+    62,
+    71
+   ],
+   "masked": true,
+   "threshold": 0.8,
+   "roi": [
+    1059,
+    469,
+    138,
+    144
+   ]
+  },
+  "starlight.no_convert": {
+   "language": "shared",
+   "category": "starlight",
+   "file": "shared/starlight/no_convert.png",
+   "source": "assets/images/default/share/mirror/road_to_mir/dreaming_star/no_convert_star_to_cost_assets.png",
+   "source_size": [
+    2560,
+    1440
+   ],
+   "element_size": [
+    61,
+    63
+   ],
+   "masked": true,
+   "threshold": 0.8,
+   "roi": [
+    1059,
+    471,
+    137,
+    139
+   ]
+  },
+  "team.select_stars": {
+   "language": "shared",
+   "category": "team",
+   "file": "shared/team/select_stars.png",
+   "source": "assets/images/default/share/mirror/road_to_mir/select_team_stars_assets.png",
+   "source_size": [
+    2560,
+    1440
+   ],
+   "element_size": [
+    47,
+    54
+   ],
+   "masked": true,
+   "threshold": 0.8,
+   "roi": [
+    1662,
+    742,
+    126,
+    132
+   ]
+  },
+  "team.select_confirm": {
+   "language": "en",
+   "category": "team",
+   "file": "en/team/select_confirm.png",
+   "source": "assets/images/default/en/mirror/road_to_mir/select_team_confirm_assets.png",
+   "source_size": [
+    2560,
+    1440
+   ],
+   "element_size": [
+    208,
+    48
+   ],
+   "masked": true,
+   "threshold": 0.8,
+   "roi": [
+    1595,
+    816,
+    247,
+    127
+   ]
+  },
+  "team.identify": {
+   "language": "shared",
+   "category": "team",
+   "file": "shared/team/identify.png",
+   "source": "assets/images/default/share/teams/identify_assets.png",
+   "source_size": [
+    2560,
+    1440
+   ],
+   "element_size": [
+    65,
+    51
+   ],
+   "masked": true,
+   "threshold": 0.8,
+   "roi": [
+    1731,
+    202,
+    140,
+    129
+   ]
+  },
+  "team.none_sinner": {
+   "language": "shared",
+   "category": "team",
+   "file": "shared/team/none_sinner.png",
+   "source": "assets/images/default/share/teams/none_sinner_assets.png",
+   "source_size": [
+    2560,
+    1440
+   ],
+   "element_size": [
+    70,
+    55
+   ],
+   "masked": true,
+   "threshold": 0.8,
+   "roi": [
+    851,
+    674,
+    143,
+    132
+   ]
+  },
+  "team.team_code": {
+   "language": "shared",
+   "category": "team",
+   "file": "shared/team/team_code.png",
+   "source": "assets/images/default/share/teams/team_code_assets.png",
+   "source_size": [
+    2560,
+    1440
+   ],
+   "element_size": [
+    87,
+    66
+   ],
+   "masked": true,
+   "threshold": 0.8,
+   "roi": [
+    664,
+    116,
+    156,
+    140
+   ]
+  },
+  "team.clear_selection_confirm": {
+   "language": "shared",
+   "category": "team",
+   "file": "shared/team/clear_selection_confirm.png",
+   "source": "assets/images/default/share/teams/clear_selection_confirm_assets.png",
+   "source_size": [
+    2560,
+    1440
+   ],
+   "element_size": [
+    72,
+    49
+   ],
+   "masked": true,
+   "threshold": 0.8,
+   "roi": [
+    1017,
+    679,
+    145,
+    128
+   ]
+  },
+  "team.to_battle": {
+   "language": "en",
+   "category": "team",
+   "file": "en/team/to_battle.png",
+   "source": "assets/images/default/en/battle/normal_to_battle_assets.png",
+   "source_size": [
+    2560,
+    1440
+   ],
+   "element_size": [
+    277,
+    79
+   ],
+   "masked": true,
+   "threshold": 0.8,
+   "roi": [
+    1571,
+    806,
+    299,
+    150
+   ]
+  },
+  "team.to_battle_claim": {
+   "language": "en",
+   "category": "team",
+   "file": "en/team/to_battle_claim.png",
+   "source": "assets/images/default/en/battle/chaim_to_battle_assets.png",
+   "source_size": [
+    2560,
+    1440
+   ],
+   "element_size": [
+    253,
+    49
+   ],
+   "masked": true,
+   "threshold": 0.8,
+   "roi": [
+    1579,
+    816,
+    281,
+    128
+   ]
+  },
+  "team.unselected_popup": {
+   "language": "en",
+   "category": "team",
+   "file": "en/team/unselected_popup.png",
+   "source": "assets/images/default/en/battle/select_none_assets.png",
+   "source_size": [
+    2560,
+    1440
+   ],
+   "element_size": [
+    836,
+    182
+   ],
+   "masked": true,
+   "threshold": 0.8,
+   "roi": [
+    610,
+    417,
+    718,
+    227
+   ]
+  },
+  "init_gift.confirm": {
+   "language": "en",
+   "category": "init_gift",
+   "file": "en/init_gift/confirm.png",
+   "source": "assets/images/default/en/mirror/road_to_mir/select_init_ego_gifts_confirm_assets.png",
+   "source_size": [
+    2560,
+    1440
+   ],
+   "element_size": [
+    127,
+    36
+   ],
+   "masked": true,
+   "threshold": 0.8,
+   "roi": [
+    1488,
+    822,
+    186,
+    118
+   ]
+  },
+  "init_gift.burn": {
+   "language": "en",
+   "category": "init_gift",
+   "file": "en/init_gift/burn.png",
+   "source": "assets/images/default/en/mirror/road_to_mir/burn_gift_assets.png",
+   "source_size": [
+    2560,
+    1440
+   ],
+   "element_size": [
+    100,
+    38
+   ],
+   "masked": true,
+   "threshold": 0.8,
+   "roi": [
+    232,
+    195,
+    166,
+    119
+   ]
+  },
+  "init_gift.bleed": {
+   "language": "en",
+   "category": "init_gift",
+   "file": "en/init_gift/bleed.png",
+   "source": "assets/images/default/en/mirror/road_to_mir/bleed_gift_assets.png",
+   "source_size": [
+    2560,
+    1440
+   ],
+   "element_size": [
+    94,
+    38
+   ],
+   "masked": true,
+   "threshold": 0.8,
+   "roi": [
+    462,
+    194,
+    162,
+    119
+   ]
+  },
+  "init_gift.tremor": {
+   "language": "en",
+   "category": "init_gift",
+   "file": "en/init_gift/tremor.png",
+   "source": "assets/images/default/en/mirror/road_to_mir/tremor_gift_assets.png",
+   "source_size": [
+    2560,
+    1440
+   ],
+   "element_size": [
+    121,
+    39
+   ],
+   "masked": true,
+   "threshold": 0.8,
+   "roi": [
+    674,
+    194,
+    182,
+    120
+   ]
+  },
+  "init_gift.rupture": {
+   "language": "en",
+   "category": "init_gift",
+   "file": "en/init_gift/rupture.png",
+   "source": "assets/images/default/en/mirror/road_to_mir/rupture_gift_assets.png",
+   "source_size": [
+    2560,
+    1440
+   ],
+   "element_size": [
+    134,
+    43
+   ],
+   "masked": true,
+   "threshold": 0.8,
+   "roi": [
+    891,
+    194,
+    192,
+    123
+   ]
+  },
+  "init_gift.sinking": {
+   "language": "en",
+   "category": "init_gift",
+   "file": "en/init_gift/sinking.png",
+   "source": "assets/images/default/en/mirror/road_to_mir/sinking_gift_assets.png",
+   "source_size": [
+    2560,
+    1440
+   ],
+   "element_size": [
+    112,
+    35
+   ],
+   "masked": true,
+   "threshold": 0.8,
+   "roi": [
+    230,
+    502,
+    175,
+    117
+   ]
+  },
+  "init_gift.poise": {
+   "language": "en",
+   "category": "init_gift",
+   "file": "en/init_gift/poise.png",
+   "source": "assets/images/default/en/mirror/road_to_mir/poise_gift_assets.png",
+   "source_size": [
+    2560,
+    1440
+   ],
+   "element_size": [
+    104,
+    37
+   ],
+   "masked": true,
+   "threshold": 0.8,
+   "roi": [
+    455,
+    502,
+    169,
+    119
+   ]
+  },
+  "init_gift.charge": {
+   "language": "en",
+   "category": "init_gift",
+   "file": "en/init_gift/charge.png",
+   "source": "assets/images/default/en/mirror/road_to_mir/charge_gift_assets.png",
+   "source_size": [
+    2560,
+    1440
+   ],
+   "element_size": [
+    113,
+    41
+   ],
+   "masked": true,
+   "threshold": 0.8,
+   "roi": [
+    678,
+    502,
+    175,
+    122
+   ]
+  },
+  "init_gift.slash": {
+   "language": "en",
+   "category": "init_gift",
+   "file": "en/init_gift/slash.png",
+   "source": "assets/images/default/en/mirror/road_to_mir/slash_gift_assets.png",
+   "source_size": [
+    2560,
+    1440
+   ],
+   "element_size": [
+    105,
+    36
+   ],
+   "masked": true,
+   "threshold": 0.8,
+   "roi": [
+    901,
+    219,
+    170,
+    118
+   ]
+  },
+  "init_gift.pierce": {
+   "language": "en",
+   "category": "init_gift",
+   "file": "en/init_gift/pierce.png",
+   "source": "assets/images/default/en/mirror/road_to_mir/pierce_gift_assets.png",
+   "source_size": [
+    2560,
+    1440
+   ],
+   "element_size": [
+    103,
+    41
+   ],
+   "masked": true,
+   "threshold": 0.8,
+   "roi": [
+    235,
+    525,
+    168,
+    121
+   ]
+  },
+  "init_gift.blunt": {
+   "language": "en",
+   "category": "init_gift",
+   "file": "en/init_gift/blunt.png",
+   "source": "assets/images/default/en/mirror/road_to_mir/blunt_gift_assets.png",
+   "source_size": [
+    2560,
+    1440
+   ],
+   "element_size": [
+    94,
+    38
+   ],
+   "masked": true,
+   "threshold": 0.8,
+   "roi": [
+    462,
+    524,
+    161,
+    119
+   ]
+  },
+  "init_gift.search_off": {
+   "language": "shared",
+   "category": "init_gift",
+   "file": "shared/init_gift/search_off.png",
+   "source": "assets/images/default/share/mirror/road_to_mir/activate_gift_search_off_assets.png",
+   "source_size": [
+    2560,
+    1440
+   ],
+   "element_size": [
+    53,
+    40
+   ],
+   "masked": true,
+   "threshold": 0.8,
+   "roi": [
+    1680,
+    180,
+    130,
+    121
+   ]
+  },
+  "init_gift.search_on": {
+   "language": "shared",
+   "category": "init_gift",
+   "file": "shared/init_gift/search_on.png",
+   "source": "assets/images/default/share/mirror/road_to_mir/activate_gift_search_on_assets.png",
+   "source_size": [
+    2560,
+    1440
+   ],
+   "element_size": [
+    43,
+    40
+   ],
+   "masked": true,
+   "threshold": 0.8,
+   "roi": [
+    1623,
+    179,
+    124,
+    121
+   ]
+  },
+  "theme_pack.feature": {
+   "language": "shared",
+   "category": "theme_pack",
+   "file": "shared/theme_pack/feature.png",
+   "source": "assets/images/default/share/mirror/theme_pack/feature_theme_pack_assets.png",
+   "source_size": [
+    2560,
+    1440
+   ],
+   "element_size": [
+    95,
+    95
+   ],
+   "masked": true,
+   "threshold": 0.8,
+   "roi": [
+    1733,
+    97,
+    162,
+    162
+   ]
+  },
+  "theme_pack.setting": {
+   "language": "shared",
+   "category": "theme_pack",
+   "file": "shared/theme_pack/setting.png",
+   "source": "assets/images/default/share/mirror/theme_pack/theme_pack_setting_assets.png",
+   "source_size": [
+    2560,
+    1440
+   ],
+   "element_size": [
+    75,
+    74
+   ],
+   "masked": true,
+   "threshold": 0.8,
+   "roi": [
+    1742,
+    0,
+    147,
+    141
+   ]
+  },
+  "theme_pack.refresh": {
+   "language": "shared",
+   "category": "theme_pack",
+   "file": "shared/theme_pack/refresh.png",
+   "source": "assets/images/default/share/mirror/theme_pack/refresh_assets.png",
+   "source_size": [
+    2560,
+    1440
+   ],
+   "element_size": [
+    66,
+    62
+   ],
+   "masked": true,
+   "threshold": 0.8,
+   "roi": [
+    1466,
+    2,
+    140,
+    137
+   ]
+  },
+  "theme_pack.normal": {
+   "language": "shared",
+   "category": "theme_pack",
+   "file": "shared/theme_pack/normal.png",
+   "source": "assets/images/default/share/mirror/theme_pack/normal_assets.png",
+   "source_size": [
+    2560,
+    1440
+   ],
+   "element_size": [
+    126,
+    32
+   ],
+   "masked": true,
+   "threshold": 0.8,
+   "roi": [
+    1202,
+    13,
+    185,
+    115
+   ]
+  },
+  "theme_pack.hard": {
+   "language": "shared",
+   "category": "theme_pack",
+   "file": "shared/theme_pack/hard.png",
+   "source": "assets/images/default/share/mirror/theme_pack/hard_assets.png",
+   "source_size": [
+    2560,
+    1440
+   ],
+   "element_size": [
+    89,
+    55
+   ],
+   "masked": true,
+   "threshold": 0.8,
+   "roi": [
+    1323,
+    2,
+    158,
+    132
+   ]
+  },
+  "theme_pack.card_marker": {
+   "language": "shared",
+   "category": "theme_pack",
+   "file": "shared/theme_pack/card_marker.png",
+   "source": "assets/images/default/share/mirror/theme_pack/theme_pack_features.png",
+   "source_size": [
+    62,
+    64
+   ],
+   "element_size": [
+    62,
+    64
+   ],
+   "masked": false,
+   "threshold": 0.8,
+   "roi": [
+    0,
+    0,
+    1920,
+    1080
+   ]
+  },
+  "map.legend": {
+   "language": "shared",
+   "category": "map",
+   "file": "shared/map/legend.png",
+   "source": "assets/images/default/share/mirror/road_in_mir/legend_assets.png",
+   "source_size": [
+    2560,
+    1440
+   ],
+   "element_size": [
+    58,
+    44
+   ],
+   "masked": true,
+   "threshold": 0.8,
+   "roi": [
+    1781,
+    90,
+    134,
+    124
+   ]
+  },
+  "map.floor_title": {
+   "language": "shared",
+   "category": "map",
+   "file": "shared/map/floor_title.png",
+   "source": "assets/images/default/share/mirror/road_in_mir/get_floor_bbox.png",
+   "source_size": [
+    2560,
+    1440
+   ],
+   "element_size": [
+    510,
+    82
+   ],
+   "masked": true,
+   "threshold": 0.8,
+   "roi": [
+    0,
+    81,
+    473,
+    152
+   ]
+  },
+  "map.enter": {
+   "language": "shared",
+   "category": "map",
+   "file": "shared/map/enter.png",
+   "source": "assets/images/default/share/mirror/road_in_mir/enter_assets.png",
+   "source_size": [
+    2560,
+    1440
+   ],
+   "element_size": [
+    59,
+    77
+   ],
+   "masked": true,
+   "threshold": 0.8,
+   "roi": [
+    1583,
+    739,
+    135,
+    149
+   ]
+  },
+  "map.bus_default": {
+   "language": "shared",
+   "category": "map",
+   "file": "shared/map/bus_default.png",
+   "source": "assets/images/default/share/mirror/mybus_default_distance.png",
+   "source_size": [
+    58,
+    122
+   ],
+   "element_size": [
+    58,
+    122
+   ],
+   "masked": false,
+   "threshold": 0.8,
+   "roi": [
+    0,
+    0,
+    1920,
+    1080
+   ]
+  },
+  "map.bus_maximum": {
+   "language": "shared",
+   "category": "map",
+   "file": "shared/map/bus_maximum.png",
+   "source": "assets/images/default/share/mirror/mybus_maximum_distance.png",
+   "source_size": [
+    27,
+    64
+   ],
+   "element_size": [
+    27,
+    64
+   ],
+   "masked": false,
+   "threshold": 0.8,
+   "roi": [
+    0,
+    0,
+    1920,
+    1080
+   ]
+  },
+  "map.node_battle": {
+   "language": "shared",
+   "category": "map",
+   "file": "shared/map/node_battle.png",
+   "source": "assets/images/default/share/mirror/road_in_mir/battle.png",
+   "source_size": [
+    119,
+    84
+   ],
+   "element_size": [
+    119,
+    84
+   ],
+   "masked": false,
+   "threshold": 0.8,
+   "roi": [
+    0,
+    0,
+    1920,
+    1080
+   ]
+  },
+  "map.node_event": {
+   "language": "shared",
+   "category": "map",
+   "file": "shared/map/node_event.png",
+   "source": "assets/images/default/share/mirror/road_in_mir/event.png",
+   "source_size": [
+    79,
+    103
+   ],
+   "element_size": [
+    79,
+    103
+   ],
+   "masked": false,
+   "threshold": 0.8,
+   "roi": [
+    0,
+    0,
+    1920,
+    1080
+   ]
+  },
+  "map.node_shop": {
+   "language": "shared",
+   "category": "map",
+   "file": "shared/map/node_shop.png",
+   "source": "assets/images/default/share/mirror/road_in_mir/shop.png",
+   "source_size": [
+    134,
+    84
+   ],
+   "element_size": [
+    134,
+    84
+   ],
+   "masked": false,
+   "threshold": 0.8,
+   "roi": [
+    0,
+    0,
+    1920,
+    1080
+   ]
+  },
+  "map.node_risky": {
+   "language": "shared",
+   "category": "map",
+   "file": "shared/map/node_risky.png",
+   "source": "assets/images/default/share/mirror/road_in_mir/risky_encounter.png",
+   "source_size": [
+    95,
+    72
+   ],
+   "element_size": [
+    95,
+    72
+   ],
+   "masked": false,
+   "threshold": 0.8,
+   "roi": [
+    0,
+    0,
+    1920,
+    1080
+   ]
+  },
+  "map.node_focused": {
+   "language": "shared",
+   "category": "map",
+   "file": "shared/map/node_focused.png",
+   "source": "assets/images/default/share/mirror/road_in_mir/focused_encounter.png",
+   "source_size": [
+    68,
+    87
+   ],
+   "element_size": [
+    68,
+    87
+   ],
+   "masked": false,
+   "threshold": 0.8,
+   "roi": [
+    0,
+    0,
+    1920,
+    1080
+   ]
+  },
+  "map.clear_floor": {
+   "language": "shared",
+   "category": "map",
+   "file": "shared/map/clear_floor.png",
+   "source": "assets/images/default/share/mirror/road_in_mir/clear_floor.png",
+   "source_size": [
+    35,
+    13
+   ],
+   "element_size": [
+    35,
+    13
+   ],
+   "masked": false,
+   "threshold": 0.8,
+   "roi": [
+    0,
+    0,
+    1920,
+    1080
+   ]
+  },
+  "map.not_passed_floor": {
+   "language": "shared",
+   "category": "map",
+   "file": "shared/map/not_passed_floor.png",
+   "source": "assets/images/default/share/mirror/road_in_mir/not_passed_floor.png",
+   "source_size": [
+    80,
+    38
+   ],
+   "element_size": [
+    80,
+    38
+   ],
+   "masked": false,
+   "threshold": 0.8,
+   "roi": [
+    0,
+    0,
+    1920,
+    1080
+   ]
+  },
+  "map.event_effect_button": {
+   "language": "shared",
+   "category": "map",
+   "file": "shared/map/event_effect_button.png",
+   "source": "assets/images/default/share/mirror/road_in_mir/event_effect_button.png",
+   "source_size": [
+    103,
+    100
+   ],
+   "element_size": [
+    103,
+    100
+   ],
+   "masked": false,
+   "threshold": 0.8,
+   "roi": [
+    0,
+    0,
+    1920,
+    1080
+   ]
+  },
+  "map.event_effect_confirm": {
+   "language": "shared",
+   "category": "map",
+   "file": "shared/map/event_effect_confirm.png",
+   "source": "assets/images/default/share/mirror/road_in_mir/select_event_effect_confirm.png",
+   "source_size": [
+    71,
+    54
+   ],
+   "element_size": [
+    71,
+    54
+   ],
+   "masked": false,
+   "threshold": 0.8,
+   "roi": [
+    0,
+    0,
+    1920,
+    1080
+   ]
+  },
+  "battle.win_rate": {
+   "language": "shared",
+   "category": "battle",
+   "file": "shared/battle/win_rate.png",
+   "source": "assets/images/default/share/battle/win_rate_assets.png",
+   "source_size": [
+    2560,
+    1440
+   ],
+   "element_size": [
+    40,
+    47
+   ],
+   "masked": true,
+   "threshold": 0.8,
+   "roi": [
+    1445,
+    756,
+    121,
+    127
+   ]
+  },
+  "battle.win_rate_card": {
+   "language": "shared",
+   "category": "battle",
+   "file": "shared/battle/win_rate_card.png",
+   "source": "assets/images/default/share/battle/win_rate_card.png",
+   "source_size": [
+    28,
+    149
+   ],
+   "element_size": [
+    28,
+    149
+   ],
+   "masked": false,
+   "threshold": 0.75,
+   "roi": [
+    0,
+    0,
+    1920,
+    1080
+   ]
+  },
+  "battle.gear_right": {
+   "language": "shared",
+   "category": "battle",
+   "file": "shared/battle/gear_right.png",
+   "source": "assets/images/default/share/battle/gear_right.png",
+   "source_size": [
+    51,
+    129
+   ],
+   "element_size": [
+    51,
+    129
+   ],
+   "masked": false,
+   "threshold": 0.9,
+   "roi": [
+    0,
+    0,
+    1920,
+    1080
+   ]
+  },
+  "battle.gear_left": {
+   "language": "shared",
+   "category": "battle",
+   "file": "shared/battle/gear_left.png",
+   "source": "assets/images/default/share/battle/gear_left.png",
+   "source_size": [
+    30,
+    26
+   ],
+   "element_size": [
+    30,
+    26
+   ],
+   "masked": false,
+   "threshold": 0.9,
+   "roi": [
+    0,
+    0,
+    1920,
+    1080
+   ]
+  },
+  "battle.more_information": {
+   "language": "shared",
+   "category": "battle",
+   "file": "shared/battle/more_information.png",
+   "source": "assets/images/default/share/battle/more_information_assets.png",
+   "source_size": [
+    2560,
+    1440
+   ],
+   "element_size": [
+    39,
+    36
+   ],
+   "masked": true,
+   "threshold": 0.8,
+   "roi": [
+    1533,
+    0,
+    121,
+    118
+   ]
+  },
+  "battle.turn": {
+   "language": "shared",
+   "category": "battle",
+   "file": "shared/battle/turn.png",
+   "source": "assets/images/default/share/battle/turn_assets.png",
+   "source_size": [
+    2560,
+    1440
+   ],
+   "element_size": [
+    63,
+    44
+   ],
+   "masked": true,
+   "threshold": 0.8,
+   "roi": [
+    0,
+    49,
+    112,
+    124
+   ]
+  },
+  "battle.turn_ocr": {
+   "language": "shared",
+   "category": "battle",
+   "file": "shared/battle/turn_ocr.png",
+   "source": "assets/images/default/share/battle/turn_ocr_assets.png",
+   "source_size": [
+    2560,
+    1440
+   ],
+   "element_size": [
+    190,
+    70
+   ],
+   "masked": true,
+   "threshold": 0.8,
+   "roi": [
+    0,
+    47,
+    203,
+    143
+   ]
+  },
+  "battle.view_status": {
+   "language": "shared",
+   "category": "battle",
+   "file": "shared/battle/view_status.png",
+   "source": "assets/images/default/share/battle/view_status_assets.png",
+   "source_size": [
+    2560,
+    1440
+   ],
+   "element_size": [
+    77,
+    81
+   ],
+   "masked": true,
+   "threshold": 0.8,
+   "roi": [
+    949,
+    816,
+    149,
+    152
+   ]
+  },
+  "battle.in_mirror": {
+   "language": "shared",
+   "category": "battle",
+   "file": "shared/battle/in_mirror.png",
+   "source": "assets/images/default/share/battle/in_mirror_assets.png",
+   "source_size": [
+    2560,
+    1440
+   ],
+   "element_size": [
+    64,
+    66
+   ],
+   "masked": true,
+   "threshold": 0.8,
+   "roi": [
+    1596,
+    76,
+    139,
+    141
+   ]
+  },
+  "battle.skill_table_left": {
+   "language": "shared",
+   "category": "battle",
+   "file": "shared/battle/skill_table_left.png",
+   "source": "assets/images/default/share/battle/skill_table_left.png",
+   "source_size": [
+    26,
+    99
+   ],
+   "element_size": [
+    26,
+    99
+   ],
+   "masked": false,
+   "threshold": 0.8,
+   "roi": [
+    0,
+    0,
+    1920,
+    1080
+   ]
+  },
+  "battle.skill_table_right": {
+   "language": "shared",
+   "category": "battle",
+   "file": "shared/battle/skill_table_right.png",
+   "source": "assets/images/default/share/battle/skill_table_right.png",
+   "source_size": [
+    25,
+    96
+   ],
+   "element_size": [
+    25,
+    96
+   ],
+   "masked": false,
+   "threshold": 0.8,
+   "roi": [
+    0,
+    0,
+    1920,
+    1080
+   ]
+  },
+  "battle.pause": {
+   "language": "shared",
+   "category": "battle",
+   "file": "shared/battle/pause.png",
+   "source": "assets/images/default/share/battle/pause_assets.png",
+   "source_size": [
+    2560,
+    1440
+   ],
+   "element_size": [
+    84,
+    83
+   ],
+   "masked": true,
+   "threshold": 0.8,
+   "roi": [
+    1692,
+    0,
+    154,
+    139
+   ]
+  },
+  "battle.setting": {
+   "language": "shared",
+   "category": "battle",
+   "file": "shared/battle/setting.png",
+   "source": "assets/images/default/share/battle/setting_assets.png",
+   "source_size": [
+    2560,
+    1440
+   ],
+   "element_size": [
+    87,
+    83
+   ],
+   "masked": true,
+   "threshold": 0.8,
+   "roi": [
+    1775,
+    0,
+    145,
+    139
+   ]
+  },
+  "battle.give_up": {
+   "language": "shared",
+   "category": "battle",
+   "file": "shared/battle/give_up.png",
+   "source": "assets/images/default/share/battle/give_up_assets.png",
+   "source_size": [
+    2560,
+    1440
+   ],
+   "element_size": [
+    81,
+    67
+   ],
+   "masked": true,
+   "threshold": 0.8,
+   "roi": [
+    815,
+    570,
+    152,
+    142
+   ]
+  },
+  "battle.give_up_confirm": {
+   "language": "shared",
+   "category": "battle",
+   "file": "shared/battle/give_up_confirm.png",
+   "source": "assets/images/default/share/battle/normal_give_up_assets.png",
+   "source_size": [
+    2560,
+    1440
+   ],
+   "element_size": [
+    61,
+    64
+   ],
+   "masked": true,
+   "threshold": 0.8,
+   "roi": [
+    830,
+    529,
+    137,
+    139
+   ]
+  },
+  "battle.finish_confirm": {
+   "language": "shared",
+   "category": "battle",
+   "file": "shared/battle/finish_confirm.png",
+   "source": "assets/images/default/share/battle/battle_finish_confirm_assets.png",
+   "source_size": [
+    2560,
+    1440
+   ],
+   "element_size": [
+    73,
+    56
+   ],
+   "masked": true,
+   "threshold": 0.8,
+   "roi": [
+    1517,
+    770,
+    146,
+    133
+   ]
+  },
+  "battle.continue": {
+   "language": "shared",
+   "category": "battle",
+   "file": "shared/battle/continue.png",
+   "source": "assets/images/default/share/battle/continue_assets.png",
+   "source_size": [
+    2560,
+    1440
+   ],
+   "element_size": [
+    42,
+    50
+   ],
+   "masked": true,
+   "threshold": 0.8,
+   "roi": [
+    1711,
+    0,
+    123,
+    127
+   ]
+  },
+  "defeat.dead_all": {
+   "language": "shared",
+   "category": "defeat",
+   "file": "shared/defeat/dead_all.png",
+   "source": "assets/images/default/share/battle/dead_all.png",
+   "source_size": [
+    34,
+    179
+   ],
+   "element_size": [
+    34,
+    179
+   ],
+   "masked": false,
+   "threshold": 0.8,
+   "roi": [
+    0,
+    0,
+    1920,
+    1080
+   ]
+  },
+  "defeat.dead_all_confirm": {
+   "language": "shared",
+   "category": "defeat",
+   "file": "shared/defeat/dead_all_confirm.png",
+   "source": "assets/images/default/share/battle/dead_all_confirm_assets.png",
+   "source_size": [
+    2560,
+    1440
+   ],
+   "element_size": [
+    76,
+    60
+   ],
+   "masked": true,
+   "threshold": 0.8,
+   "roi": [
+    860,
+    723,
+    148,
+    136
+   ]
+  },
+  "defeat.dead_label": {
+   "language": "en",
+   "category": "defeat",
+   "file": "en/defeat/dead_label.png",
+   "source": "assets/images/default/en/battle/dead.png",
+   "source_size": [
+    111,
+    33
+   ],
+   "element_size": [
+    111,
+    33
+   ],
+   "masked": false,
+   "threshold": 0.8,
+   "roi": [
+    0,
+    0,
+    1920,
+    1080
+   ]
+  },
+  "event.choices": {
+   "language": "en",
+   "category": "event",
+   "file": "en/event/choices.png",
+   "source": "assets/images/default/en/event/choices_assets.png",
+   "source_size": [
+    2560,
+    1440
+   ],
+   "element_size": [
+    278,
+    84
+   ],
+   "masked": true,
+   "threshold": 0.8,
+   "roi": [
+    986,
+    123,
+    299,
+    154
+   ]
+  },
+  "event.commence": {
+   "language": "en",
+   "category": "event",
+   "file": "en/event/commence.png",
+   "source": "assets/images/default/en/event/commence_assets.png",
+   "source_size": [
+    2560,
+    1440
+   ],
+   "element_size": [
+    321,
+    91
+   ],
+   "masked": true,
+   "threshold": 0.8,
+   "roi": [
+    1533,
+    891,
+    332,
+    160
+   ]
+  },
+  "event.commence_battle": {
+   "language": "en",
+   "category": "event",
+   "file": "en/event/commence_battle.png",
+   "source": "assets/images/default/en/event/commence_battle_assets.png",
+   "source_size": [
+    2560,
+    1440
+   ],
+   "element_size": [
+    322,
+    75
+   ],
+   "masked": true,
+   "threshold": 0.8,
+   "roi": [
+    1533,
+    895,
+    332,
+    147
+   ]
+  },
+  "event.continue": {
+   "language": "en",
+   "category": "event",
+   "file": "en/event/continue.png",
+   "source": "assets/images/default/en/event/continue_assets.png",
+   "source_size": [
+    2560,
+    1440
+   ],
+   "element_size": [
+    303,
+    99
+   ],
+   "masked": true,
+   "threshold": 0.8,
+   "roi": [
+    1538,
+    888,
+    318,
+    166
+   ]
+  },
+  "event.proceed": {
+   "language": "en",
+   "category": "event",
+   "file": "en/event/proceed.png",
+   "source": "assets/images/default/en/event/proceed_assets.png",
+   "source_size": [
+    2560,
+    1440
+   ],
+   "element_size": [
+    294,
+    92
+   ],
+   "masked": true,
+   "threshold": 0.8,
+   "roi": [
+    1545,
+    891,
+    311,
+    160
+   ]
+  },
+  "event.skip": {
+   "language": "shared",
+   "category": "event",
+   "file": "shared/event/skip.png",
+   "source": "assets/images/default/share/event/skip_assets.png",
+   "source_size": [
+    2560,
+    1440
+   ],
+   "element_size": [
+    365,
+    145
+   ],
+   "masked": true,
+   "threshold": 0.8,
+   "roi": [
+    1517,
+    873,
+    365,
+    200
+   ]
+  },
+  "event.select_first_option": {
+   "language": "shared",
+   "category": "event",
+   "file": "shared/event/select_first_option.png",
+   "source": "assets/images/default/share/event/select_first_option_assets.png",
+   "source_size": [
+    2560,
+    1440
+   ],
+   "element_size": [
+    46,
+    110
+   ],
+   "masked": true,
+   "threshold": 0.8,
+   "roi": [
+    986,
+    211,
+    125,
+    174
+   ]
+  },
+  "event.check_feature": {
+   "language": "shared",
+   "category": "event",
+   "file": "shared/event/check_feature.png",
+   "source": "assets/images/default/share/event/perform_the_check_feature_assets.png",
+   "source_size": [
+    2560,
+    1440
+   ],
+   "element_size": [
+    154,
+    146
+   ],
+   "masked": true,
+   "threshold": 0.8,
+   "roi": [
+    1095,
+    380,
+    206,
+    200
+   ]
+  },
+  "event.advantage_check": {
+   "language": "en",
+   "category": "event",
+   "file": "en/event/advantage_check.png",
+   "source": "assets/images/default/en/event/advantage_check.png",
+   "source_size": [
+    238,
+    39
+   ],
+   "element_size": [
+    238,
+    39
+   ],
+   "masked": false,
+   "threshold": 0.8,
+   "roi": [
+    0,
+    0,
+    1920,
+    1080
+   ]
+  },
+  "event.rate_very_high": {
+   "language": "en",
+   "category": "event",
+   "file": "en/event/rate_very_high.png",
+   "source": "assets/images/default/en/event/very_high.png",
+   "source_size": [
+    123,
+    35
+   ],
+   "element_size": [
+    123,
+    35
+   ],
+   "masked": false,
+   "threshold": 0.8,
+   "roi": [
+    0,
+    0,
+    1920,
+    1080
+   ]
+  },
+  "event.rate_high": {
+   "language": "en",
+   "category": "event",
+   "file": "en/event/rate_high.png",
+   "source": "assets/images/default/en/event/high.png",
+   "source_size": [
+    66,
+    35
+   ],
+   "element_size": [
+    66,
+    35
+   ],
+   "masked": false,
+   "threshold": 0.8,
+   "roi": [
+    0,
+    0,
+    1920,
+    1080
+   ]
+  },
+  "event.rate_normal": {
+   "language": "en",
+   "category": "event",
+   "file": "en/event/rate_normal.png",
+   "source": "assets/images/default/en/event/normal.png",
+   "source_size": [
+    103,
+    34
+   ],
+   "element_size": [
+    103,
+    34
+   ],
+   "masked": false,
+   "threshold": 0.8,
+   "roi": [
+    0,
+    0,
+    1920,
+    1080
+   ]
+  },
+  "event.rate_low": {
+   "language": "en",
+   "category": "event",
+   "file": "en/event/rate_low.png",
+   "source": "assets/images/default/en/event/low.png",
+   "source_size": [
+    62,
+    32
+   ],
+   "element_size": [
+    62,
+    32
+   ],
+   "masked": false,
+   "threshold": 0.8,
+   "roi": [
+    0,
+    0,
+    1920,
+    1080
+   ]
+  },
+  "event.rate_very_low": {
+   "language": "en",
+   "category": "event",
+   "file": "en/event/rate_very_low.png",
+   "source": "assets/images/default/en/event/very_low.png",
+   "source_size": [
+    119,
+    35
+   ],
+   "element_size": [
+    119,
+    35
+   ],
+   "masked": false,
+   "threshold": 0.8,
+   "roi": [
+    0,
+    0,
+    1920,
+    1080
+   ]
+  },
+  "event.gain_ego_by_result": {
+   "language": "en",
+   "category": "event",
+   "file": "en/event/gain_ego_by_result.png",
+   "source": "assets/images/default/en/event/gain_a_ego_depending_on_result.png",
+   "source_size": [
+    363,
+    43
+   ],
+   "element_size": [
+    363,
+    43
+   ],
+   "masked": false,
+   "threshold": 0.8,
+   "roi": [
+    0,
+    0,
+    1920,
+    1080
+   ]
+  },
+  "event.select_to_gain_ego": {
+   "language": "en",
+   "category": "event",
+   "file": "en/event/select_to_gain_ego.png",
+   "source": "assets/images/default/en/event/select_to_gain_ego.png",
+   "source_size": [
+    194,
+    49
+   ],
+   "element_size": [
+    194,
+    49
+   ],
+   "masked": false,
+   "threshold": 0.8,
+   "roi": [
+    0,
+    0,
+    1920,
+    1080
+   ]
+  },
+  "event.unknown_event": {
+   "language": "shared",
+   "category": "event",
+   "file": "shared/event/unknown_event.png",
+   "source": "assets/images/default/share/event/unknown_event.png",
+   "source_size": [
+    195,
+    45
+   ],
+   "element_size": [
+    195,
+    45
+   ],
+   "masked": false,
+   "threshold": 0.8,
+   "roi": [
+    0,
+    0,
+    1920,
+    1080
+   ]
+  },
+  "shop.coins": {
+   "language": "shared",
+   "category": "shop",
+   "file": "shared/shop/coins.png",
+   "source": "assets/images/default/share/mirror/shop/shop_coins_assets.png",
+   "source_size": [
+    2560,
+    1440
+   ],
+   "element_size": [
+    91,
+    86
+   ],
+   "masked": true,
+   "threshold": 0.8,
+   "roi": [
+    747,
+    128,
+    160,
+    155
+   ]
+  },
+  "shop.leave": {
+   "language": "en",
+   "category": "shop",
+   "file": "en/shop/leave.png",
+   "source": "assets/images/default/en/mirror/shop/leave_assets.png",
+   "source_size": [
+    2560,
+    1440
+   ],
+   "element_size": [
+    280,
+    97
+   ],
+   "masked": true,
+   "threshold": 0.8,
+   "roi": [
+    1547,
+    889,
+    301,
+    164
+   ]
+  },
+  "shop.purchase": {
+   "language": "en",
+   "category": "shop",
+   "file": "en/shop/purchase.png",
+   "source": "assets/images/default/en/mirror/shop/purchase_assets.png",
+   "source_size": [
+    2560,
+    1440
+   ],
+   "element_size": [
+    153,
+    27
+   ],
+   "masked": true,
+   "threshold": 0.8,
+   "roi": [
+    1054,
+    669,
+    206,
+    111
+   ]
+  },
+  "shop.power_up": {
+   "language": "en",
+   "category": "shop",
+   "file": "en/shop/power_up.png",
+   "source": "assets/images/default/en/mirror/shop/power_up_assets.png",
+   "source_size": [
+    2560,
+    1440
+   ],
+   "element_size": [
+    187,
+    39
+   ],
+   "masked": true,
+   "threshold": 0.8,
+   "roi": [
+    1091,
+    819,
+    231,
+    120
+   ]
+  },
+  "shop.fuse": {
+   "language": "en",
+   "category": "shop",
+   "file": "en/shop/fuse.png",
+   "source": "assets/images/default/en/mirror/shop/fuse_ego_gift_assets.png",
+   "source_size": [
+    2560,
+    1440
+   ],
+   "element_size": [
+    500,
+    87
+   ],
+   "masked": true,
+   "threshold": 0.8,
+   "roi": [
+    723,
+    81,
+    466,
+    156
+   ]
+  },
+  "shop.refresh": {
+   "language": "shared",
+   "category": "shop",
+   "file": "shared/shop/refresh.png",
+   "source": "assets/images/default/share/mirror/shop/refresh_assets.png",
+   "source_size": [
+    2560,
+    1440
+   ],
+   "element_size": [
+    60,
+    50
+   ],
+   "masked": true,
+   "threshold": 0.8,
+   "roi": [
+    1366,
+    118,
+    136,
+    129
+   ]
+  },
+  "shop.refresh_keyword": {
+   "language": "shared",
+   "category": "shop",
+   "file": "shared/shop/refresh_keyword.png",
+   "source": "assets/images/default/share/mirror/shop/refresh_keyword_assets.png",
+   "source_size": [
+    2560,
+    1440
+   ],
+   "element_size": [
+    60,
+    51
+   ],
+   "masked": true,
+   "threshold": 0.8,
+   "roi": [
+    1582,
+    118,
+    136,
+    129
+   ]
+  },
+  "shop.sell": {
+   "language": "shared",
+   "category": "shop",
+   "file": "shared/shop/sell.png",
+   "source": "assets/images/default/share/mirror/shop/sell_gift_assets.png",
+   "source_size": [
+    2560,
+    1440
+   ],
+   "element_size": [
+    57,
+    53
+   ],
+   "masked": true,
+   "threshold": 0.8,
+   "roi": [
+    482,
+    522,
+    134,
+    131
+   ]
+  },
+  "shop.sort": {
+   "language": "shared",
+   "category": "shop",
+   "file": "shared/shop/sort.png",
+   "source": "assets/images/default/share/mirror/shop/sort_button_assets.png",
+   "source_size": [
+    2560,
+    1440
+   ],
+   "element_size": [
+    34,
+    19
+   ],
+   "masked": true,
+   "threshold": 0.8,
+   "roi": [
+    1607,
+    181,
+    116,
+    105
+   ]
+  },
+  "shop.leave_confirm": {
+   "language": "shared",
+   "category": "shop",
+   "file": "shared/shop/leave_confirm.png",
+   "source": "assets/images/default/share/mirror/shop/leave_shop_confirm_assets.png",
+   "source_size": [
+    2560,
+    1440
+   ],
+   "element_size": [
+    71,
+    55
+   ],
+   "masked": true,
+   "threshold": 0.8,
+   "roi": [
+    1020,
+    673,
+    144,
+    132
+   ]
+  },
+  "shop.my_money": {
+   "language": "shared",
+   "category": "shop",
+   "file": "shared/shop/my_money.png",
+   "source": "assets/images/default/share/mirror/shop/my_money_bbox.png",
+   "source_size": [
+    2560,
+    1440
+   ],
+   "element_size": [
+    173,
+    94
+   ],
+   "masked": true,
+   "threshold": 0.8,
+   "roi": [
+    811,
+    125,
+    221,
+    161
+   ]
+  },
+  "shop.enhance_gifts": {
+   "language": "shared",
+   "category": "shop",
+   "file": "shared/shop/enhance_gifts.png",
+   "source": "assets/images/default/share/mirror/shop/enhance_gifts_assets.png",
+   "source_size": [
+    2560,
+    1440
+   ],
+   "element_size": [
+    60,
+    57
+   ],
+   "masked": true,
+   "threshold": 0.8,
+   "roi": [
+    126,
+    521,
+    136,
+    134
+   ]
+  },
+  "shop.fuse_gift": {
+   "language": "shared",
+   "category": "shop",
+   "file": "shared/shop/fuse_gift.png",
+   "source": "assets/images/default/share/mirror/shop/fuse_gift_assets.png",
+   "source_size": [
+    2560,
+    1440
+   ],
+   "element_size": [
+    60,
+    56
+   ],
+   "masked": true,
+   "threshold": 0.8,
+   "roi": [
+    304,
+    521,
+    136,
+    133
+   ]
+  },
+  "rest.heal_sinner": {
+   "language": "shared",
+   "category": "rest",
+   "file": "shared/rest/heal_sinner.png",
+   "source": "assets/images/default/share/mirror/shop/heal_sinner/heal_sinner_assets.png",
+   "source_size": [
+    2560,
+    1440
+   ],
+   "element_size": [
+    55,
+    51
+   ],
+   "masked": true,
+   "threshold": 0.8,
+   "roi": [
+    187,
+    644,
+    132,
+    129
+   ]
+  },
+  "rest.heal_all": {
+   "language": "shared",
+   "category": "rest",
+   "file": "shared/rest/heal_all.png",
+   "source": "assets/images/default/share/mirror/shop/heal_sinner/heal_all_sinner_assets.png",
+   "source_size": [
+    2560,
+    1440
+   ],
+   "element_size": [
+    149,
+    110
+   ],
+   "masked": true,
+   "threshold": 0.8,
+   "roi": [
+    1625,
+    432,
+    203,
+    174
+   ]
+  },
+  "rest.return": {
+   "language": "en",
+   "category": "rest",
+   "file": "en/rest/return.png",
+   "source": "assets/images/default/en/mirror/shop/heal_sinner/heal_sinner_return_assets.png",
+   "source_size": [
+    2560,
+    1440
+   ],
+   "element_size": [
+    241,
+    86
+   ],
+   "masked": true,
+   "threshold": 0.8,
+   "roi": [
+    1566,
+    893,
+    272,
+    155
+   ]
+  },
+  "reward.select_card": {
+   "language": "en",
+   "category": "reward",
+   "file": "en/reward/select_card.png",
+   "source": "assets/images/default/en/mirror/road_in_mir/select_encounter_reward_card_assets.png",
+   "source_size": [
+    2560,
+    1440
+   ],
+   "element_size": [
+    1022,
+    97
+   ],
+   "masked": true,
+   "threshold": 0.8,
+   "roi": [
+    379,
+    122,
+    858,
+    164
+   ]
+  },
+  "reward.continue_choosing": {
+   "language": "shared",
+   "category": "reward",
+   "file": "shared/reward/continue_choosing.png",
+   "source": "assets/images/default/share/mirror/get_reward_card/continue_choosing_assets.png",
+   "source_size": [
+    2560,
+    1440
+   ],
+   "element_size": [
+    38,
+    38
+   ],
+   "masked": true,
+   "threshold": 0.8,
+   "roi": [
+    693,
+    640,
+    119,
+    120
+   ]
+  },
+  "reward.card_confirm": {
+   "language": "shared",
+   "category": "reward",
+   "file": "shared/reward/card_confirm.png",
+   "source": "assets/images/default/share/mirror/get_reward_card/get_reward_card_confirm_assets.png",
+   "source_size": [
+    2560,
+    1440
+   ],
+   "element_size": [
+    48,
+    37
+   ],
+   "masked": true,
+   "threshold": 0.8,
+   "roi": [
+    1111,
+    732,
+    127,
+    118
+   ]
+  },
+  "reward.gain_cost": {
+   "language": "shared",
+   "category": "reward",
+   "file": "shared/reward/gain_cost.png",
+   "source": "assets/images/default/share/mirror/get_reward_card/gain_cost.png",
+   "source_size": [
+    128,
+    109
+   ],
+   "element_size": [
+    128,
+    109
+   ],
+   "masked": false,
+   "threshold": 0.8,
+   "roi": [
+    0,
+    0,
+    1920,
+    1080
+   ]
+  },
+  "reward.gain_ego": {
+   "language": "shared",
+   "category": "reward",
+   "file": "shared/reward/gain_ego.png",
+   "source": "assets/images/default/share/mirror/get_reward_card/gain_ego.png",
+   "source_size": [
+    130,
+    118
+   ],
+   "element_size": [
+    130,
+    118
+   ],
+   "masked": false,
+   "threshold": 0.8,
+   "roi": [
+    0,
+    0,
+    1920,
+    1080
+   ]
+  },
+  "reward.gain_starlight": {
+   "language": "shared",
+   "category": "reward",
+   "file": "shared/reward/gain_starlight.png",
+   "source": "assets/images/default/share/mirror/get_reward_card/gain_starlight.png",
+   "source_size": [
+    104,
+    102
+   ],
+   "element_size": [
+    104,
+    102
+   ],
+   "masked": false,
+   "threshold": 0.8,
+   "roi": [
+    0,
+    0,
+    1920,
+    1080
+   ]
+  },
+  "gift.acquire_select": {
+   "language": "en",
+   "category": "gift",
+   "file": "en/gift/acquire_select.png",
+   "source": "assets/images/default/en/mirror/road_in_mir/acquire_ego_gift_select_assets.png",
+   "source_size": [
+    2560,
+    1440
+   ],
+   "element_size": [
+    128,
+    35
+   ],
+   "masked": true,
+   "threshold": 0.8,
+   "roi": [
+    1615,
+    810,
+    187,
+    118
+   ]
+  },
+  "gift.refuse": {
+   "language": "en",
+   "category": "gift",
+   "file": "en/gift/refuse.png",
+   "source": "assets/images/default/en/mirror/road_in_mir/refuse_gift_assets.png",
+   "source_size": [
+    2560,
+    1440
+   ],
+   "element_size": [
+    188,
+    29
+   ],
+   "masked": true,
+   "threshold": 0.8,
+   "roi": [
+    1309,
+    813,
+    232,
+    112
+   ]
+  },
+  "gift.box": {
+   "language": "shared",
+   "category": "gift",
+   "file": "shared/gift/box.png",
+   "source": "assets/images/default/share/mirror/road_in_mir/acquire_ego_gift_box_assets.png",
+   "source_size": [
+    2560,
+    1440
+   ],
+   "element_size": [
+    69,
+    61
+   ],
+   "masked": true,
+   "threshold": 0.8,
+   "roi": [
+    62,
+    24,
+    143,
+    137
+   ]
+  },
+  "gift.refuse_button": {
+   "language": "shared",
+   "category": "gift",
+   "file": "shared/gift/refuse_button.png",
+   "source": "assets/images/default/share/mirror/road_in_mir/acquire_ego_gift_refuse_assets.png",
+   "source_size": [
+    2560,
+    1440
+   ],
+   "element_size": [
+    227,
+    114
+   ],
+   "masked": true,
+   "threshold": 0.8,
+   "roi": [
+    1131,
+    819,
+    261,
+    177
+   ]
+  },
+  "gift.get_confirm": {
+   "language": "shared",
+   "category": "gift",
+   "file": "shared/gift/get_confirm.png",
+   "source": "assets/images/default/share/mirror/road_in_mir/ego_gift_get_confirm_assets.png",
+   "source_size": [
+    2560,
+    1440
+   ],
+   "element_size": [
+    59,
+    44
+   ],
+   "masked": true,
+   "threshold": 0.8,
+   "roi": [
+    838,
+    738,
+    135,
+    124
+   ]
+  },
+  "gift.get_title": {
+   "language": "shared",
+   "category": "gift",
+   "file": "shared/gift/get_title.png",
+   "source": "assets/images/default/share/mirror/road_in_mir/ego_gift_get_bbox.png",
+   "source_size": [
+    2560,
+    1440
+   ],
+   "element_size": [
+    65,
+    54
+   ],
+   "masked": true,
+   "threshold": 0.8,
+   "roi": [
+    1703,
+    804,
+    140,
+    131
+   ]
+  },
+  "gift.refuse_confirm": {
+   "language": "shared",
+   "category": "gift",
+   "file": "shared/gift/refuse_confirm.png",
+   "source": "assets/images/default/share/mirror/road_in_mir/refuse_gift_confirm_assets.png",
+   "source_size": [
+    2560,
+    1440
+   ],
+   "element_size": [
+    76,
+    50
+   ],
+   "masked": true,
+   "threshold": 0.8,
+   "roi": [
+    1011,
+    673,
+    148,
+    129
+   ]
+  },
+  "settle.battle_statistics": {
+   "language": "shared",
+   "category": "settle",
+   "file": "shared/settle/battle_statistics.png",
+   "source": "assets/images/default/share/mirror/claim_reward/battle_statistics_assets.png",
+   "source_size": [
+    2560,
+    1440
+   ],
+   "element_size": [
+    59,
+    49
+   ],
+   "masked": true,
+   "threshold": 0.8,
+   "roi": [
+    26,
+    354,
+    135,
+    127
+   ]
+  },
+  "settle.claim_rewards": {
+   "language": "shared",
+   "category": "settle",
+   "file": "shared/settle/claim_rewards.png",
+   "source": "assets/images/default/share/mirror/claim_reward/claim_rewards_assets.png",
+   "source_size": [
+    2560,
+    1440
+   ],
+   "element_size": [
+    48,
+    37
+   ],
+   "masked": true,
+   "threshold": 0.8,
+   "roi": [
+    1552,
+    837,
+    127,
+    119
+   ]
+  },
+  "settle.claim_confirm": {
+   "language": "shared",
+   "category": "settle",
+   "file": "shared/settle/claim_confirm.png",
+   "source": "assets/images/default/share/mirror/claim_reward/claim_rewards_confirm_assets.png",
+   "source_size": [
+    2560,
+    1440
+   ],
+   "element_size": [
+    73,
+    61
+   ],
+   "masked": true,
+   "threshold": 0.8,
+   "roi": [
+    1013,
+    671,
+    146,
+    137
+   ]
+  },
+  "settle.complete_100": {
+   "language": "shared",
+   "category": "settle",
+   "file": "shared/settle/complete_100.png",
+   "source": "assets/images/default/share/mirror/claim_reward/complete_mirror_100%_assets.png",
+   "source_size": [
+    2560,
+    1440
+   ],
+   "element_size": [
+    255,
+    126
+   ],
+   "masked": true,
+   "threshold": 0.8,
+   "roi": [
+    209,
+    716,
+    282,
+    185
+   ]
+  },
+  "settle.rewards_acquired": {
+   "language": "shared",
+   "category": "settle",
+   "file": "shared/settle/rewards_acquired.png",
+   "source": "assets/images/default/share/mirror/claim_reward/rewards_acquired_assets.png",
+   "source_size": [
+    2560,
+    1440
+   ],
+   "element_size": [
+    48,
+    37
+   ],
+   "masked": true,
+   "threshold": 0.8,
+   "roi": [
+    837,
+    647,
+    127,
+    119
+   ]
+  },
+  "settle.clear": {
+   "language": "shared",
+   "category": "settle",
+   "file": "shared/settle/clear.png",
+   "source": "assets/images/default/share/mirror/claim_reward/clear_assets.png",
+   "source_size": [
+    2560,
+    1440
+   ],
+   "element_size": [
+    92,
+    95
+   ],
+   "masked": true,
+   "threshold": 0.8,
+   "roi": [
+    443,
+    480,
+    160,
+    162
+   ]
+  },
+  "settle.use_enkephalin": {
+   "language": "en",
+   "category": "settle",
+   "file": "en/settle/use_enkephalin.png",
+   "source": "assets/images/default/en/mirror/claim_reward/use_enkephalin_assets.png",
+   "source_size": [
+    2560,
+    1440
+   ],
+   "element_size": [
+    66,
+    55
+   ],
+   "masked": true,
+   "threshold": 0.8,
+   "roi": [
+    1152,
+    749,
+    140,
+    132
+   ]
+  },
+  "settle.claim_forfeit": {
+   "language": "en",
+   "category": "settle",
+   "file": "en/settle/claim_forfeit.png",
+   "source": "assets/images/default/en/mirror/claim_reward/claim_forfeit_assets.png",
+   "source_size": [
+    2560,
+    1440
+   ],
+   "element_size": [
+    56,
+    60
+   ],
+   "masked": true,
+   "threshold": 0.8,
+   "roi": [
+    402,
+    750,
+    133,
+    136
+   ]
+  },
+  "mirror_menu.setting": {
+   "language": "shared",
+   "category": "mirror_menu",
+   "file": "shared/mirror_menu/setting.png",
+   "source": "assets/images/default/share/mirror/road_in_mir/setting_assets.png",
+   "source_size": [
+    2560,
+    1440
+   ],
+   "element_size": [
+    67,
+    77
+   ],
+   "masked": true,
+   "threshold": 0.8,
+   "roi": [
+    1778,
+    0,
+    141,
+    142
+   ]
+  },
+  "mirror_menu.to_window": {
+   "language": "shared",
+   "category": "mirror_menu",
+   "file": "shared/mirror_menu/to_window.png",
+   "source": "assets/images/default/share/mirror/road_in_mir/to_window_assets.png",
+   "source_size": [
+    2560,
+    1440
+   ],
+   "element_size": [
+    129,
+    81
+   ],
+   "masked": true,
+   "threshold": 0.8,
+   "roi": [
+    1014,
+    534,
+    187,
+    151
+   ]
+  },
+  "mirror_menu.forfeit": {
+   "language": "shared",
+   "category": "mirror_menu",
+   "file": "shared/mirror_menu/forfeit.png",
+   "source": "assets/images/default/share/mirror/road_in_mir/forfeit_assets.png",
+   "source_size": [
+    2560,
+    1440
+   ],
+   "element_size": [
+    109,
+    105
+   ],
+   "masked": true,
+   "threshold": 0.8,
+   "roi": [
+    724,
+    525,
+    173,
+    169
+   ]
+  },
+  "mirror_menu.confirm": {
+   "language": "shared",
+   "category": "mirror_menu",
+   "file": "shared/mirror_menu/confirm.png",
+   "source": "assets/images/default/share/mirror/road_in_mir/towindow&forfeit_confirm_assets.png",
+   "source_size": [
+    2560,
+    1440
+   ],
+   "element_size": [
+    79,
+    58
+   ],
+   "masked": true,
+   "threshold": 0.8,
+   "roi": [
+    1007,
+    664,
+    150,
+    135
+   ]
+  },
+  "popup.notification_close": {
+   "language": "en",
+   "category": "popup",
+   "file": "en/popup/notification_close.png",
+   "source": "assets/images/default/en/base/notification_close_assets.png",
+   "source_size": [
+    2560,
+    1440
+   ],
+   "element_size": [
+    378,
+    119
+   ],
+   "masked": true,
+   "threshold": 0.8,
+   "roi": [
+    771,
+    612,
+    375,
+    180
+   ]
+  },
+  "popup.try_again": {
+   "language": "en",
+   "category": "popup",
+   "file": "en/popup/try_again.png",
+   "source": "assets/images/default/en/base/try_again.png",
+   "source_size": [
+    717,
+    213
+   ],
+   "element_size": [
+    717,
+    213
+   ],
+   "masked": false,
+   "threshold": 0.8,
+   "roi": [
+    0,
+    0,
+    1920,
+    1080
+   ]
+  },
+  "popup.retry": {
+   "language": "en",
+   "category": "popup",
+   "file": "en/popup/retry.png",
+   "source": "assets/images/default/en/base/retry.png",
+   "source_size": [
+    277,
+    64
+   ],
+   "element_size": [
+    277,
+    64
+   ],
+   "masked": false,
+   "threshold": 0.8,
+   "roi": [
+    0,
+    0,
+    1920,
+    1080
+   ]
+  },
+  "popup.retry_countdown": {
+   "language": "en",
+   "category": "popup",
+   "file": "en/popup/retry_countdown.png",
+   "source": "assets/images/default/en/base/retry_countdown.png",
+   "source_size": [
+    237,
+    136
+   ],
+   "element_size": [
+    237,
+    136
+   ],
+   "masked": false,
+   "threshold": 0.8,
+   "roi": [
+    0,
+    0,
+    1920,
+    1080
+   ]
+  },
+  "popup.renew_confirm": {
+   "language": "shared",
+   "category": "popup",
+   "file": "shared/popup/renew_confirm.png",
+   "source": "assets/images/default/share/base/renew_confirm_assets.png",
+   "source_size": [
+    2560,
+    1440
+   ],
+   "element_size": [
+    74,
+    56
+   ],
+   "masked": true,
+   "threshold": 0.8,
+   "roi": [
+    848,
+    681,
+    146,
+    133
+   ]
+  },
+  "popup.update_confirm": {
+   "language": "shared",
+   "category": "popup",
+   "file": "shared/popup/update_confirm.png",
+   "source": "assets/images/default/share/base/update_confirm_assets.png",
+   "source_size": [
+    2560,
+    1440
+   ],
+   "element_size": [
+    106,
+    132
+   ],
+   "masked": true,
+   "threshold": 0.8,
+   "roi": [
+    930,
+    582,
+    170,
+    190
+   ]
+  },
+  "popup.update_close": {
+   "language": "shared",
+   "category": "popup",
+   "file": "shared/popup/update_close.png",
+   "source": "assets/images/default/share/base/update_close_assets.png",
+   "source_size": [
+    2560,
+    1440
+   ],
+   "element_size": [
+    128,
+    127
+   ],
+   "masked": true,
+   "threshold": 0.8,
+   "roi": [
+    802,
+    586,
+    187,
+    186
+   ]
+  },
+  "popup.only_option": {
+   "language": "shared",
+   "category": "popup",
+   "file": "shared/popup/only_option.png",
+   "source": "assets/images/default/share/base/only_option_assets.png",
+   "source_size": [
+    2560,
+    1440
+   ],
+   "element_size": [
+    104,
+    117
+   ],
+   "masked": true,
+   "threshold": 0.8,
+   "roi": [
+    765,
+    615,
+    169,
+    179
+   ]
+  },
+  "popup.leave_up": {
+   "language": "shared",
+   "category": "popup",
+   "file": "shared/popup/leave_up.png",
+   "source": "assets/images/default/share/base/leave_up_assets.png",
+   "source_size": [
+    2560,
+    1440
+   ],
+   "element_size": [
+    89,
+    86
+   ],
+   "masked": true,
+   "threshold": 0.8,
+   "roi": [
+    873,
+    289,
+    158,
+    156
+   ]
+  },
+  "popup.leave_up_confirm": {
+   "language": "shared",
+   "category": "popup",
+   "file": "shared/popup/leave_up_confirm.png",
+   "source": "assets/images/default/share/base/leave_up_confirm_assets.png",
+   "source_size": [
+    2560,
+    1440
+   ],
+   "element_size": [
+    72,
+    51
+   ],
+   "masked": true,
+   "threshold": 0.8,
+   "roi": [
+    829,
+    747,
+    145,
+    129
+   ]
+  },
+  "popup.enkephalin_confirm": {
+   "language": "shared",
+   "category": "popup",
+   "file": "shared/popup/enkephalin_confirm.png",
+   "source": "assets/images/default/share/enkephalin/enkephalin_confirm_assets.png",
+   "source_size": [
+    2560,
+    1440
+   ],
+   "element_size": [
+    76,
+    53
+   ],
+   "masked": true,
+   "threshold": 0.8,
+   "roi": [
+    1007,
+    734,
+    148,
+    131
+   ]
+  },
+  "popup.enkephalin_cancel": {
+   "language": "shared",
+   "category": "popup",
+   "file": "shared/popup/enkephalin_cancel.png",
+   "source": "assets/images/default/share/enkephalin/enkephalin_cancel_assets.png",
+   "source_size": [
+    2560,
+    1440
+   ],
+   "element_size": [
+    62,
+    60
+   ],
+   "masked": true,
+   "threshold": 0.8,
+   "roi": [
+    662,
+    731,
+    137,
+    136
+   ]
+  },
+  "popup.use_lunacy": {
+   "language": "en",
+   "category": "popup",
+   "file": "en/popup/use_lunacy.png",
+   "source": "assets/images/default/en/enkephalin/use_lunacy_assets.png",
+   "source_size": [
+    2560,
+    1440
+   ],
+   "element_size": [
+    258,
+    60
+   ],
+   "masked": true,
+   "threshold": 0.8,
+   "roi": [
+    818,
+    271,
+    284,
+    136
+   ]
+  }
+ }
+}

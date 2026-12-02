@@ -1,6 +1,7 @@
-"""開發用 CLI：python -m limbus_auto.dev {smoke|fit|stoptest}。
+"""開發用 CLI：python -m limbus_auto.dev {smoke|fit|stoptest|detect|watch}。
 
 只會截圖、調視窗、移動滑鼠；不會點擊、不會按鍵送進遊戲。
+detect <png|--live>：辨識場景並畫框存 captures/detect.png；watch：只截圖＋辨識，存到 captures/watch_<時間>/。
 """
 from __future__ import annotations
 
@@ -150,11 +151,23 @@ def main() -> int:
         print(f"DPI error: {e}")
         return 1
     p = argparse.ArgumentParser(prog="limbus_auto.dev")
-    p.add_argument("cmd", choices=["smoke", "fit", "stoptest"])
+    p.add_argument("cmd", choices=["smoke", "fit", "stoptest", "detect", "watch"])
+    p.add_argument("source", nargs="?", default=None, help="detect: PNG 路徑")
+    p.add_argument("--live", action="store_true", help="detect: 截目前遊戲畫面")
+    p.add_argument("--interval", type=float, default=2.0, help="watch: 截圖間隔秒")
+    p.add_argument("--minutes", type=float, default=1.0, help="watch: 持續分鐘數")
     p.add_argument("--simulate-f10", type=float, default=None,
                    help="stoptest: N 秒後由程式對熱鍵執行緒投遞 WM_HOTKEY（不送任何按鍵）")
     args = p.parse_args()
     win = GameWindow()
+    if args.cmd == "detect":
+        from limbus_auto.perception.devtools import run_detect
+
+        return run_detect(args.source, args.live, win)
+    if args.cmd == "watch":
+        from limbus_auto.perception.devtools import run_watch
+
+        return run_watch(win, args.interval, args.minutes)
     if args.cmd == "smoke":
         return smoke(win)
     if args.cmd == "fit":

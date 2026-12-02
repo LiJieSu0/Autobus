@@ -1,0 +1,227 @@
+# 場景定義（1920x1080 基準）。資料驅動：新增場景只改這個檔。
+# priority：高者先；彈窗／遮蔽層高於底層頁面。
+# anchors：{id, required?, roi?, threshold?, scales?, color_check?}；roi／threshold 缺省沿用 manifest。
+# 條件：所有 required 錨點命中，且非 required 錨點命中數 >= min_optional（預設 1），且 excludes 內錨點都未命中。
+# mutex：與這些場景同時成立時，Observation 標記歧義。
+# ocr：模板後備，只在沒有任何模板場景成立時才跑；roi 內文字（小寫、去空白）含 any 任一關鍵字即成立。
+#   OCR 很慢（全螢幕 >20 秒），roi 必須盡量小。
+
+# ---------- 彈窗／遮蔽層 ----------
+[[scene]]
+name = "popup"
+layer = "popup"
+priority = 100
+anchors = [
+  { id = "popup.notification_close", threshold = 0.9 },
+  { id = "popup.try_again", threshold = 0.9 },
+  { id = "popup.retry", threshold = 0.9 },
+  { id = "popup.retry_countdown", threshold = 0.9 },
+  { id = "popup.renew_confirm", threshold = 0.9 },
+  { id = "popup.update_confirm", threshold = 0.9 },
+  { id = "popup.update_close", threshold = 0.9 },
+  { id = "popup.only_option", threshold = 0.9 },
+  { id = "popup.enkephalin_confirm", threshold = 0.9 },
+  { id = "popup.enkephalin_cancel", threshold = 0.9 },
+  { id = "popup.use_lunacy", threshold = 0.9 },
+]
+
+[[scene]]
+name = "defeat"
+layer = "popup"
+priority = 105
+anchors = [
+  { id = "defeat.dead_all" },
+  { id = "defeat.dead_all_confirm" },
+]
+
+[[scene]]
+name = "loading"
+layer = "popup"
+priority = 90
+anchors = [
+  { id = "loading.connecting" },
+  { id = "loading.waiting" },
+  { id = "loading.waiting_2" },
+]
+
+[[scene]]
+name = "mirror_menu"
+layer = "popup"
+priority = 80
+anchors = [
+  { id = "mirror_menu.to_window" },
+  { id = "mirror_menu.forfeit" },
+  { id = "mirror_menu.confirm" },
+]
+
+[[scene]]
+name = "rest"
+layer = "popup"
+priority = 70
+mutex = ["shop"]
+anchors = [
+  { id = "rest.heal_sinner" },
+  { id = "rest.heal_all" },
+  { id = "rest.return" },
+]
+
+# ---------- 鏡牢外 ----------
+[[scene]]
+name = "title"
+priority = 30
+ocr = { roi = [600, 220, 720, 120], any = ["trigger warning"], min_score = 0.6 }
+
+[[scene]]
+name = "lobby"
+priority = 50
+anchors = [
+  { id = "lobby.drive" },
+  { id = "lobby.window" },
+  { id = "lobby.enkephalin_box" },
+  { id = "lobby.inferno_bus" },
+]
+
+[[scene]]
+name = "md_entry"
+priority = 60
+anchors = [
+  { id = "md_entry.mirror_dungeons" },
+  { id = "md_entry.enter_mirror" },
+  { id = "md_entry.enter" },
+  { id = "md_entry.resume" },
+]
+
+# ---------- 鏡牢開局 ----------
+[[scene]]
+name = "starlight"
+priority = 60
+anchors = [
+  { id = "starlight.enter" },
+  { id = "starlight.coins" },
+  { id = "starlight.confirm" },
+]
+
+[[scene]]
+name = "team_select"
+priority = 60
+anchors = [
+  { id = "team.select_stars" },
+  { id = "team.select_confirm" },
+  { id = "team.identify" },
+  { id = "team.to_battle" },
+]
+
+[[scene]]
+name = "init_gift"
+priority = 60
+anchors = [
+  { id = "init_gift.confirm" },
+  { id = "init_gift.burn" },
+  { id = "init_gift.bleed" },
+  { id = "init_gift.tremor" },
+  { id = "init_gift.rupture" },
+  { id = "init_gift.sinking" },
+  { id = "init_gift.poise" },
+  { id = "init_gift.charge" },
+  { id = "init_gift.slash" },
+  { id = "init_gift.pierce" },
+  { id = "init_gift.blunt" },
+]
+
+[[scene]]
+name = "theme_pack"
+priority = 60
+anchors = [
+  { id = "theme_pack.feature" },
+  { id = "theme_pack.setting" },
+]
+
+# ---------- 鏡牢內 ----------
+[[scene]]
+name = "map"
+priority = 55
+anchors = [
+  { id = "map.legend" },
+  { id = "map.floor_title" },
+]
+
+[[scene]]
+name = "battle_select"
+priority = 60
+excludes = ["battle.pause"]
+anchors = [
+  { id = "battle.win_rate" },
+  { id = "battle.more_information" },
+  { id = "battle.turn" },
+]
+
+[[scene]]
+name = "battle_active"
+priority = 62
+mutex = ["battle_select"]
+anchors = [
+  { id = "battle.pause" },
+]
+
+[[scene]]
+name = "battle_result"
+priority = 60
+anchors = [
+  { id = "battle.finish_confirm" },
+]
+
+[[scene]]
+name = "event"
+priority = 60
+anchors = [
+  { id = "event.choices" },
+  { id = "event.commence" },
+  { id = "event.commence_battle" },
+  { id = "event.continue" },
+  { id = "event.proceed" },
+  { id = "event.skip" },
+  { id = "event.check_feature" },
+]
+
+[[scene]]
+name = "shop"
+priority = 60
+anchors = [
+  { id = "shop.coins" },
+  { id = "shop.leave" },
+  { id = "shop.purchase" },
+  { id = "shop.power_up" },
+  { id = "shop.fuse" },
+  { id = "shop.refresh" },
+]
+
+[[scene]]
+name = "reward_card"
+priority = 60
+anchors = [
+  { id = "reward.select_card" },
+]
+
+[[scene]]
+name = "gift_get"
+priority = 60
+anchors = [
+  { id = "gift.acquire_select" },
+  { id = "gift.refuse" },
+  { id = "gift.box" },
+  { id = "gift.get_confirm" },
+  { id = "gift.get_title" },
+]
+
+[[scene]]
+name = "settlement"
+priority = 65
+anchors = [
+  { id = "settle.battle_statistics" },
+  { id = "settle.claim_rewards" },
+  { id = "settle.claim_confirm" },
+  { id = "settle.complete_100" },
+  { id = "settle.rewards_acquired" },
+  { id = "settle.use_enkephalin" },
+  { id = "settle.claim_forfeit" },
+]

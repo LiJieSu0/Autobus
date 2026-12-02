@@ -8,6 +8,7 @@ dependencies = [
     "numpy>=2.5.5",
     "opencv-python>=5.1.0.95",
     "pywin32>=312",
+    "rapidocr-onnxruntime>=1.4.4",
     "tomli-w>=1.2.0",
 ]
 
@@ -28,4 +29,5 @@ package = true
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-pythonpath = ["src"]
+pythonpath = ["src", "."]
+markers = ["slow: OCR 等需載入模型的測試"]

@@ -1,0 +1,20 @@
+{
+ "fixtures": [
+  {
+   "file": "title_01.png",
+   "expected_scene": "title",
+   "ocr": true,
+   "note": "2026-12-02 live, Trigger Warning opening screen, 2286x1286"
+  },
+  {
+   "file": "lobby_01.png",
+   "expected_scene": "lobby",
+   "note": "2026-12-02 live, 2286x1286 client, English, lobby idle"
+  },
+  {
+   "file": "lobby_02.png",
+   "expected_scene": "lobby",
+   "note": "same session, ~140s later (carousel animation differs)"
+  }
+ ]
+}
