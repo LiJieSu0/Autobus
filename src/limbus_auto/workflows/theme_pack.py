@@ -14,7 +14,7 @@ from functools import lru_cache
 from limbus_auto.config.schema import Settings
 from limbus_auto.domain.actions import ActionKind
 from limbus_auto.domain.states import TerminationReason
-from limbus_auto.domain.steps import Act, Stop
+from limbus_auto.domain.steps import Act, Stop, Wait
 from limbus_auto.perception.view import View
 from limbus_auto.workflows.common import left_scene
 from limbus_auto.workflows.gift_pick import CATALOG, gift_score
@@ -114,17 +114,29 @@ def pick_pack(names: list[str] | None, whitelist: list[str], blacklist: list[str
     return allowed[0], f"leftmost_allowed:{names[allowed[0]]}"
 
 
+MAX_NAME_WAITS = 10  # 卡片淡入期間讀不到卡名：最多等這麼多次（每次 0.8 秒）才退回最左卡
+
+
 class ThemePackWorkflow:
     def __init__(self, settings: Settings | None = None) -> None:
         self._s = settings or Settings()
+        self.on_resume()
 
     def on_resume(self) -> None:
-        pass
+        self._waits = 0
+        self._last_titles: list[str] | None = None
 
     def step(self, view: View):
         if view.scene != "theme_pack":
             return Stop(TerminationReason.UNKNOWN, f"theme_pack_unexpected_scene:{view.scene}")
         cards = read_cards(view)
+        titles = [c.text for c in cards]
+        if (not cards or titles != self._last_titles) and self._waits < MAX_NAME_WAITS:
+            # live run 13：Floor 1 主題包畫面還在淡入（全黑）就決定 → 讀不到卡名退回最左 → 拖到 Automated Factory。
+            # 連續兩次讀到相同卡名才決定
+            self._waits += 1
+            self._last_titles = titles
+            return Wait("theme_pack_titles_settling", 0.8)
         if cards:
             card, why = choose_card(cards, self._s)
             if card is None:
@@ -134,6 +146,7 @@ class ThemePackWorkflow:
             idx, why = pick_pack(None, self._s.theme_whitelist, self._s.theme_blacklist)
             x, y = CARD_CENTERS[idx]
             label = f"theme_pack:drag_card_{idx + 1} ({why})"
+        self.on_resume()  # 同一個實例每層共用：下一層重新等卡名
         return Act(
             ActionKind.DRAG, label,
             left_scene("theme_pack", timeout=10.0, description="theme_pack_drag->next"),

@@ -420,7 +420,11 @@ def test_gift_get_confirm_is_clicked_and_init_gift_afterglow_is_waited_out(tmp_p
 
 
 def test_theme_pack_drags_leftmost_card_downward_and_leaves_refresh_alone(tmp_path):
-    script = [("theme_pack", {"theme_pack.feature": (1733, 97, 95, 95)}), ("mystery", {"shop.leave": (1781, 90, 58, 44)})]
+    from limbus_auto.workflows.theme_pack import MAX_NAME_WAITS
+
+    # 卡名一直讀不到（假感測器沒有 OCR）：等滿 MAX_NAME_WAITS 次才退回最左卡
+    pack = ("theme_pack", {"theme_pack.feature": (1733, 97, 95, 95)})
+    script = [pack] * (MAX_NAME_WAITS + 1) + [("mystery", {"shop.leave": (1781, 90, 58, 44)})]
     rig, _ = make(tmp_path, script)
     res = rig.run(MirrorWorkflow())
     drags = [c for c in rig.sent if c[0] == "drag"]

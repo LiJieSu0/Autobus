@@ -89,3 +89,9 @@ def test_red_warning_elite_with_a_different_centre_icon_is_found():
     train, nodes = next_nodes(live_view("map_12_floor5_elite_red.png"))
     assert [n.kind for n in nodes] == ["elite"]
     assert abs(nodes[0].center[0] - 1089) < 6
+
+
+def test_dark_node_on_bright_orange_floor_is_not_reachable():
+    # live run 13 Floor 3：背景是亮橘色，未連到的暗戰鬥節點外框亮度 ~70，舊門檻 70 誤判可走 → 點了沒反應卡住
+    train, nodes = next_nodes(live_view("map_13_floor3_orange.png"))
+    assert [n.kind for n in nodes] == ["elite"]
