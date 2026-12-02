@@ -23,6 +23,11 @@ def test_match_gift_name_finds_catalog_gift_despite_missing_spaces():
     assert match_gift_name("GatheringSkulls", 194)[0] == "gathering_skulls"
 
 
+def test_match_gift_name_accepts_exact_three_letter_names_only():
+    assert match_gift_name("Awe", 207)[0] == "awe"  # live run 2 貨架：流血飾品被略過
+    assert match_gift_name("Aw3", 207)[0] is None
+
+
 def test_match_gift_name_returns_none_for_non_gift_text():
     assert match_gift_name("ReplaceSinclair'sSkill", None)[0] is None
 

@@ -43,12 +43,13 @@ def match_gift_name(text: str, price: int | None, gifts: dict[str, dict] | None 
     """OCR 名稱 → (gift_id|None, 相似度)。同名多版本時優先價格相符、非 legacy。"""
     gifts = gifts if gifts is not None else load_gifts()
     q = norm_name(text)
-    if len(q) < 4:
+    if len(q) < 3:
         return None, 0.0
+    exact_only = len(q) < 4  # 短名（實機 run 2：流血飾品「Awe」被當成未知）只接受完全相同，避免模糊比對亂配
     best: tuple | None = None
     for gid, g in gifts.items():
         n = norm_name(g.get("name", ""))
-        if not n:
+        if not n or (exact_only and n != q):
             continue
         ratio = 1.0 if n == q else SequenceMatcher(None, q, n).ratio()
         if ratio < MIN_NAME_RATIO:
