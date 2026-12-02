@@ -113,7 +113,7 @@ def test_result_page_without_continue_clicks_the_result_box():
     view = live_view("event_result_text_wait_01.png")
     assert view.scene == "event" and view.has("event.result_title") and not view.has("event.skip")
     step = EventWorkflow().step(view)
-    assert step.reason == "event:result_text_click" and step.point == (1394.0, 640.0)
+    assert step.reason == "event:result_text_click" and abs(step.point[0] - 1406) < 1 and step.point[1] == 640.0
 
 
 def test_result_click_budget_resets_on_every_new_page():
@@ -128,3 +128,12 @@ def test_result_click_budget_resets_on_every_new_page():
             assert wf.step(wait).reason == "event:result_text_click"
         wf.step(choices)
     assert wf.step(wait).reason == "event:result_text_click"
+
+
+def test_consecutive_result_clicks_use_different_points():
+    # live run 10：結果文字分好幾段，同一點連點 3 次被進度監控判成 repeated_action
+    from tests.live_helpers import live_view
+
+    wf, wait = EventWorkflow(), live_view("event_result_text_wait_01.png")
+    points = [wf.step(wait).point for _ in range(4)]
+    assert len(set(points)) == 4

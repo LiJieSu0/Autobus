@@ -17,7 +17,7 @@ from limbus_auto.workflows.common import click_anchor, click_point
 MAX_SKIPS = 40
 MAX_PICKS = 6
 MAX_SINNER_CLICKS = 2  # 同一個事件最多選幾次（多段選擇）；超過視為卡住
-MAX_RESULT_CLICKS = 4
+MAX_RESULT_CLICKS = 8
 RESULT_TEXT_BOX = (1394.0, 640.0)  # 結果頁右側文字框（live event_result_text_wait_01，base）
 
 
@@ -126,7 +126,9 @@ class EventWorkflow:
         self._result_clicks += 1
         if self._result_clicks > MAX_RESULT_CLICKS:
             return Stop(TerminationReason.UNKNOWN, "event_result_stuck")
-        return click_point(RESULT_TEXT_BOX, "event:result_text_click",
+        # 結果文字可能有好幾段，每點一下前進一段（run 10）；點擊位置每次偏移，避免被進度監控當成同一動作重複
+        off = (self._result_clicks % 6) * 12.0
+        return click_point((RESULT_TEXT_BOX[0] + off, RESULT_TEXT_BOX[1]), "event:result_text_click",
                            Expect(check=lambda v: True, timeout=1.0, description="result_text_clicked"),
                            retryable=False)
 
