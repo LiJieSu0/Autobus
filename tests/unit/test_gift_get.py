@@ -79,3 +79,15 @@ def test_workflow_reads_owned_marker_and_avoids_that_card():
     step = wf.step(view)
     assert isinstance(step, Act) and abs(step.point[0] - 1354) > 100  # 不點 Curriculum Vitae（已擁有）
     assert any("owned" in n for n in wf.notes)
+
+
+def test_two_line_gift_title_counts_as_one_card():
+    # live run 15：「Economy Class Discount / Voucher」被當成兩張卡
+    wf = GiftGetWorkflow()
+    titles = [("Pendant of Nostalgia", (420, 276, 230, 24)), ("Economy Class Discount", (860, 266, 250, 24)),
+              ("Voucher", (935, 292, 90, 24)), ("Lightning Rod", (1280, 276, 160, 24))]
+    view = live_view_ocr("gift_pick_01.png", {tuple(TITLE_ROI): titles, tuple(COUNT_ROI): [("0/1", (1742, 840, 62, 55))]})
+    wf.step(view)
+    step = wf.step(view)
+    assert [c[0] for c in wf._cards] == ["Pendant of Nostalgia", "Economy Class Discount Voucher", "Lightning Rod"]
+    assert isinstance(step, Act) and abs(step.point[0] - 1360) < 5

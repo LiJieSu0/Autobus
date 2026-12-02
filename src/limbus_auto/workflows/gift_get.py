@@ -90,7 +90,9 @@ class GiftGetWorkflow:
                 if self._title_waits > MAX_TITLE_WAITS:
                     return Stop(TerminationReason.UNKNOWN, "gift_pick_titles_unreadable")
                 return Wait("gift_pick_titles_settling", 0.8)
-            self._cards = [(l.text, l.box[0] + l.box[2] / 2) for l in lines]
+            # 長卡名會折成兩行（live run 15："Economy Class Discount" / "Voucher"）：x 中心相近的行併成同一張卡
+            from limbus_auto.workflows.theme_pack import group_titles
+            self._cards = group_titles(lines)
             n = parse_count(self._count_text(view))[1]
             owned = owned_cards(view, [c[1] for c in self._cards])
             choices = pick_by_names([c[0] for c in self._cards], self._weights, n, owned)
