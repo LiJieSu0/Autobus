@@ -1,0 +1,1348 @@
+[
+ {
+  "id": "a_certain_world",
+  "name": "A Certain World",
+  "page": "A Certain World Theme Pack",
+  "floors": [
+   4,
+   5
+  ],
+  "floor_length": "6 nodes",
+  "boss_ids": [
+   "8171"
+  ],
+  "bosses": [
+   "Nelly"
+  ],
+  "gift_names": [
+   "Chief Butler's Secret Arts"
+  ],
+  "gift_ids": [
+   "chief_butlers_secret_arts"
+  ]
+ },
+ {
+  "id": "addicting_lust",
+  "name": "Addicting Lust",
+  "page": "Addicting Lust Theme Pack",
+  "floors": [
+   4,
+   5
+  ],
+  "floor_length": "6 nodes",
+  "boss_ids": [
+   "8089",
+   "8092"
+  ],
+  "bosses": [
+   "So That No One Will Cry",
+   "Fairy-Long-Legs"
+  ],
+  "gift_names": [],
+  "gift_ids": []
+ },
+ {
+  "id": "automated_factory",
+  "name": "Automated Factory",
+  "page": "Automated Factory Theme Pack",
+  "floors": [
+   1,
+   2
+  ],
+  "floor_length": "6 nodes",
+  "boss_ids": [
+   "8269",
+   "8272"
+  ],
+  "bosses": [
+   "You Want To Get Beat? Hurtily?",
+   "Clippity-cloppity? Tap Away!"
+  ],
+  "gift_names": [
+   "Made-to-Order",
+   "Haunted Shoes"
+  ],
+  "gift_ids": [
+   "made_to_order",
+   "haunted_shoes"
+  ]
+ },
+ {
+  "id": "charm_wander_doubt",
+  "name": "Charm, Wander, Doubt",
+  "page": "Charm, Wander, Doubt Theme Pack",
+  "floors": [
+   4,
+   5
+  ],
+  "floor_length": "6 nodes",
+  "boss_ids": [
+   "1357",
+   "1358",
+   "1364",
+   "1356"
+  ],
+  "bosses": [
+   "Faelantern",
+   "Wayward Passenger",
+   "Shock Centipede",
+   "Ebony Queen's Apple"
+  ],
+  "gift_names": [
+   "Thermal Weapon",
+   "Stolen Fixer Magazine",
+   "Spiderweb Entangled in Red"
+  ],
+  "gift_ids": [
+   "thermal_weapon",
+   "stolen_fixer_magazine",
+   "spiderweb_entangled_in_red"
+  ]
+ },
+ {
+  "id": "crawling_abyss",
+  "name": "Crawling Abyss",
+  "page": "Crawling Abyss Theme Pack",
+  "floors": [
+   4,
+   5
+  ],
+  "floor_length": "6 nodes",
+  "boss_ids": [
+   "8137",
+   "8141",
+   "8139"
+  ],
+  "bosses": [
+   "Ambling Pearl",
+   "Skin Prophet",
+   "Dream-Devouring Siltcurrent"
+  ],
+  "gift_names": [
+   "Town-protecting Harpoon",
+   "Cetacean Heart"
+  ],
+  "gift_ids": [
+   "town_protecting_harpoon",
+   "cetacean_heart"
+  ]
+ },
+ {
+  "id": "crushers_breakers",
+  "name": "Crushers & Breakers",
+  "page": "Crushers & Breakers Theme Pack",
+  "floors": [
+   5
+  ],
+  "floor_length": "6 nodes",
+  "boss_ids": [
+   "8096",
+   "8075"
+  ],
+  "bosses": [
+   "Brazen Bull - Tearful",
+   "Blubbering Toad"
+  ],
+  "gift_names": [],
+  "gift_ids": []
+ },
+ {
+  "id": "degraded_gloom",
+  "name": "Degraded Gloom",
+  "page": "Degraded Gloom Theme Pack",
+  "floors": [
+   4,
+   5
+  ],
+  "floor_length": "6 nodes",
+  "boss_ids": [
+   "8075",
+   "8084"
+  ],
+  "bosses": [
+   "Blubbering Toad",
+   "Headless Ichthys"
+  ],
+  "gift_names": [],
+  "gift_ids": []
+ },
+ {
+  "id": "devoured_gluttony",
+  "name": "Devoured Gluttony",
+  "page": "Devoured Gluttony Theme Pack",
+  "floors": [
+   4,
+   5
+  ],
+  "floor_length": "6 nodes",
+  "boss_ids": [
+   "8137",
+   "8117",
+   "8090"
+  ],
+  "bosses": [
+   "Ambling Pearl",
+   "Faelantern",
+   "Fairy Gentleman"
+  ],
+  "gift_names": [],
+  "gift_ids": []
+ },
+ {
+  "id": "dregs_of_the_manor",
+  "name": "Dregs of the Manor",
+  "page": "Dregs of the Manor Theme Pack",
+  "floors": [
+   3
+  ],
+  "floor_length": "6 nodes",
+  "boss_ids": [
+   "71014",
+   "71015",
+   "8204"
+  ],
+  "bosses": [
+   "Josephine",
+   "Hindley",
+   "Dead Rabbits Boss"
+  ],
+  "gift_names": [
+   "Broken Violin",
+   "Manor-shaped Music Box"
+  ],
+  "gift_ids": [
+   "broken_violin",
+   "manor_shaped_music_box"
+  ]
+ },
+ {
+  "id": "emotional_craving",
+  "name": "Emotional Craving",
+  "page": "Emotional Craving Theme Pack",
+  "floors": [
+   3
+  ],
+  "floor_length": "6 nodes",
+  "boss_ids": [
+   "8092",
+   "8119"
+  ],
+  "bosses": [
+   "Fairy-Long-Legs",
+   "Wayward Passenger"
+  ],
+  "gift_names": [],
+  "gift_ids": []
+ },
+ {
+  "id": "emotional_flood",
+  "name": "Emotional Flood",
+  "page": "Emotional Flood Theme Pack",
+  "floors": [
+   3
+  ],
+  "floor_length": "6 nodes",
+  "boss_ids": [
+   "8076",
+   "8139"
+  ],
+  "bosses": [
+   "kqe-1j-23",
+   "Dream-Devouring Siltcurrent"
+  ],
+  "gift_names": [],
+  "gift_ids": []
+ },
+ {
+  "id": "emotional_indolence",
+  "name": "Emotional Indolence",
+  "page": "Emotional Indolence Theme Pack",
+  "floors": [
+   3
+  ],
+  "floor_length": "6 nodes",
+  "boss_ids": [
+   "8084",
+   "8118",
+   "8094"
+  ],
+  "bosses": [
+   "Headless Ichthys",
+   "Steam Transport Machine",
+   "Golden Apple"
+  ],
+  "gift_names": [],
+  "gift_ids": []
+ },
+ {
+  "id": "emotional_judgment",
+  "name": "Emotional Judgment",
+  "page": "Emotional Judgment Theme Pack",
+  "floors": [
+   3
+  ],
+  "floor_length": "6 nodes",
+  "boss_ids": [
+   "8075",
+   "1044"
+  ],
+  "bosses": [
+   "Blubbering Toad",
+   "Hurting Teddy Bear"
+  ],
+  "gift_names": [],
+  "gift_ids": []
+ },
+ {
+  "id": "emotional_repression",
+  "name": "Emotional Repression",
+  "page": "Emotional Repression Theme Pack",
+  "floors": [
+   3
+  ],
+  "floor_length": "6 nodes",
+  "boss_ids": [
+   "8089",
+   "8137",
+   "8113"
+  ],
+  "bosses": [
+   "So That No One Will Cry",
+   "Ambling Pearl",
+   "Santata"
+  ],
+  "gift_names": [],
+  "gift_ids": []
+ },
+ {
+  "id": "emotional_seduction",
+  "name": "Emotional Seduction",
+  "page": "Emotional Seduction Theme Pack",
+  "floors": [
+   3
+  ],
+  "floor_length": "6 nodes",
+  "boss_ids": [
+   "8128"
+  ],
+  "bosses": [
+   "Papa Bongy"
+  ],
+  "gift_names": [],
+  "gift_ids": []
+ },
+ {
+  "id": "emotional_subservience",
+  "name": "Emotional Subservience",
+  "page": "Emotional Subservience Theme Pack",
+  "floors": [
+   3
+  ],
+  "floor_length": "6 nodes",
+  "boss_ids": [
+   "8090",
+   "8198",
+   "8117"
+  ],
+  "bosses": [
+   "Fairy Gentleman",
+   "Drenched Gossypium",
+   "Faelantern"
+  ],
+  "gift_names": [],
+  "gift_ids": []
+ },
+ {
+  "id": "faith_erosion",
+  "name": "Faith & Erosion",
+  "page": "Faith & Erosion Theme Pack",
+  "floors": [
+   1,
+   2
+  ],
+  "floor_length": "6 nodes",
+  "boss_ids": [
+   "8025",
+   "8028"
+  ],
+  "bosses": [
+   "Four-Legged Beast",
+   "Slithering Inquisitor"
+  ],
+  "gift_names": [
+   "Nagel und Hammer Scriptures (MD)",
+   "Blood-red Mane (MD)"
+  ],
+  "gift_ids": [
+   "nagel_und_hammer_scriptures_md",
+   "blood_red_mane_md"
+  ]
+ },
+ {
+  "id": "falling_flowers",
+  "name": "Falling Flowers",
+  "page": "Falling Flowers Theme Pack",
+  "floors": [
+   3
+  ],
+  "floor_length": "6 nodes",
+  "boss_ids": [
+   "8089",
+   "8087",
+   "8194"
+  ],
+  "bosses": [
+   "So That No One Will Cry",
+   "Drifting Fox",
+   "Dongbaek E.G.O::Spicebush"
+  ],
+  "gift_names": [
+   "Spicebush Branch",
+   "Kaleidoscope"
+  ],
+  "gift_ids": [
+   "spicebush_branch",
+   "kaleidoscope"
+  ]
+ },
+ {
+  "id": "flat_broke_gamblers",
+  "name": "Flat-broke Gamblers",
+  "page": "Flat-broke Gamblers Theme Pack",
+  "floors": [
+   1,
+   2
+  ],
+  "floor_length": "6 nodes",
+  "boss_ids": [
+   "71004"
+  ],
+  "bosses": [
+   "Aida"
+  ],
+  "gift_names": [],
+  "gift_ids": []
+ },
+ {
+  "id": "full_stopped_by_a_bullet",
+  "name": "Full-Stopped by a Bullet",
+  "page": "Full-Stopped by a Bullet Theme Pack",
+  "floors": [
+   4
+  ],
+  "floor_length": "6 nodes (fixed layout)",
+  "boss_ids": [
+   "90180"
+  ],
+  "bosses": [
+   "Aggressive Gear Fanatic"
+  ],
+  "gift_names": [
+   "Implicit Contract Renewal",
+   "Darkflame Smoking Pipe",
+   "Equalizer",
+   "Swift Command",
+   "Gear Shrapnel",
+   "CQC Manual"
+  ],
+  "gift_ids": [
+   "implicit_contract_renewal",
+   "darkflame_smoking_pipe",
+   "equalizer",
+   "swift_command",
+   "gear_shrapnel",
+   "cqc_manual"
+  ]
+ },
+ {
+  "id": "hatred_and_despair",
+  "name": "Hatred and Despair",
+  "page": "Hatred and Despair Theme Pack",
+  "floors": [
+   3,
+   4
+  ],
+  "floor_length": "4 nodes (fixed layout)",
+  "boss_ids": [
+   "1233"
+  ],
+  "bosses": [
+   "The Knight of Despair"
+  ],
+  "gift_names": [
+   "Ashen Constellation's Blessing",
+   "The Unchosen",
+   "Sword Sharpened with Tears",
+   "Magical Girl's Lovely Gift",
+   "Spent Use, Forming Hate",
+   "Trauma Shield",
+   "Value Disposal"
+  ],
+  "gift_ids": [
+   "ashen_constellations_blessing",
+   "the_unchosen",
+   "sword_sharpened_with_tears",
+   "magical_girls_lovely_gift",
+   "spent_use_forming_hate",
+   "trauma_shield",
+   "value_disposal"
+  ]
+ },
+ {
+  "id": "hells_chicken",
+  "name": "Hell's Chicken",
+  "page": "Hell's Chicken Theme Pack",
+  "floors": [
+   2
+  ],
+  "floor_length": "6 nodes",
+  "boss_ids": [
+   "8128"
+  ],
+  "bosses": [
+   "Papa Bongy"
+  ],
+  "gift_names": [
+   "Hot ‘n Juicy Drumstick (MD)",
+   "Contaminated Needle & Thread (MD)",
+   "Dry-to-the-Bone Breast (MD)",
+   "Tango Marinade (MD)",
+   "Sharp Needle & Thread (MD)"
+  ],
+  "gift_ids": [
+   "hot_n_juicy_drumstick_md",
+   "contaminated_needle_thread_md",
+   "dry_to_the_bone_breast_md",
+   "tango_marinade_md",
+   "sharp_needle_thread_md"
+  ]
+ },
+ {
+  "id": "insignificant_envy",
+  "name": "Insignificant Envy",
+  "page": "Insignificant Envy Theme Pack",
+  "floors": [
+   4,
+   5
+  ],
+  "floor_length": "6 nodes",
+  "boss_ids": [
+   "8119",
+   "8076",
+   "8086"
+  ],
+  "bosses": [
+   "Wayward Passenger",
+   "kqe-1j-23",
+   "Shock Centipede"
+  ],
+  "gift_names": [],
+  "gift_ids": []
+ },
+ {
+  "id": "lake_world",
+  "name": "Lake World",
+  "page": "Lake World Theme Pack",
+  "floors": [
+   2
+  ],
+  "floor_length": "6 nodes",
+  "boss_ids": [
+   "71012"
+  ],
+  "bosses": [
+   "Twinhook Pirates First Mate Smee"
+  ],
+  "gift_names": [],
+  "gift_ids": []
+ },
+ {
+  "id": "lcb_regular_check_up",
+  "name": "LCB Regular Check-up",
+  "page": "LCB Regular Check-up Theme Pack",
+  "floors": [
+   5
+  ],
+  "floor_length": "6 nodes",
+  "boss_ids": [
+   "1082"
+  ],
+  "bosses": [
+   "Distorted Hohenheim"
+  ],
+  "gift_names": [
+   "Combustion Gloves",
+   "Re-ignition Plug",
+   "Embers",
+   "Spiked Combat Boots",
+   "Enhancer Mk.4",
+   "Twigs",
+   "Regular Operational Gear",
+   "Operation Authorization Card"
+  ],
+  "gift_ids": [
+   "combustion_gloves",
+   "re_ignition_plug",
+   "embers",
+   "spiked_combat_boots",
+   "enhancer_mk_4",
+   "twigs",
+   "regular_operational_gear",
+   "operation_authorization_card"
+  ]
+ },
+ {
+  "id": "miracle_in_district_20",
+  "name": "Miracle in District 20",
+  "page": "Miracle in District 20 Theme Pack",
+  "floors": [
+   4
+  ],
+  "floor_length": "6 nodes",
+  "boss_ids": [
+   "70104"
+  ],
+  "bosses": [
+   "Manager Gnome"
+  ],
+  "gift_names": [
+   "Pom-pom Hat",
+   "Huge Gift Sack",
+   "Sad Plushie"
+  ],
+  "gift_ids": [
+   "pom_pom_hat",
+   "huge_gift_sack",
+   "sad_plushie"
+  ]
+ },
+ {
+  "id": "mnestic_experience",
+  "name": "Mnestic Experience",
+  "page": "Mnestic Experience Theme Pack",
+  "floors": [
+   5
+  ],
+  "floor_length": "6 nodes",
+  "boss_ids": [
+   "1456"
+  ],
+  "bosses": [
+   "Imagined Im Gyeong-eop"
+  ],
+  "gift_names": [
+   "N Corp. Service des Clous Briefcase",
+   "Ohra Bond",
+   "Flagroot Cane Sword",
+   "Crushed Wooden Manacle",
+   "Unadorned Sword-guard",
+   "Baekja Water Dropper"
+  ],
+  "gift_ids": [
+   "n_corp_service_des_clous_briefcase",
+   "ohra_bond",
+   "flagroot_cane_sword",
+   "crushed_wooden_manacle",
+   "unadorned_sword_guard",
+   "baekja_water_dropper"
+  ]
+ },
+ {
+  "id": "murder_on_the_warp_express",
+  "name": "Murder on the WARP Express",
+  "page": "Murder on the WARP Express Theme Pack",
+  "floors": [
+   4,
+   5
+  ],
+  "floor_length": "6 nodes",
+  "boss_ids": [
+   "8355"
+  ],
+  "bosses": [
+   "Cassetti"
+  ],
+  "gift_names": [
+   "Crystallized Blood",
+   "E-Type Dimensional Dagger",
+   "Portable Barrier Battery",
+   "Biogenerative Battery",
+   "Cardiovascular Reactive Module",
+   "Prosthetic Joint Servos",
+   "Economy Class Discount Voucher",
+   "Canned Ice Cream"
+  ],
+  "gift_ids": [
+   "crystallized_blood",
+   "e_type_dimensional_dagger",
+   "portable_barrier_battery",
+   "biogenerative_battery",
+   "cardiovascular_reactive_module",
+   "prosthetic_joint_servos",
+   "economy_class_discount_voucher",
+   "canned_ice_cream"
+  ]
+ },
+ {
+  "id": "nagel_und_hammer",
+  "name": "Nagel und Hammer",
+  "page": "Nagel und Hammer Theme Pack",
+  "floors": [
+   1
+  ],
+  "floor_length": "6 nodes",
+  "boss_ids": [
+   "71006"
+  ],
+  "bosses": [
+   "Guido the Persistent"
+  ],
+  "gift_names": [],
+  "gift_ids": []
+ },
+ {
+  "id": "nest_workshop_and_technology",
+  "name": "Nest, Workshop, and Technology",
+  "page": "Nest, Workshop, and Technology Theme Pack",
+  "floors": [
+   1,
+   2
+  ],
+  "floor_length": "6 nodes",
+  "boss_ids": [
+   "71008",
+   "71009"
+  ],
+  "bosses": [
+   "Rosespanner Workshop Rep Niko",
+   "Lobotomy E.G.O::Red Sheet - Marile"
+  ],
+  "gift_names": [],
+  "gift_ids": []
+ },
+ {
+  "id": "nocturnal_sweeping",
+  "name": "Nocturnal Sweeping",
+  "page": "Nocturnal Sweeping Theme Pack",
+  "floors": [
+   5
+  ],
+  "floor_length": "5 nodes",
+  "boss_ids": [],
+  "bosses": [],
+  "gift_names": [
+   "Strange Glyph Talisman",
+   "Harestride",
+   "Strange Glyph Inscriptions",
+   "Shadow Bamboo Hat",
+   "Enh. Tattoos - The Middle",
+   "Chains of Loyalty",
+   "Swishing Fuel Tank"
+  ],
+  "gift_ids": [
+   "strange_glyph_talisman",
+   "harestride",
+   "strange_glyph_inscriptions",
+   "shadow_bamboo_hat",
+   "enh_tattoos_the_middle",
+   "chains_of_loyalty",
+   "swishing_fuel_tank"
+  ]
+ },
+ {
+  "id": "piercers_penetrators",
+  "name": "Piercers & Penetrators",
+  "page": "Piercers & Penetrators Theme Pack",
+  "floors": [
+   5
+  ],
+  "floor_length": "6 nodes",
+  "boss_ids": [
+   "8134",
+   "8198"
+  ],
+  "bosses": [
+   "King Trash Crab",
+   "Drenched Gossypium"
+  ],
+  "gift_names": [],
+  "gift_ids": []
+ },
+ {
+  "id": "pilgrimage_of_compassion",
+  "name": "Pilgrimage of Compassion",
+  "page": "Pilgrimage of Compassion Theme Pack",
+  "floors": [
+   4,
+   5
+  ],
+  "floor_length": "6 nodes",
+  "boss_ids": [
+   "1297"
+  ],
+  "bosses": [
+   "Mayors, the Yearning Flotsam"
+  ],
+  "gift_names": [
+   "Sea Terror Notes",
+   "Goldforged Compass",
+   "Silver Key Bundle",
+   "Sea Terror Jerky",
+   "Brilliant Lamplight",
+   "Aged Sheet Music",
+   "Metal Construct",
+   "Moonmirror Wine Cup",
+   "Classical-design Letter Opener"
+  ],
+  "gift_ids": [
+   "sea_terror_notes",
+   "goldforged_compass",
+   "silver_key_bundle",
+   "sea_terror_jerky",
+   "brilliant_lamplight",
+   "aged_sheet_music",
+   "metal_construct",
+   "moonmirror_wine_cup",
+   "classical_design_letter_opener"
+  ]
+ },
+ {
+  "id": "repressed_wrath",
+  "name": "Repressed Wrath",
+  "page": "Repressed Wrath Theme Pack",
+  "floors": [
+   4,
+   5
+  ],
+  "floor_length": "6 nodes",
+  "boss_ids": [
+   "8141",
+   "8096",
+   "8197"
+  ],
+  "bosses": [
+   "Skin Prophet",
+   "Brazen Bull - Tearful",
+   "Ardor Blossom Moth"
+  ],
+  "gift_names": [],
+  "gift_ids": []
+ },
+ {
+  "id": "s_e_a",
+  "name": "S.E.A.",
+  "page": "S.E.A. Theme Pack",
+  "floors": [
+   2
+  ],
+  "floor_length": "6 nodes",
+  "boss_ids": [
+   "8134"
+  ],
+  "bosses": [
+   "King Trash Crab"
+  ],
+  "gift_names": [
+   "Oil-gunked Spanner",
+   "Trash Crab Brain Wine",
+   "Twinkling Scrap"
+  ],
+  "gift_ids": [
+   "oil_gunked_spanner",
+   "trash_crab_brain_wine",
+   "twinkling_scrap"
+  ]
+ },
+ {
+  "id": "slicers_dicers",
+  "name": "Slicers & Dicers",
+  "page": "Slicers & Dicers Theme Pack",
+  "floors": [
+   5
+  ],
+  "floor_length": "6 nodes",
+  "boss_ids": [
+   "8119",
+   "8158",
+   "1064"
+  ],
+  "bosses": [
+   "Wayward Passenger",
+   "Distorted Bamboo-hatted Kim",
+   "The Barber"
+  ],
+  "gift_names": [],
+  "gift_ids": []
+ },
+ {
+  "id": "spring_cultivation",
+  "name": "Spring Cultivation",
+  "page": "Spring Cultivation Theme Pack",
+  "floors": [
+   5
+  ],
+  "floor_length": "5 nodes",
+  "boss_ids": [
+   "1285"
+  ],
+  "bosses": [
+   "Wei"
+  ],
+  "gift_names": [
+   "Bloodflame Sword",
+   "Blackiron Barding",
+   "Virtue - Zhi (智)",
+   "Virtue - Yong (勇)",
+   "Virtue - Ren (仁)",
+   "Red Cloth that Closes the Heart",
+   "Shaoxing Wine"
+  ],
+  "gift_ids": [
+   "bloodflame_sword",
+   "blackiron_barding",
+   "virtue_zhi",
+   "virtue_yong",
+   "virtue_ren",
+   "red_cloth_that_closes_the_heart",
+   "shaoxing_wine"
+  ]
+ },
+ {
+  "id": "storefront_campout",
+  "name": "Storefront Campout",
+  "page": "Storefront Campout Theme Pack",
+  "floors": [
+   3,
+   4
+  ],
+  "floor_length": "7 nodes",
+  "boss_ids": [
+   "1551",
+   "1578"
+  ],
+  "bosses": [
+   "Sous Chef",
+   "Annette the Alterationist"
+  ],
+  "gift_names": [
+   "Blanket",
+   "Blossom Scissors"
+  ],
+  "gift_ids": [
+   "blanket",
+   "blossom_scissors"
+  ]
+ },
+ {
+  "id": "tearful_things",
+  "name": "Tearful Things",
+  "page": "Tearful Things Theme Pack",
+  "floors": [
+   4,
+   5
+  ],
+  "floor_length": "6 nodes",
+  "boss_ids": [
+   "8090",
+   "8086",
+   "8096"
+  ],
+  "bosses": [
+   "Fairy Gentleman",
+   "Shock Centipede",
+   "Brazen Bull - Tearful"
+  ],
+  "gift_names": [],
+  "gift_ids": []
+ },
+ {
+  "id": "the_dusk_of_amber",
+  "name": "The Dusk of Amber",
+  "page": "The Dusk of Amber Theme Pack",
+  "floors": [
+   4,
+   5
+  ],
+  "floor_length": "4 nodes (fixed layout)",
+  "boss_ids": [
+   "1373"
+  ],
+  "bosses": [
+   "BunBun [Juicy Squeezer - Orange]"
+  ],
+  "gift_names": [
+   "Royal Jelly Perfume",
+   "Beak-shaped Necklace",
+   "Harmonics",
+   "Walking Bass",
+   "Pink Petals",
+   "Staticky Two-way Radio",
+   "Still-warm Coffee"
+  ],
+  "gift_ids": [
+   "royal_jelly_perfume",
+   "beak_shaped_necklace",
+   "harmonics",
+   "walking_bass",
+   "pink_petals",
+   "staticky_two_way_radio",
+   "still_warm_coffee"
+  ]
+ },
+ {
+  "id": "the_forgotten",
+  "name": "The Forgotten",
+  "page": "The Forgotten Theme Pack",
+  "floors": [
+   1
+  ],
+  "floor_length": "6 nodes",
+  "boss_ids": [
+   "71001"
+  ],
+  "bosses": [
+   "Old G Corp. Head Manager"
+  ],
+  "gift_names": [],
+  "gift_ids": []
+ },
+ {
+  "id": "the_noon_of_violet",
+  "name": "The Noon of Violet",
+  "page": "The Noon of Violet Theme Pack",
+  "floors": [
+   4
+  ],
+  "floor_length": "6 nodes (fixed layout)",
+  "boss_ids": [
+   "8370"
+  ],
+  "bosses": [
+   "Grant Us Love"
+  ],
+  "gift_names": [
+   "Filial Love",
+   "Mental Corruption Boosting Gas",
+   "Leaked Enkephalin",
+   "Rest",
+   "Misaligned Transistor",
+   "Hardship",
+   "Crown of Thorns"
+  ],
+  "gift_ids": [
+   "filial_love",
+   "mental_corruption_boosting_gas",
+   "leaked_enkephalin",
+   "rest",
+   "misaligned_transistor",
+   "hardship",
+   "crown_of_thorns"
+  ]
+ },
+ {
+  "id": "the_outcast",
+  "name": "The Outcast",
+  "page": "The Outcast Theme Pack",
+  "floors": [
+   1
+  ],
+  "floor_length": "6 nodes",
+  "boss_ids": [
+   "8001",
+   "8002",
+   "8094"
+  ],
+  "bosses": [
+   "Ebony Queen's Apple",
+   "Doomsday Calendar",
+   "Golden Apple"
+  ],
+  "gift_names": [
+   "Contained Maggots",
+   "Ebony Brooch (MD)"
+  ],
+  "gift_ids": [
+   "contained_maggots",
+   "ebony_brooch_md"
+  ]
+ },
+ {
+  "id": "the_unconfronting",
+  "name": "The Unconfronting",
+  "page": "The Unconfronting Theme Pack",
+  "floors": [
+   3
+  ],
+  "floor_length": "6 nodes",
+  "boss_ids": [
+   "8082"
+  ],
+  "bosses": [
+   "Kromer"
+  ],
+  "gift_names": [
+   "Squalidity"
+  ],
+  "gift_ids": [
+   "squalidity"
+  ]
+ },
+ {
+  "id": "the_unloving",
+  "name": "The Unloving",
+  "page": "The Unloving Theme Pack",
+  "floors": [
+   1,
+   2
+  ],
+  "floor_length": "5 nodes",
+  "boss_ids": [
+   "8023"
+  ],
+  "bosses": [
+   "Baba Yaga"
+  ],
+  "gift_names": [
+   "Frozen Cries"
+  ],
+  "gift_ids": [
+   "frozen_cries"
+  ]
+ },
+ {
+  "id": "the_wedge_in_the_wake_of_dawnbreak",
+  "name": "The Wedge in the Wake of Dawnbreak",
+  "page": "The Dusk of Amber Theme Pack",
+  "floors": [
+   5
+  ],
+  "floor_length": "4 nodes (fixed layout)",
+  "boss_ids": [],
+  "bosses": [],
+  "gift_names": [
+   "Black Tricorne",
+   "Backup Body Adaptation Device",
+   "Carefully-selected Medicinal Herbs",
+   "White Cravat",
+   "Broken Spearhead",
+   "Role Model"
+  ],
+  "gift_ids": [
+   "black_tricorne",
+   "backup_body_adaptation_device",
+   "carefully_selected_medicinal_herbs",
+   "white_cravat",
+   "broken_spearhead",
+   "role_model"
+  ]
+ },
+ {
+  "id": "timekilling_time",
+  "name": "Timekilling Time",
+  "page": "Timekilling Time Theme Pack",
+  "floors": [
+   4,
+   5
+  ],
+  "floor_length": "6 nodes",
+  "boss_ids": [
+   "8278"
+  ],
+  "bosses": [
+   "The Time Ripper"
+  ],
+  "gift_names": [
+   "Silver Watch Case",
+   "Faded Watch Case",
+   "Etched Clock Hands",
+   "Rusted Clock Hands",
+   "Chalice of Trickle-down",
+   "Warning Notice",
+   "Prepaid Time Receipt"
+  ],
+  "gift_ids": [
+   "silver_watch_case",
+   "faded_watch_case",
+   "etched_clock_hands",
+   "rusted_clock_hands",
+   "chalice_of_trickle_down",
+   "warning_notice",
+   "prepaid_time_receipt"
+  ]
+ },
+ {
+  "id": "to_be_cleaved",
+  "name": "To be Cleaved",
+  "page": "To be Cleaved Theme Pack",
+  "floors": [
+   2,
+   3
+  ],
+  "floor_length": "6 nodes",
+  "boss_ids": [
+   "8092",
+   "8117",
+   "8085"
+  ],
+  "bosses": [
+   "Fairy-Long-Legs",
+   "Faelantern",
+   "Alleyway Watchdog"
+  ],
+  "gift_names": [],
+  "gift_ids": []
+ },
+ {
+  "id": "to_be_crushed",
+  "name": "To be Crushed",
+  "page": "To be Crushed Theme Pack",
+  "floors": [
+   2,
+   3
+  ],
+  "floor_length": "6 nodes",
+  "boss_ids": [
+   "8089",
+   "8118",
+   "8269"
+  ],
+  "bosses": [
+   "So That No One Will Cry",
+   "Steam Transport Machine",
+   "You Want To Get Beat? Hurtily?"
+  ],
+  "gift_names": [],
+  "gift_ids": []
+ },
+ {
+  "id": "to_be_pierced",
+  "name": "To be Pierced",
+  "page": "To be Pierced Theme Pack",
+  "floors": [
+   2,
+   3
+  ],
+  "floor_length": "6 nodes",
+  "boss_ids": [
+   "8134",
+   "8087",
+   "8090"
+  ],
+  "bosses": [
+   "King Trash Crab",
+   "Drifting Fox",
+   "Fairy Gentleman"
+  ],
+  "gift_names": [],
+  "gift_ids": []
+ },
+ {
+  "id": "treadwheel_sloth",
+  "name": "Treadwheel Sloth",
+  "page": "Treadwheel Sloth Theme Pack",
+  "floors": [
+   4,
+   5
+  ],
+  "floor_length": "6 nodes",
+  "boss_ids": [
+   "8139",
+   "8087"
+  ],
+  "bosses": [
+   "Dream-Devouring Siltcurrent",
+   "Drifting Fox"
+  ],
+  "gift_names": [],
+  "gift_ids": []
+ },
+ {
+  "id": "twining_threads",
+  "name": "Twining Threads",
+  "page": "Twining Threads Theme Pack",
+  "floors": [
+   5
+  ],
+  "floor_length": "6 nodes",
+  "boss_ids": [
+   "1434"
+  ],
+  "bosses": [
+   "Rufo"
+  ],
+  "gift_names": [
+   "Artwork: Ferity",
+   "Artwork: Pulsation",
+   "The Middle Styled Knuckle-dusters",
+   "Universal Skeleton",
+   "Unoccupied Birdcage",
+   "Universal Instinct"
+  ],
+  "gift_ids": [
+   "artwork_ferity",
+   "artwork_pulsation",
+   "the_middle_styled_knuckle_dusters",
+   "universal_skeleton",
+   "unoccupied_birdcage",
+   "universal_instinct"
+  ]
+ },
+ {
+  "id": "vain_pride",
+  "name": "Vain Pride",
+  "page": "Vain Pride Theme Pack",
+  "floors": [
+   4,
+   5
+  ],
+  "floor_length": "6 nodes",
+  "boss_ids": [
+   "8269",
+   "8158"
+  ],
+  "bosses": [
+   "You Want To Get Beat? Hurtily?",
+   "Distorted Bamboo-hatted Kim"
+  ],
+  "gift_names": [
+   "For You Who Love the City"
+  ],
+  "gift_ids": [
+   "for_you_who_love_the_city"
+  ]
+ },
+ {
+  "id": "yield_my_flesh_to_claim_their_bones",
+  "name": "Yield My Flesh to Claim Their Bones",
+  "page": "Yield My Flesh to Claim Their Bones Theme Pack",
+  "floors": [
+   4,
+   5
+  ],
+  "floor_length": "6 nodes",
+  "boss_ids": [
+   "8158"
+  ],
+  "bosses": [
+   "Distorted Bamboo-hatted Kim"
+  ],
+  "gift_names": [
+   "Fractured Blade",
+   "Broken Blade",
+   "Ragged Bamboo Hat",
+   "Rusted Hilt (MD)",
+   "Red Tassel (MD)",
+   "Old Dopo Robe (MD)",
+   "Black Ledger"
+  ],
+  "gift_ids": [
+   "fractured_blade",
+   "broken_blade",
+   "ragged_bamboo_hat",
+   "rusted_hilt_md",
+   "red_tassel_md",
+   "old_dopo_robe_md",
+   "black_ledger"
+  ]
+ }
+]
