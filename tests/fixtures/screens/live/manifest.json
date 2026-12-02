@@ -215,6 +215,11 @@
    "file": "shop_keyword_refresh_01.png",
    "expected_scene": "shop",
    "note": "2026-12-02 live Floor 5 shop: Keyword Refresh dialog (10 keywords, Cancel/Refresh)"
+  },
+  {
+   "file": "init_gift_select_1of2_01.png",
+   "expected_scene": "init_gift",
+   "note": "2026-12-02 live run 5: Star-shower grace -> 2 starting gifts, Charge group, 1/2 selected"
   }
  ]
 }
