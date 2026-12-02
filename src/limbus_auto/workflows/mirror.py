@@ -9,6 +9,8 @@ from limbus_auto.workflows.battle import BATTLE_SCENES, BattleWorkflow
 from limbus_auto.workflows.common import not_implemented
 from limbus_auto.workflows.entry import EntryWorkflow
 from limbus_auto.workflows.gift_get import GiftGetWorkflow
+from limbus_auto.workflows.map import MapWorkflow
+from limbus_auto.workflows.reward_card import RewardCardWorkflow
 from limbus_auto.workflows.init_gift import InitGiftWorkflow
 from limbus_auto.workflows.theme_pack import ThemePackWorkflow
 
@@ -23,10 +25,14 @@ class MirrorWorkflow:
         self.init_gift = InitGiftWorkflow(self._settings)
         self.gift_get = GiftGetWorkflow()
         self.theme_pack = ThemePackWorkflow(self._settings)
+        self.map = MapWorkflow(self._settings)
+        self.reward_card = RewardCardWorkflow()
         self.battle = BattleWorkflow()
+        self._maps_seen = 0
+        self._battles_done = 0
 
     def on_resume(self) -> None:
-        for w in (self.entry, self.init_gift, self.battle):
+        for w in (self.entry, self.init_gift, self.battle, self.reward_card):
             w.on_resume()
 
     def step(self, view: View):
@@ -36,12 +42,28 @@ class MirrorWorkflow:
         if scene in BATTLE_SCENES:
             step = self.battle.step(view)
             if isinstance(step, Finished):
-                return Finished(f"{self._until}_done")
+                if self._until == "first_battle":
+                    return Finished("first_battle_done")
+                return not_implemented("battle_result")  # floor_end：戰鬥結算畫面待實機確認
             return step
         if self.battle.in_progress:  # 戰鬥演出後離開了戰鬥場景 = 這場戰鬥結束
-            return Finished(f"{self._until}_done")
+            if self._until == "first_battle":
+                return Finished("first_battle_done")
+            self._battles_done += 1
+            self.battle.started = False
+            self.battle.on_resume()
+        if scene == "map":
+            self._maps_seen += 1
+        if scene == "theme_pack" and self._until == "floor_end" and self._maps_seen > 0:
+            return Finished("floor_end_done")
         if scene in EntryWorkflow.SCENES:
             return self.entry.step(view)
+        if scene != "reward_card":
+            self.reward_card.on_resume()
+        if scene == "reward_card":
+            return self.reward_card.step(view)
+        if scene == "map":
+            return self.map.step(view)
         if scene == "theme_pack":
             return self.theme_pack.step(view)
         if scene == "gift_get":

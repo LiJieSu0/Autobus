@@ -75,7 +75,10 @@ class EntryWorkflow:
 
     def _team_select(self, view: View):
         if not view.has("team.select_confirm"):
-            return not_implemented("team_formation")
+            # 戰鬥前編隊頁（To Battle!）：沿用上次編隊直接出戰（實機：預設已選滿 6/12）
+            act = click_anchor(view, "team.to_battle", "team_select:to_battle",
+                               left_scene("team_select", timeout=10.0, description="to_battle->battle"))
+            return act or not_implemented("team_formation")
         if not 1 <= self._team_slot <= TEAM_SLOT_MAX:
             return Stop(TerminationReason.UNKNOWN, f"team_slot_out_of_range:{self._team_slot}")
         if not self._slot_clicked:

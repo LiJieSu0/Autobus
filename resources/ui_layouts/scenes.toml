@@ -148,9 +148,9 @@ anchors = [
 [[scene]]
 name = "battle_select"
 priority = 60
-excludes = ["battle.pause"]
+excludes = ["battle.pause", "map.legend"]  # 地圖暗場上 win_rate 會誤中 0.81（live 2026-12-02）
 anchors = [
-  { id = "battle.win_rate" },
+  { id = "battle.win_rate", threshold = 0.9 },
   { id = "battle.more_information" },
   { id = "battle.turn" },
 ]

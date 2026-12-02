@@ -3443,6 +3443,50 @@
     284,
     136
    ]
+  },
+  "map.node_battle_lit": {
+   "language": "shared",
+   "category": "map",
+   "file": "shared/map/node_battle_lit.png",
+   "source": "live capture 2026-12-02 (limbus-auto M5a), 1920 base",
+   "source_size": [
+    88,
+    62
+   ],
+   "element_size": [
+    88,
+    62
+   ],
+   "masked": false,
+   "threshold": 0.75,
+   "roi": [
+    0,
+    0,
+    1920,
+    1080
+   ]
+  },
+  "map.train": {
+   "language": "shared",
+   "category": "map",
+   "file": "shared/map/train.png",
+   "source": "live capture 2026-12-02 (limbus-auto M5a), 1920 base",
+   "source_size": [
+    110,
+    170
+   ],
+   "element_size": [
+    110,
+    170
+   ],
+   "masked": false,
+   "threshold": 0.75,
+   "roi": [
+    0,
+    0,
+    1920,
+    1080
+   ]
   }
  }
 }

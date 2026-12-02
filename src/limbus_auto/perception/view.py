@@ -37,6 +37,11 @@ class View:
         m = self.sensor.find(self.ctx, anchor_id)
         return None if m is None else m.box
 
+    def find_all(self, anchor_id: str, **kw) -> list[Match]:
+        """同一範本的所有命中（多個節點／卡片用）；sensor 不支援時回空。"""
+        fn = getattr(self.sensor, "find_all", None)
+        return [] if fn is None else fn(self.ctx, anchor_id, **kw)
+
     def has(self, anchor_id: str) -> bool:
         return self.anchor_box(anchor_id) is not None
 

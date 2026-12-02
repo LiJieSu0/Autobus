@@ -156,12 +156,12 @@ def test_not_implemented_scene_stops_with_scene_name(tmp_path):
 def test_continue_branch_clicks_resume_instead_of_enter(tmp_path):
     script = [
         ("md_entry", {"md_entry.resume": (748, 525, 443, 74), "md_entry.enter": (1510, 666, 229, 80)}),
-        ("map", {"map.legend": (1781, 90, 58, 44)}),
+        ("shop", {"shop.leave": (1781, 90, 58, 44)}),
     ]
     rig, _ = make(tmp_path, script)
     res = rig.run(MirrorWorkflow())
     assert near(rig.sent[0][1], (969.5, 562))
-    assert res.detail == "not_implemented:map"
+    assert res.detail == "not_implemented:shop"
 
 
 def test_loading_is_waited_through(tmp_path):
@@ -381,14 +381,14 @@ def test_gift_get_confirm_is_clicked_and_init_gift_afterglow_is_waited_out(tmp_p
 
 
 def test_theme_pack_drags_leftmost_card_downward_and_leaves_refresh_alone(tmp_path):
-    script = [("theme_pack", {"theme_pack.feature": (1733, 97, 95, 95)}), ("map", {"map.legend": (1781, 90, 58, 44)})]
+    script = [("theme_pack", {"theme_pack.feature": (1733, 97, 95, 95)}), ("shop", {"shop.leave": (1781, 90, 58, 44)})]
     rig, _ = make(tmp_path, script)
     res = rig.run(MirrorWorkflow())
     drags = [c for c in rig.sent if c[0] == "drag"]
     assert len(drags) == 1 and len(rig.sent) == 1
     _, start, end, _dur = drags[0]
     assert start == (640, 530) and end == (640, 880)
-    assert res.detail == "not_implemented:map"
+    assert res.detail == "not_implemented:shop"
 
 
 def test_pick_pack_prefers_whitelist_and_skips_blacklist():
@@ -398,3 +398,13 @@ def test_pick_pack_prefers_whitelist_and_skips_blacklist():
     assert pick_pack(["A", "B", "C"], ["C"], [])[0] == 2
     assert pick_pack(["A", "B", "C"], [], ["A"])[0] == 1
     assert pick_pack(["A", "B"], [], ["a", "b"])[0] is None
+
+
+def test_reward_card_picks_first_card_then_confirms_and_never_cancels(tmp_path):
+    script = [("reward_card", {"reward.select_card": (400, 100, 400, 50)}),
+              ("reward_card", {"reward.select_card": (400, 100, 400, 50)}),
+              ("shop", {"shop.leave": (1, 1, 10, 10)})]
+    rig, _ = make(tmp_path, script)
+    res = rig.run(MirrorWorkflow())
+    assert [c[1] for c in rig.sent] == [(830, 430), (1208, 793)]
+    assert res.detail == "not_implemented:shop"

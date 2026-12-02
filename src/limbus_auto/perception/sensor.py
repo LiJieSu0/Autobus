@@ -18,3 +18,6 @@ class SceneSensor:
 
     def find(self, ctx: FrameContext, anchor_id: str) -> Match | None:
         return self._rec.matcher.best(ctx, anchor_id)
+
+    def find_all(self, ctx: FrameContext, anchor_id: str, **kw) -> list[Match]:
+        return self._rec.matcher.find(ctx, anchor_id, **kw)

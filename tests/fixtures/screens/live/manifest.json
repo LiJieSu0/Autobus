@@ -50,6 +50,26 @@
    "file": "map_01.png",
    "expected_scene": "map",
    "note": "2026-12-02 live M4b floor 1 map, after theme pack drag; next nodes: battle(top), ?(middle), battle(bottom)"
+  },
+  {
+   "file": "map_02.png",
+   "expected_scene": "map",
+   "note": "2026-12-02 live M5a, map after battle win, fade-in; used to false-match battle.win_rate"
+  },
+  {
+   "file": "battle_select_01.png",
+   "expected_scene": "battle_select",
+   "note": "2026-12-02 live M5a, turn select, before P"
+  },
+  {
+   "file": "map_03.png",
+   "expected_scene": "map",
+   "note": "2026-12-02 live M5a floor1 after first battle; next column: ? (top, partly hidden) + battle (lit score ~0.78)"
+  },
+  {
+   "file": "map_04.png",
+   "expected_scene": "map",
+   "note": "2026-12-02 live M5a floor1 after 3rd battle; next node at top is hidden behind HUD (battle score 0.55) -> needs pan"
   }
  ]
 }
