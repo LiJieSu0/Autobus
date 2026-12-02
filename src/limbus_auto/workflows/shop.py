@@ -20,6 +20,7 @@ from limbus_auto.workflows.gift_pick import gift_score
 HEAL_ALL_CARD = (1530.0, 510.0)  # 治療面板第 2 張卡「Moderately heal every Sinner」
 DEFAULT_HEAL_PRICE = 100
 MAX_REST_WAITS = 12
+MAX_OPEN_RETRIES = 1
 
 
 @dataclass(frozen=True)
@@ -69,6 +70,7 @@ class ShopWorkflow:
         self._bought: set[str] = set()
         self._cost: int | None = None
         self._pending: BuyDecision | None = None
+        self._open_retries = 0
         self._verify: tuple[int | None, BuyDecision] | None = None
         self._healed = False
         self._heal_clicked = False
@@ -108,14 +110,18 @@ class ShopWorkflow:
     def _shelf(self, view: View):
         if self._verify is not None:
             self._check_purchase(view)
+        if self._pending is not None:
+            # 實機 run 3：剛買完一件後點下一件，貨架只亮框（選取）沒跳購買框 → 同一件再點一次（點貨架不會直接扣錢）
+            d, self._pending = self._pending, None
+            if self._open_retries < MAX_OPEN_RETRIES:
+                self._open_retries += 1
+                return self._open_purchase(d, retry=True)
+            self.notes.append(f"shop: purchase popup never opened for {d.item.name_text} -> skipped")
         if self._plan is None:
             self._survey(view)
         if self._plan:
-            d = self._plan.pop(0)
-            self._pending = d
-            return click_point(d.item.click, f"shop:open_purchase {d.item.name_text} ({d.reason})",
-                               Expect(check=lambda v: v.has("shop.purchase"), timeout=4.0,
-                                      description="item_click->purchase_popup"), retryable=False)
+            self._open_retries = 0
+            return self._open_purchase(self._plan.pop(0))
         if not self._healed and self._wants_heal():
             self._healed = True
             act = click_anchor(view, "rest.heal_sinner", f"shop:open_heal (cost={self._cost} price={self._heal_price})",
@@ -127,6 +133,12 @@ class ShopWorkflow:
                            Expect(check=lambda v: v.scene != "shop", timeout=5.0, description="leave->confirm"),
                            retryable=False)
         return act or Stop(TerminationReason.UNKNOWN, "shop_leave_not_found")
+
+    def _open_purchase(self, d: BuyDecision, retry: bool = False):
+        self._pending = d
+        return click_point(d.item.click, f"shop:open_purchase {d.item.name_text} ({d.reason}){' retry' if retry else ''}",
+                           Expect(check=lambda v: v.has("shop.purchase"), timeout=4.0,
+                                  description="item_click->purchase_popup"), retryable=True)
 
     def _survey(self, view: View) -> None:
         self._cost = read_cost(view)

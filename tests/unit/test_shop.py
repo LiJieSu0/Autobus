@@ -119,3 +119,20 @@ def test_confirm_leave_waits_while_confirm_button_has_not_appeared_then_stops():
     view = live_view_ocr("map_01.png", {})  # 沒有 mirror_menu.confirm 證據
     steps = [wf.confirm_leave(view) for _ in range(20)]
     assert isinstance(steps[0], Wait) and isinstance(steps[-1], Stop)
+
+
+def test_item_click_without_popup_is_retried_once_then_skipped():
+    # live run 3：買完一件後點下一件只亮框沒跳購買框 → 舊流程 postcondition_failed 停下
+    from limbus_auto.workflows.shop import BuyDecision
+
+    wf = ShopWorkflow()
+    view = live_view_ocr("shop_item_selected_no_popup_01.png", {})
+    assert view.scene == "shop" and not view.has("shop.purchase")
+    d = BuyDecision(ShelfItem("Wound Clerid", "wound_clerid", 202, (1627.0, 399.5)), 1, "score=1")
+    wf._plan, wf._pending = [], d
+    retry = wf.step(view)
+    assert isinstance(retry, Act) and retry.point == (1627.0, 399.5) and retry.reason.endswith("retry")
+    assert retry.retryable
+    after = wf.step(view)  # 再失敗：放棄這件，改走離開
+    assert isinstance(after, Act) and after.reason == "shop:leave"
+    assert any("never opened" in n for n in wf.notes)

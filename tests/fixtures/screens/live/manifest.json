@@ -205,6 +205,11 @@
    "file": "map_11_floor4_elite_red.png",
    "expected_scene": "map",
    "note": "2026-12-02 live run 2, Floor 4 map (red): only next step is a WARNING elite node"
+  },
+  {
+   "file": "shop_item_selected_no_popup_01.png",
+   "expected_scene": "shop",
+   "note": "2026-12-02 live run 3, Floor 5 shop: Wound Clerid clicked right after a purchase, item highlighted but no purchase popup"
   }
  ]
 }
