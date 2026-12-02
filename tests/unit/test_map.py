@@ -82,3 +82,10 @@ def test_red_floor_warning_elite_is_the_next_step():
     train, nodes = next_nodes(live_view("map_11_floor4_elite_red.png"))
     assert [n.kind for n in nodes] == ["elite"]
     assert abs(nodes[0].center[0] - 1089) < 5 and abs(nodes[0].center[1] - 770) < 5
+
+
+def test_red_warning_elite_with_a_different_centre_icon_is_found():
+    # live run 11 Floor 5：另一隻精英的中心圖示不同，舊門檻 0.8 認不出（0.73）
+    train, nodes = next_nodes(live_view("map_12_floor5_elite_red.png"))
+    assert [n.kind for n in nodes] == ["elite"]
+    assert abs(nodes[0].center[0] - 1089) < 6
