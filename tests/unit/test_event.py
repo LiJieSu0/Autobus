@@ -114,3 +114,17 @@ def test_result_page_without_continue_clicks_the_result_box():
     assert view.scene == "event" and view.has("event.result_title") and not view.has("event.skip")
     step = EventWorkflow().step(view)
     assert step.reason == "event:result_text_click" and step.point == (1394.0, 640.0)
+
+
+def test_result_click_budget_resets_on_every_new_page():
+    # live run 9：自動工廠的 Yes/No 連續 5 題，每題都要點結果框；舊版整個事件共用 4 次額度 → event_result_stuck
+    from limbus_auto.workflows.event import MAX_RESULT_CLICKS
+    from tests.live_helpers import live_view
+
+    wf = EventWorkflow()
+    wait, choices = live_view("event_result_text_wait_01.png"), live_view("event_choices_01.png")
+    for _ in range(3):  # 每題：結果框點滿額度 → 下一頁（選項）→ 額度重算
+        for _ in range(MAX_RESULT_CLICKS):
+            assert wf.step(wait).reason == "event:result_text_click"
+        wf.step(choices)
+    assert wf.step(wait).reason == "event:result_text_click"

@@ -110,8 +110,10 @@ class EventWorkflow:
                                Expect(check=lambda v, a=anchor: not v.has(a), timeout=6.0, description=f"{why}->next"),
                                retryable=True)
             if act:
+                self._result_clicks = 0  # 換頁了：結果框點擊次數每頁重算（run 9：自動工廠連續 5 題）
                 return act
         if view.has("event.choices"):
+            self._result_clicks = 0
             return self._choose(view)
         if view.has("event.check_feature"):
             return self._check(view)
