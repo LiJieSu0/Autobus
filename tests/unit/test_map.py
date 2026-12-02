@@ -95,3 +95,11 @@ def test_dark_node_on_bright_orange_floor_is_not_reachable():
     # live run 13 Floor 3：背景是亮橘色，未連到的暗戰鬥節點外框亮度 ~70，舊門檻 70 誤判可走 → 點了沒反應卡住
     train, nodes = next_nodes(live_view("map_13_floor3_orange.png"))
     assert [n.kind for n in nodes] == ["elite"]
+
+
+def test_theme_specific_battle_icons_are_found_on_the_grid():
+    # live run 14 Floor 4（WARP Express）：戰鬥節點是主題包專屬怪物圖示，範本認不出 → 看棋盤格位置外框亮不亮
+    train, nodes = next_nodes(live_view("map_14_floor4_warp.png"))
+    assert [n.kind for n in nodes] == ["lit", "lit"]
+    assert all(abs(n.center[0] - 1088) < 8 for n in nodes)
+    assert abs(nodes[0].center[1] - 386) < 10 and abs(nodes[1].center[1] - 706) < 10

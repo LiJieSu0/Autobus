@@ -59,6 +59,28 @@ def is_lit(view: View, center: tuple[float, float]) -> bool:
     return v.size > 0 and float(np.percentile(v, 90)) >= LIT_MIN_V
 
 
+GRID_DX = 384.0  # 下一欄節點在火車右側的距離（live map_01/11/14 量得 384~385）
+GRID_DY = 320.0  # 同欄上下相鄰節點的間距
+GRID_Y_RANGE = (150.0, 900.0)  # 上方 HUD 與下方角色列之外才檢查（被遮住的交給拖曳流程）
+GRID_DEDUP = 60.0
+TRAIN_NODE_DY = 48.0  # 火車範本中心比它所在節點的中心高約 48（live map_14）
+
+
+def grid_candidates(view: View, train: tuple[float, float], found: list[MapNode]) -> list[MapNode]:
+    """範本認不出的節點（各主題包的戰鬥節點圖示不同，live run 14 WARP Express）：
+    在棋盤格位置（火車右側一欄、上中下）檢查外框是否亮起，亮的當作 kind="lit"（未知類型但可走）。"""
+    out = []
+    for k in (-1, 0, 1):
+        c = (train[0] + GRID_DX, train[1] + TRAIN_NODE_DY + k * GRID_DY)
+        if not GRID_Y_RANGE[0] <= c[1] <= GRID_Y_RANGE[1]:
+            continue
+        if any(abs(n.center[0] - c[0]) < GRID_DEDUP and abs(n.center[1] - c[1]) < GRID_DEDUP for n in found):
+            continue
+        if is_lit(view, c):
+            out.append(MapNode("lit", c, 0.0))
+    return out
+
+
 def next_nodes(view: View) -> tuple[tuple[float, float] | None, list[MapNode]]:
     """回傳 (火車中心, 下一欄節點們，由上而下)。看不到火車回 (None, [])。"""
     train = train_center(view)
@@ -73,6 +95,7 @@ def next_nodes(view: View) -> tuple[tuple[float, float] | None, list[MapNode]]:
             if not is_lit(view, (float(cx), float(cy))):
                 continue
             found.append(MapNode(kind, (float(cx), float(cy)), m.score))
+    found += grid_candidates(view, train, found)
     if not found:
         return train, []
     left = min(n.center[0] for n in found)

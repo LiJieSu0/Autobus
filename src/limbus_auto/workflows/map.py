@@ -17,9 +17,10 @@ MAX_DRAGS = 2
 DRAG_START = (960.0, 800.0)  # 地圖空白處（火車下方、角色列上方）
 DRAG_MAX_DY = 250.0
 STABLE_PX = 6
-IMPLEMENTED = frozenset({"battle", "shop", "event", "elite", "boss"})
+IMPLEMENTED = frozenset({"battle", "shop", "event", "elite", "boss", "lit"})
 # 偏好順序：map 節點類型 -> 優先序（小者優先）。event＝shop > 普通戰鬥。
-PRIORITY = {"event": 0, "shop": 0, "battle": 1, "elite": 2, "boss": 3}
+# lit＝範本認不出、但外框亮起的可走節點（多半是圖示不同的戰鬥節點）：排在戰鬥之後、精英之前
+PRIORITY = {"event": 0, "shop": 0, "battle": 1, "lit": 1.5, "elite": 2, "boss": 3}
 
 
 def choose(nodes: list[MapNode]) -> MapNode | None:

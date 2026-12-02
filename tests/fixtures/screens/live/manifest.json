@@ -235,6 +235,11 @@
    "file": "map_13_floor3_orange.png",
    "expected_scene": "map",
    "note": "2026-12-02 live run 13 Floor 3 (orange): only the WARNING elite is reachable; dark battle node below is not"
+  },
+  {
+   "file": "map_14_floor4_warp.png",
+   "expected_scene": "map",
+   "note": "2026-12-02 live run 14 Floor 4 (WARP Express, blue): battle nodes with theme-specific creature icons; third path hidden under HUD"
   }
  ]
 }
