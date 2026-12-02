@@ -136,3 +136,66 @@ def test_item_click_without_popup_is_retried_once_then_skipped():
     after = wf.step(view)  # 再失敗：放棄這件，改走離開
     assert isinstance(after, Act) and after.reason == "shop:leave"
     assert any("never opened" in n for n in wf.notes)
+
+
+def test_plan_buys_other_gifts_after_keyword_ones_but_never_skill_replacements():
+    items = [ShelfItem("Replace Yi Sang's Skill", None, 77, (0, 0)), item("meat_tenderizer", 155, x=1),
+             ShelfItem("Green Spirit", "green_spirit", 146, (2, 0))]
+    plan, skipped = plan_purchases(items, 400, W, buy_other=True)
+    assert [d.item.gift_id for d in plan] == ["green_spirit", "meat_tenderizer"]  # 關鍵字優先，其他其次
+    assert any("not_a_known_gift" in s for s in skipped)
+
+
+def shelf_state(wf, cost):
+    wf._plan, wf._cost = [], cost
+
+
+def test_shop_refreshes_up_to_the_limit_then_leaves_without_healing():
+    from limbus_auto.config.schema import Settings
+
+    wf = ShopWorkflow(Settings(shop_refresh_max=3, shop_keyword_refresh_min_cost=5000))
+    view = live_view_ocr("shop_item_selected_no_popup_01.png", {})
+    reasons = []
+    for _ in range(4):
+        shelf_state(wf, 1000)
+        step = wf.step(view)
+        if isinstance(step, Wait):  # 刷新後的翻牌等待；之後的貨架仍沒有想買的
+            shelf_state(wf, 1000)
+            step = wf.step(view)
+        reasons.append(step.reason)
+    assert [r.split(" ")[0] for r in reasons] == ["shop:refresh"] * 3 + ["shop:leave"]
+
+
+def test_shop_does_not_refresh_when_money_cannot_buy_anything_after():
+    wf = ShopWorkflow()
+    shelf_state(wf, 100)
+    step = wf.step(live_view_ocr("shop_item_selected_no_popup_01.png", {}))
+    assert step.reason == "shop:leave"
+
+
+def test_rich_shop_uses_one_keyword_refresh_on_the_top_weighted_keyword():
+    from limbus_auto.workflows.shop import KEYWORD_DIALOG_REFRESH, KEYWORD_POINTS, refresh_keyword
+
+    assert refresh_keyword(W) == "charge"
+    wf = ShopWorkflow()
+    shelf_state(wf, 1627)
+    open_kw = wf.step(live_view_ocr("shop_item_selected_no_popup_01.png", {}))
+    assert open_kw.reason.startswith("shop:open_keyword_refresh")
+    dialog = live_view_ocr("shop_keyword_refresh_01.png", {})
+    assert dialog.has("shop.keyword_refresh_title")
+    select = wf.step(dialog)
+    assert select.point == KEYWORD_POINTS["charge"]
+    confirm = wf.step(dialog)
+    assert confirm.point == KEYWORD_DIALOG_REFRESH and confirm.reason.startswith("shop:keyword_refresh charge")
+    shelf_state(wf, 1537)
+    view = live_view_ocr("shop_item_selected_no_popup_01.png", {})
+    assert isinstance(wf.step(view), Wait)  # 翻牌等待
+    shelf_state(wf, 1537)
+    assert wf.step(view).reason.startswith("shop:refresh 1/3")  # 只用一次 Keyword Refresh，之後是一般刷新
+
+
+def test_keyword_dialog_we_did_not_open_is_cancelled():
+    from limbus_auto.workflows.shop import KEYWORD_DIALOG_CANCEL
+
+    step = ShopWorkflow().step(live_view_ocr("shop_keyword_refresh_01.png", {}))
+    assert step.point == KEYWORD_DIALOG_CANCEL

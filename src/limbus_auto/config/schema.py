@@ -28,6 +28,12 @@ class Settings:
     reward_card_preference: list[str] = field(
         default_factory=lambda: ["ego_gift", "cost", "ego_resource", "other"]
     )  # 戰後獎勵卡類型偏好（前者優先）；認不出卡型時維持第一張
+    starlight_picks: list[int] = field(default_factory=lambda: [1, 2, 3, 4])  # 星光：上排由左數第幾張
+    shop_heal: bool = False  # 打完一層會回滿，預設不治療（使用者 2026-12-02）
+    shop_buy_other: bool = True  # 關鍵字飾品買完後，剩錢買其他飾品
+    shop_refresh_max: int = 3  # 一般 Refresh 每家商店最多次數
+    shop_keyword_refresh_min_cost: int = 600  # Cost 至少這麼多才用一次 Keyword Refresh
+    act_delay: list[float] = field(default_factory=lambda: [0.5, 1.3])  # 每個動作後隨機停頓秒數 [min, max]
     settlement_consume: bool = True
     auto_fit_window: bool = True
     language: str = "en"
@@ -50,6 +56,12 @@ def validate(s: Settings) -> None:
         raise ConfigError(f"reward_card_preference has unknown kinds: {s.reward_card_preference}")
     if s.runs < 1:
         raise ConfigError("runs must be >= 1")
+    if any(not 1 <= n <= 10 for n in s.starlight_picks):
+        raise ConfigError(f"starlight_picks must be card numbers 1..10: {s.starlight_picks}")
+    if len(s.act_delay) != 2 or not 0 <= s.act_delay[0] <= s.act_delay[1]:
+        raise ConfigError(f"act_delay must be [min, max] with 0 <= min <= max: {s.act_delay}")
+    if s.shop_refresh_max < 0:
+        raise ConfigError("shop_refresh_max must be >= 0")
 
 
 def from_dict(data: dict) -> Settings:

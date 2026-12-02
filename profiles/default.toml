@@ -10,6 +10,12 @@ reward_card_preference = [
     "ego_resource",
     "other",
 ]
+starlight_picks = [1, 2, 3, 4]
+shop_heal = false
+shop_buy_other = true
+shop_refresh_max = 3
+shop_keyword_refresh_min_cost = 600
+act_delay = [0.5, 1.3]
 settlement_consume = true
 auto_fit_window = true
 language = "en"

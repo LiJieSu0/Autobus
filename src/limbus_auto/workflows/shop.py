@@ -21,6 +21,25 @@ HEAL_ALL_CARD = (1530.0, 510.0)  # 治療面板第 2 張卡「Moderately heal ev
 DEFAULT_HEAL_PRICE = 100
 MAX_REST_WAITS = 12
 MAX_OPEN_RETRIES = 1
+REFRESH_BUTTON = (1496.0, 182.0)  # live run 3 Floor 5 商店：右上「Refresh」（15 Cost）
+REFRESH_PRICE = 15
+MIN_GIFT_PRICE = 140  # 貨架飾品最低價約 145：低於「刷新＋一件」就不刷
+KEYWORD_REFRESH_BUTTON = (1710.0, 182.0)  # 右上「Keyword Refresh」（90 Cost）
+KEYWORD_REFRESH_PRICE = 90
+# Keyword Refresh 對話框（live 2026-12-02 shop_keyword_refresh_01）：2×5 關鍵字格與底部按鈕
+_KW_X = (501.0, 731.0, 962.0, 1193.0, 1422.0)
+KEYWORD_POINTS = {
+    **{k: (x, 445.0) for k, x in zip(("burn", "bleed", "tremor", "rupture", "sinking"), _KW_X)},
+    **{k: (x, 655.0) for k, x in zip(("poise", "charge", "slash", "pierce", "blunt"), _KW_X)},
+}
+KEYWORD_DIALOG_REFRESH = (1176.0, 840.0)
+KEYWORD_DIALOG_CANCEL = (743.0, 840.0)
+
+
+def refresh_keyword(weights: dict[str, int]) -> str | None:
+    """Keyword Refresh 要選的關鍵字：權重最高者（同分取設定檔先列者）；全為 0 回 None。"""
+    cands = [(w, -i, k) for i, (k, w) in enumerate(weights.items()) if k in KEYWORD_POINTS and w > 0]
+    return max(cands)[2] if cands else None
 
 
 @dataclass(frozen=True)
@@ -31,8 +50,10 @@ class BuyDecision:
 
 
 def plan_purchases(items: list[ShelfItem], cost: int, weights: dict[str, int],
-                   exclude: frozenset[str] = frozenset()) -> tuple[list[BuyDecision], list[str]]:
-    """回傳 (購買清單，由高分到低分、同分取左／上者；略過理由清單)。累計花費不超過 cost。"""
+                   exclude: frozenset[str] = frozenset(), buy_other: bool = False) -> tuple[list[BuyDecision], list[str]]:
+    """回傳 (購買清單，由高分到低分、同分取左／上者；略過理由清單)。累計花費不超過 cost。
+    buy_other：0 分（非關鍵字）飾品排在關鍵字飾品之後也買（使用者 2026-12-02：錢盡量花完）。
+    gift_id 為 None 的項目（例如「Replace X's Skill」換技能）一律不買。"""
     skipped: list[str] = []
     cands: list[tuple[int, int, ShelfItem]] = []
     for i, it in enumerate(items):
@@ -44,7 +65,7 @@ def plan_purchases(items: list[ShelfItem], cost: int, weights: dict[str, int],
             skipped.append(f"{it.name_text}:price_unreadable")
         else:
             s = gift_score(it.gift_id, weights)
-            if s <= 0:
+            if s <= 0 and not buy_other:
                 skipped.append(f"{it.name_text}:score={s}")
             else:
                 cands.append((s, i, it))
@@ -61,7 +82,8 @@ def plan_purchases(items: list[ShelfItem], cost: int, weights: dict[str, int],
 
 class ShopWorkflow:
     def __init__(self, settings: Settings | None = None) -> None:
-        self._weights = (settings or Settings()).keyword_weights
+        self._s = settings or Settings()
+        self._weights = self._s.keyword_weights
         self.notes: list[str] = []  # 決策／核對紀錄（供回報與 trace 補充）
         self.reset()
 
@@ -78,6 +100,10 @@ class ShopWorkflow:
         self._leave_waits = 0
         self._leave_pt: tuple[float, float] | None = None
         self._heal_price: int | None = None
+        self._refreshes = 0
+        self._settle_after_refresh = False
+        self._kw_opened = False
+        self._kw_selected = False
 
     def on_resume(self) -> None:
         self._pending = None  # 接管後重新觀察；已規劃的購買清單保留
@@ -88,9 +114,29 @@ class ShopWorkflow:
             return self._rest(view)
         if view.scene != "shop":
             return Stop(TerminationReason.UNKNOWN, f"shop_unexpected_scene:{view.scene}")
+        if view.has("shop.keyword_refresh_title"):
+            return self._keyword_dialog(view)
         if view.has("shop.purchase"):
             return self._confirm_purchase(view)
         return self._shelf(view)
+
+    def _keyword_dialog(self, view: View):
+        keyword = refresh_keyword(self._weights)
+        if not self._kw_opened or keyword is None:  # 不是我們開的（或沒有可選關鍵字）：取消
+            return click_point(KEYWORD_DIALOG_CANCEL, "shop:keyword_refresh_cancel",
+                               Expect(check=lambda v: not v.has("shop.keyword_refresh_title"), timeout=4.0,
+                                      description="keyword_cancel->shelf"), retryable=False)
+        if not self._kw_selected:
+            self._kw_selected = True
+            return click_point(KEYWORD_POINTS[keyword], f"shop:keyword_refresh_select {keyword}",
+                               Expect(check=lambda v: True, timeout=1.0, description="keyword_selected"),
+                               retryable=False)
+        self._plan = None
+        self._settle_after_refresh = True
+        self.notes.append(f"shop: keyword refresh {keyword} (cost={self._cost})")
+        return click_point(KEYWORD_DIALOG_REFRESH, f"shop:keyword_refresh {keyword} (cost={self._cost})",
+                           Expect(check=lambda v: not v.has("shop.keyword_refresh_title"), timeout=5.0,
+                                  description="keyword_refresh->new_shelf"), retryable=False)
 
     def confirm_leave(self, view: View):
         """"Leave the shop?" 確認框（mirror_menu 場景＋背後 shop.leave）：只點 Confirm。"""
@@ -117,11 +163,17 @@ class ShopWorkflow:
                 self._open_retries += 1
                 return self._open_purchase(d, retry=True)
             self.notes.append(f"shop: purchase popup never opened for {d.item.name_text} -> skipped")
+        if self._settle_after_refresh:
+            self._settle_after_refresh = False
+            return Wait("shop_refresh_settling", 1.0)  # 新貨架翻牌動畫：穩定後再辨識
         if self._plan is None:
             self._survey(view)
         if self._plan:
             self._open_retries = 0
             return self._open_purchase(self._plan.pop(0))
+        refresh = self._maybe_refresh()
+        if refresh:
+            return refresh
         if not self._healed and self._wants_heal():
             self._healed = True
             act = click_anchor(view, "rest.heal_sinner", f"shop:open_heal (cost={self._cost} price={self._heal_price})",
@@ -133,6 +185,28 @@ class ShopWorkflow:
                            Expect(check=lambda v: v.scene != "shop", timeout=5.0, description="leave->confirm"),
                            retryable=False)
         return act or Stop(TerminationReason.UNKNOWN, "shop_leave_not_found")
+
+    def _maybe_refresh(self):
+        """想買的都買完：錢夠就刷新貨架（使用者 2026-12-02：一般 Refresh 最多 N 次）。"""
+        if self._cost is None:
+            return None
+        if (not self._kw_opened and refresh_keyword(self._weights) is not None
+                and self._cost >= max(self._s.shop_keyword_refresh_min_cost, KEYWORD_REFRESH_PRICE + MIN_GIFT_PRICE)):
+            self._kw_opened = True  # 錢多：先用一次 Keyword Refresh（使用者 2026-12-02）
+            return click_point(KEYWORD_REFRESH_BUTTON, f"shop:open_keyword_refresh (cost={self._cost})",
+                               Expect(check=lambda v: v.has("shop.keyword_refresh_title"), timeout=4.0,
+                                      description="keyword_refresh_button->dialog"), retryable=False)
+        if self._refreshes >= self._s.shop_refresh_max:
+            return None
+        if self._cost < REFRESH_PRICE + MIN_GIFT_PRICE:  # 刷了也買不起
+            return None
+        self._refreshes += 1
+        self._plan = None
+        self._settle_after_refresh = True
+        self.notes.append(f"shop: refresh {self._refreshes}/{self._s.shop_refresh_max} (cost={self._cost})")
+        return click_point(REFRESH_BUTTON, f"shop:refresh {self._refreshes}/{self._s.shop_refresh_max} (cost={self._cost})",
+                           Expect(check=lambda v: v.scene == "shop" and not v.has("shop.purchase"), timeout=4.0,
+                                  description="refresh->new_shelf"), retryable=False)
 
     def _open_purchase(self, d: BuyDecision, retry: bool = False):
         self._pending = d
@@ -148,7 +222,8 @@ class ShopWorkflow:
             self.notes.append("shop: cost_unreadable -> buy nothing")
             return
         items = read_shelf(view)
-        plan, skipped = plan_purchases(items, self._cost, self._weights, frozenset(self._bought))
+        plan, skipped = plan_purchases(items, self._cost, self._weights, frozenset(self._bought),
+                                       buy_other=self._s.shop_buy_other)
         self._plan = plan[:1]  # 買到的飾品會被移到貨架尾端、版面位移：一次只買一個，買完重新辨識貨架
         shelf = [f"{i.name_text}[{i.gift_id}|{i.price}]" for i in items]
         self.notes.append(f"shop: cost={self._cost} shelf={shelf} plan={[d.reason for d in self._plan]} skipped={skipped}")
@@ -169,6 +244,8 @@ class ShopWorkflow:
         self._plan = None  # 貨架已重排：下一次貨架頁重新辨識＋規劃
 
     def _wants_heal(self) -> bool:
+        if not self._s.shop_heal:  # 使用者 2026-12-02：打完一層會回滿，不需要治療
+            return False
         price = self._heal_price or DEFAULT_HEAL_PRICE
         return self._cost is not None and self._cost >= price
 

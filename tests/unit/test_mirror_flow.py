@@ -440,3 +440,25 @@ def test_reward_card_falls_back_to_first_card_when_unreadable_then_confirms_and_
     res = rig.run(MirrorWorkflow())
     assert [c[1] for c in rig.sent] == [(830, 430), (1208, 793)]
     assert res.detail == "not_implemented:mystery"
+
+
+def test_act_delay_sleeps_a_random_pause_after_every_action(tmp_path):
+    from limbus_auto.runtime.controller import ControllerConfig
+
+    base, _ = make(tmp_path / "a", FULL_RUN)
+    base.run(MirrorWorkflow(Settings(team_slot=2)))
+    paced, _ = make(tmp_path / "b", FULL_RUN, config=ControllerConfig(act_delay=(0.5, 1.3), seed=7))
+    paced.run(MirrorWorkflow(Settings(team_slot=2)))
+    assert len(paced.sent) == len(base.sent)
+    assert paced.sleeps - base.sleeps == len(paced.sent)  # 每個動作多一次停頓
+
+
+def test_starlight_picks_top_row_left_to_right_before_enter():
+    from limbus_auto.workflows.entry import EntryWorkflow
+    from tests.live_helpers import live_view
+
+    wf, view = EntryWorkflow(2, [1, 2, 3, 4]), live_view("starlight_01.png")
+    steps = [wf.step(view) for _ in range(5)]
+    assert [s.reason for s in steps] == [f"starlight:pick_{n}" for n in (1, 2, 3, 4)] + ["starlight:starlight.enter"]
+    assert [round(s.point[0]) for s in steps[:4]] == [344, 643, 939, 1236]
+    assert all(s.point[1] == 400.0 for s in steps[:4])

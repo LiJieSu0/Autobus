@@ -24,7 +24,7 @@ class MirrorWorkflow:
     def __init__(self, settings: Settings | None = None, until: str = "first_battle") -> None:
         self._settings = settings or Settings()
         self._until = until
-        self.entry = EntryWorkflow(self._settings.team_slot)
+        self.entry = EntryWorkflow(self._settings.team_slot, self._settings.starlight_picks)
         self.init_gift = InitGiftWorkflow(self._settings)
         self.gift_get = GiftGetWorkflow(self._settings)
         self.theme_pack = ThemePackWorkflow(self._settings)

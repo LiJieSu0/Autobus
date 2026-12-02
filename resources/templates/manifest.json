@@ -3575,6 +3575,28 @@
     1920,
     1080
    ]
+  },
+  "shop.keyword_refresh_title": {
+   "language": "en",
+   "category": "shop",
+   "file": "en/shop/keyword_refresh_title.png",
+   "source": "limbus-auto live capture 2026-12-02 (1920 base)",
+   "source_size": [
+    460,
+    45
+   ],
+   "element_size": [
+    460,
+    45
+   ],
+   "masked": false,
+   "threshold": 0.85,
+   "roi": [
+    400,
+    120,
+    800,
+    150
+   ]
   }
  }
 }

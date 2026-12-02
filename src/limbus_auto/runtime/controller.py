@@ -6,6 +6,7 @@ Act 經唯一 executor 送出後，以新幀驗證後置條件；驗證用的幀
 所有等待都走 sleeper（可取消、測試可注入虛擬時鐘）。"""
 from __future__ import annotations
 
+import random
 import time
 from dataclasses import dataclass
 from pathlib import Path
@@ -46,6 +47,8 @@ class ControllerConfig:
     max_rejects: int = 3
     max_retries: int = 2  # 同一個動作後置條件連續失敗的重試上限
     max_acts: int | None = None  # dry-run 用：送出 N 個動作後結束（不驗證）
+    act_delay: tuple[float, float] = (0.0, 0.0)  # 每個動作送出後的隨機停頓 [min, max] 秒
+    seed: int | None = None
 
 
 @dataclass(frozen=True)
@@ -95,6 +98,7 @@ class Controller:
         self._pause = pause or PauseController(input_port)
         self._notifier = notifier
         self._cfg = config
+        self._rng = random.Random(config.seed)
         self._frame_id = 0
         self._carry: View | None = None
         self._acts = 0
@@ -224,6 +228,9 @@ class Controller:
         self.intents.append(intent)
         if self._cfg.max_acts is not None and self._acts >= self._cfg.max_acts:
             return self._finish(TerminationReason.COMPLETED, "max_acts_reached")
+        lo, hi = self._cfg.act_delay
+        if hi > 0 and self._sleep(self._rng.uniform(lo, hi), self._cancel):  # 使用者要求：動作間隔隨機、不要太快
+            return self._finish(TerminationReason.USER_STOPPED, self._cancel.reason)
         status, last = self._verify(act.expect)
         if status == "ok":
             self._failures = 0

@@ -96,7 +96,7 @@ def run_mirror(win, until: str, dry_run: bool, max_acts: int | None) -> int:
         capture=_FallbackCapture(win), sensor=sensor,
         executor=ActionExecutor(input_port, window), input_port=input_port,
         cancel=cancel, trace=trace, pause=pause, notifier=notifier,
-        config=ControllerConfig(max_acts=max_acts),
+        config=ControllerConfig(max_acts=max_acts, act_delay=tuple(settings.act_delay)),
     )
     if not dry_run:
         hot = HotkeyService(on_stop=make_stop_handler(cancel, input_port), on_takeover=pause.takeover)

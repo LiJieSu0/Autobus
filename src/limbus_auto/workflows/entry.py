@@ -42,6 +42,17 @@ def team_slot_orange(base: np.ndarray, slot: int) -> float:
     return float(((h >= 5) & (h <= 25) & (s > 150) & (v > 180)).mean())
 
 
+# 星光（Grace of the Sisyphean Star）卡片：2 排 × 5 張，點卡片說明區（live starlight_01，base）
+STARLIGHT_CARD_X = (344.0, 643.0, 939.0, 1236.0, 1533.0)
+STARLIGHT_CARD_Y = (400.0, 760.0)
+
+
+def starlight_card_point(n: int) -> tuple[float, float]:
+    """第 n 張（1~5 上排、6~10 下排，由左而右）的點擊位置。"""
+    row, col = divmod(n - 1, 5)
+    return STARLIGHT_CARD_X[col], STARLIGHT_CARD_Y[row]
+
+
 def selected_team_slot(base: np.ndarray) -> int | None:
     """目前被選中（橘框）的隊伍格；沒有明確的選取框時回 None。"""
     scores = {n: team_slot_orange(base, n) for n in range(1, TEAM_SLOT_MAX + 1)}
@@ -52,9 +63,10 @@ def selected_team_slot(base: np.ndarray) -> int | None:
 class EntryWorkflow:
     SCENES = frozenset({"lobby", "md_entry", "starlight", "team_select", "mirror_menu", "popup", "title"})
 
-    def __init__(self, team_slot: int = 2) -> None:
+    def __init__(self, team_slot: int = 2, starlight_picks: list[int] | None = None) -> None:
         self._team_slot = team_slot
         self._slot_clicks = 0
+        self._starlight_todo = list(starlight_picks or [])
 
     def on_resume(self) -> None:
         self._slot_clicks = 0
@@ -91,6 +103,11 @@ class EntryWorkflow:
         )
 
     def _starlight(self, view: View):
+        # 使用者 2026-12-02：星光選上排由左數 4 張（設定 starlight_picks），選完才 Enter
+        if self._starlight_todo and view.has("starlight.enter") and not view.has("starlight.confirm"):
+            n = self._starlight_todo.pop(0)
+            return click_point(starlight_card_point(n), f"starlight:pick_{n}",
+                               stay_scene("starlight", description="starlight_card_clicked"))
         for anchor in ("starlight.confirm", "starlight.enter"):
             act = click_anchor(view, anchor, f"starlight:{anchor}",
                                left_scene("starlight", description="starlight->next"))

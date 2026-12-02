@@ -210,6 +210,11 @@
    "file": "shop_item_selected_no_popup_01.png",
    "expected_scene": "shop",
    "note": "2026-12-02 live run 3, Floor 5 shop: Wound Clerid clicked right after a purchase, item highlighted but no purchase popup"
+  },
+  {
+   "file": "shop_keyword_refresh_01.png",
+   "expected_scene": "shop",
+   "note": "2026-12-02 live Floor 5 shop: Keyword Refresh dialog (10 keywords, Cancel/Refresh)"
   }
  ]
 }
