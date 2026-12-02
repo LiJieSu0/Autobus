@@ -159,6 +159,22 @@ class GameWindow:
     def is_foreground(self) -> bool:
         return bool(self.hwnd) and win32gui.GetForegroundWindow() == self.hwnd
 
+    def bring_to_foreground(self) -> bool:
+        """把遊戲帶到前景（還原最小化 → 送一次 Alt 解除前景鎖 → SetForegroundWindow）。"""
+        if not self.find():
+            return False
+        if self.is_foreground():
+            return True
+        if self.is_minimized():
+            win32gui.ShowWindow(self.hwnd, win32con.SW_RESTORE)
+        try:
+            win32api.keybd_event(win32con.VK_MENU, 0, 0, 0)
+            win32api.keybd_event(win32con.VK_MENU, 0, win32con.KEYEVENTF_KEYUP, 0)
+            win32gui.SetForegroundWindow(self.hwnd)
+        except Exception:  # pywintypes.error：被前景鎖擋下；由呼叫端用 is_foreground 判斷
+            pass
+        return self.is_foreground()
+
     def check_supported(self) -> SupportResult:
         if not self.find():
             return SupportResult(False, ("no_window",))

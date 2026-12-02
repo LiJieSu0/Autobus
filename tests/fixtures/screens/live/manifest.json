@@ -15,6 +15,41 @@
    "file": "lobby_02.png",
    "expected_scene": "lobby",
    "note": "same session, ~140s later (carousel animation differs)"
+  },
+  {
+   "file": "md_confirm_01.png",
+   "expected_scene": "mirror_menu",
+   "note": "2026-12-02 live M4b, run_20261202_112734 frame 5"
+  },
+  {
+   "file": "team_select_01.png",
+   "expected_scene": "team_select",
+   "note": "2026-12-02 live M4b, run_20261202_112806 frame 6"
+  },
+  {
+   "file": "starlight_01.png",
+   "expected_scene": "starlight",
+   "note": "2026-12-02 live M4b, run_20261202_112806 frame 9"
+  },
+  {
+   "file": "init_gift_01.png",
+   "expected_scene": "init_gift",
+   "note": "2026-12-02 live M4b, run_20261202_112806 frame 21"
+  },
+  {
+   "file": "gift_get_01.png",
+   "expected_scene": "gift_get",
+   "note": "2026-12-02 live M4b, run_20261202_112806 frame 32"
+  },
+  {
+   "file": "theme_pack_01.png",
+   "expected_scene": "theme_pack",
+   "note": "2026-12-02 live M4b, run_20261202_112907 frame 6"
+  },
+  {
+   "file": "map_01.png",
+   "expected_scene": "map",
+   "note": "2026-12-02 live M4b floor 1 map, after theme pack drag; next nodes: battle(top), ?(middle), battle(bottom)"
   }
  ]
 }

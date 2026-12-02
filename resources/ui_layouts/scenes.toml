@@ -205,6 +205,7 @@ anchors = [
 [[scene]]
 name = "gift_get"
 priority = 60
+excludes = ["theme_pack.feature", "theme_pack.setting"]  # 主題包頁左上角的箱子圖示會誤中 gift.box（live 2026-12-02）
 anchors = [
   { id = "gift.acquire_select" },
   { id = "gift.refuse" },

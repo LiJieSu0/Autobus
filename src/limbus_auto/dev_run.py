@@ -70,6 +70,10 @@ def run_mirror(win, until: str, dry_run: bool, max_acts: int | None) -> int:
         from limbus_auto.platform.windows.input import SendInputBackend
         from limbus_auto.runtime.dispatcher import InputDispatcher
 
+        if not win.bring_to_foreground():
+            print("could not bring the game to the foreground")
+            return 1
+        time.sleep(0.5)
         backend = input_port = InputDispatcher(SendInputBackend())
         window = win
         notifier = ToastNotifier(settings.notify_toast, settings.notify_sound)

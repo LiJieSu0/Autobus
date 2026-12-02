@@ -55,6 +55,11 @@ class FakeInput:
             guard()
         self.calls.append(("key", key))
 
+    def drag(self, start, end, duration, guard=None):
+        if guard:
+            guard()
+        self.calls.append(("drag", start, end, duration))
+
     def halt(self):
         self.halted += 1
         return ()

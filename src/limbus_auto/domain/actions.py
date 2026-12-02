@@ -6,6 +6,7 @@ class ActionKind(str, Enum):
     CLICK = "click"
     MOVE = "move"
     KEY = "key"
+    DRAG = "drag"
 
 
 ALLOWED_KEYS = frozenset({"p", "enter"})
@@ -26,6 +27,8 @@ class ActionIntent:
     postcondition: str = ""
     retryable: bool = False
     generation: int | None = None
+    point2: tuple[float, float] | None = None  # DRAG 終點（base 座標）
+    duration: float = 0.5  # DRAG 總時間（秒）
 
 
 @dataclass(frozen=True)

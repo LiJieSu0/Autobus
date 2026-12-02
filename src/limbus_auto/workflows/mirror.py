@@ -8,7 +8,9 @@ from limbus_auto.perception.view import View
 from limbus_auto.workflows.battle import BATTLE_SCENES, BattleWorkflow
 from limbus_auto.workflows.common import not_implemented
 from limbus_auto.workflows.entry import EntryWorkflow
+from limbus_auto.workflows.gift_get import GiftGetWorkflow
 from limbus_auto.workflows.init_gift import InitGiftWorkflow
+from limbus_auto.workflows.theme_pack import ThemePackWorkflow
 
 TRANSIENT = frozenset({"loading", "unknown"})
 
@@ -19,6 +21,8 @@ class MirrorWorkflow:
         self._until = until
         self.entry = EntryWorkflow(self._settings.team_slot)
         self.init_gift = InitGiftWorkflow(self._settings)
+        self.gift_get = GiftGetWorkflow()
+        self.theme_pack = ThemePackWorkflow(self._settings)
         self.battle = BattleWorkflow()
 
     def on_resume(self) -> None:
@@ -38,6 +42,10 @@ class MirrorWorkflow:
             return Finished(f"{self._until}_done")
         if scene in EntryWorkflow.SCENES:
             return self.entry.step(view)
+        if scene == "theme_pack":
+            return self.theme_pack.step(view)
+        if scene == "gift_get":
+            return self.gift_get.step(view)
         if scene == "init_gift":
             return self.init_gift.step(view)
         return not_implemented(scene)

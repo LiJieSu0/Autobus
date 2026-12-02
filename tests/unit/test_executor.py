@@ -141,7 +141,7 @@ def test_rejects_click_without_point(env):
 def test_rejects_unknown_action_kind_instead_of_clicking(env):
     _, inp, _, ex, cancel = env
     with pytest.raises(ActionRejected) as e:
-        ex.execute(click(kind="drag"), cancel)
+        ex.execute(click(kind="swipe"), cancel)
     assert e.value.reason == "invalid_kind" and inp.calls == []
 
 
@@ -178,3 +178,22 @@ def test_stop_handler_latches_gate_and_halts_input():
     inp, cancel = FakeInput(), CancellationToken()
     make_stop_handler(cancel, inp)()
     assert cancel.cancelled and inp.halted == 1
+
+
+def drag_intent(point=(100, 100), point2=(100, 450), duration=0.5):
+    return ActionIntent(ActionKind.DRAG, 1, 1, point=point, point2=point2, duration=duration)
+
+
+def test_drag_converts_both_endpoints_to_screen(env):
+    win, inp, clock, ex, cancel = env
+    ex.execute(drag_intent(), cancel)
+    assert inp.calls == [("drag", (100 + 67, 200 + 67), (100 + 67, 200 + 300), 0.5)]
+
+
+@pytest.mark.parametrize("p1,p2,dur", [((100, 100), None, 0.5), ((100, 100), (100, 1080), 0.5),
+                                       ((-1, 5), (5, 5), 0.5), ((100, 100), (100, 400), 0)])
+def test_drag_with_bad_endpoints_or_duration_is_rejected(env, p1, p2, dur):
+    win, inp, clock, ex, cancel = env
+    with pytest.raises(ActionRejected) as e:
+        ex.execute(drag_intent(p1, p2, dur), cancel)
+    assert e.value.reason == "invalid_intent" and inp.calls == []

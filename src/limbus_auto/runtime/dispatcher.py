@@ -2,11 +2,13 @@ from __future__ import annotations
 
 import queue
 import threading
+import time
 from typing import Callable
 
 from limbus_auto.runtime.ports import Guard, LowLevelInput
 
 MOUSE_LEFT = "mouse_left"
+DRAG_STEPS = 20
 
 
 class InputStopped(Exception):
@@ -54,6 +56,9 @@ class InputDispatcher:
 
     def press_key(self, key: str, guard: Guard | None = None) -> None:
         self._submit(lambda: self._press(key, guard))
+
+    def drag(self, start, end, duration: float, guard: Guard | None = None) -> None:
+        self._submit(lambda: self._drag(start, end, duration, guard))
 
     def halt(self) -> tuple[str, ...]:
         """鎖存停止並釋放持有鍵。回傳仍未釋放成功者（理想為空）。"""
@@ -111,6 +116,31 @@ class InputDispatcher:
             self._held.add(MOUSE_LEFT)  # 先登記：down 可能部分成功
             self._low.mouse_down()
         self._up(MOUSE_LEFT, self._low.mouse_up)
+
+    def _drag(self, start, end, duration: float, guard: Guard | None) -> None:
+        """left-down 於起點 → 分段線性 move → left-up 於終點。每段都在鎖內檢查停止閘門；
+        任何離開路徑（含停止、例外）都保證左鍵被放開。"""
+        self._step(lambda: self._low.mouse_move(start), guard)
+        with self._lock:
+            if self._stopped:
+                raise InputStopped("stopped")
+            self._held.add(MOUSE_LEFT)
+            self._low.mouse_down()
+        try:
+            pause = max(0.0, duration) / DRAG_STEPS
+            for i in range(1, DRAG_STEPS + 1):
+                time.sleep(pause)  # 鎖外等待，halt() 隨時可介入
+                pt = (round(start[0] + (end[0] - start[0]) * i / DRAG_STEPS),
+                      round(start[1] + (end[1] - start[1]) * i / DRAG_STEPS))
+                with self._lock:
+                    if self._stopped:
+                        raise InputStopped("stopped")
+                    self._low.mouse_move(pt)
+        finally:
+            with self._lock:
+                still_held = MOUSE_LEFT in self._held
+            if still_held:
+                self._up(MOUSE_LEFT, self._low.mouse_up)
 
     def _press(self, key: str, guard: Guard | None) -> None:
         with self._lock:

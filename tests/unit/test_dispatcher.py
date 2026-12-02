@@ -214,3 +214,46 @@ def test_unsupported_key_error_does_not_leave_phantom_held_state(disp):
         d.press_key("zzz")
     assert d.held == frozenset()
     assert d.halt() == ()
+
+
+def test_drag_presses_at_start_moves_in_steps_and_releases_at_end(disp):
+    d, low = disp
+    d.drag((0, 0), (0, 200), 0.05)
+    names = [e[0] for e in low.log]
+    assert names[:2] == ["mouse_move", "mouse_down"] and names[-1] == "mouse_up"
+    moves = [e[1] for e in low.log if e[0] == "mouse_move"]
+    assert moves[0] == (0, 0) and moves[-1] == (0, 200) and len(moves) >= 15
+    assert [m[1] for m in moves] == sorted(m[1] for m in moves)
+    assert d.held == frozenset()
+
+
+def test_drag_halted_midway_releases_left_button_and_stops_moving(disp):
+    d, low = disp
+    entered, release = threading.Event(), threading.Event()
+    result = {}
+
+    def run():
+        try:
+            d.drag((0, 0), (0, 400), 0.4)
+        except InputStopped:
+            result["stopped"] = True
+
+    t = threading.Thread(target=run)
+    t.start()
+    time.sleep(0.1)  # 拖曳進行中
+    d.halt()
+    t.join(3)
+    assert result.get("stopped") is True
+    assert low.log[-1] == ("mouse_up",) and low.log.count(("mouse_up",)) == 1
+    assert d.held == frozenset()
+    n = len(low.log)
+    time.sleep(0.1)
+    assert len(low.log) == n  # halt 之後不再有任何事件
+
+
+def test_drag_after_halt_sends_nothing(disp):
+    d, low = disp
+    d.halt()
+    with pytest.raises(InputStopped):
+        d.drag((0, 0), (0, 10), 0.05)
+    assert low.log == []

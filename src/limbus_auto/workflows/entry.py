@@ -86,7 +86,11 @@ class EntryWorkflow:
                             left_scene("team_select", description="team_confirm->next"))
 
     def _mirror_menu(self, view: View):
-        return not_implemented("mirror_menu")
+        # 實機：「Will you enter Mirror of Sisyphe?」確認框同時命中 mirror_menu.confirm 與 md_entry.enter_mirror，
+        # 以後者（有證據是進場確認）為準；其他情況的 mirror_menu（鏡牢內選單）不處理。
+        act = click_anchor(view, "md_entry.enter_mirror", "mirror_menu:enter_mirror_confirm",
+                           left_scene("mirror_menu", "md_entry", description="enter_mirror->next"))
+        return act or not_implemented("mirror_menu")
 
     def _popup(self, view: View):
         return Stop(TerminationReason.UNKNOWN, "unhandled_popup")

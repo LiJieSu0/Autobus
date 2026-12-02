@@ -189,14 +189,14 @@ class Controller:
     def _act(self, view: View, act: Act) -> RunResult | None:
         if self._pause.paused:
             return None
-        target = act.point if act.kind is not ActionKind.KEY else act.key
+        target = act.key if act.kind is ActionKind.KEY else (act.point, act.point2)
         verdict = self._progress.acted((view.scene, act.kind.value, target))
         if verdict:
             return self._finish(verdict.reason, verdict.detail)
         frame = view.frame
         intent = ActionIntent(
             act.kind, frame.frame_id, frame.geometry_version,
-            point=act.point, key=act.key,
+            point=act.point, key=act.key, point2=act.point2, duration=act.duration,
             deadline=self._clock() + self._cfg.act_ttl,
             precondition=view.scene, postcondition=act.expect.description,
             retryable=act.retryable, generation=frame.generation,

@@ -147,10 +147,10 @@ def test_unknown_scene_waits_then_stops_unknown_without_input(tmp_path):
 
 
 def test_not_implemented_scene_stops_with_scene_name(tmp_path):
-    script = FULL_RUN[:9] + [("theme_pack", {"theme_pack.feature": (1733, 97, 95, 95)})]
+    script = FULL_RUN[:9] + [("shop", {"shop.leave": (1733, 97, 95, 95)})]
     rig, _ = make(tmp_path, script)
     res = rig.run(MirrorWorkflow())
-    assert res.reason is T.UNKNOWN and res.detail == "not_implemented:theme_pack"
+    assert res.reason is T.UNKNOWN and res.detail == "not_implemented:shop"
 
 
 def test_continue_branch_clicks_resume_instead_of_enter(tmp_path):
@@ -354,3 +354,47 @@ def test_max_acts_ends_run_without_verifying(tmp_path):
     res = rig.run(MirrorWorkflow())
     assert res.reason is T.COMPLETED and res.detail == "max_acts_reached"
     assert len(rig.sent) == 1 and rig.capture.count == 1
+
+
+def test_enter_mirror_confirm_dialog_detected_as_mirror_menu_is_clicked(tmp_path):
+    # 實機：進場確認框同時命中 mirror_menu.confirm 與 md_entry.enter_mirror，場景判成 mirror_menu
+    script = [("mirror_menu", {"md_entry.enter_mirror": (1025, 660, 82, 56)}), ("team_select", {})]
+    rig, _ = make(tmp_path, script)
+    rig.run(MirrorWorkflow(Settings(team_slot=2)))
+    assert rig.sent[0][0] == "click" and near(rig.sent[0][1], (1066, 688))
+
+
+def test_mirror_menu_without_enter_evidence_is_not_clicked(tmp_path):
+    rig, _ = make(tmp_path, [("mirror_menu", {"mirror_menu.forfeit": (900, 600, 100, 40)})])
+    res = rig.run(MirrorWorkflow())
+    assert res.detail == "not_implemented:mirror_menu" and rig.sent == []
+
+
+def test_gift_get_confirm_is_clicked_and_init_gift_afterglow_is_waited_out(tmp_path):
+    script = [("gift_get", {"gift.get_confirm": (800, 760, 150, 40)}),
+              ("init_gift", {"init_gift.confirm": CONFIRM}),  # 轉場殘影：不可再點
+              ("shop", {"shop.leave": (1733, 97, 95, 95)})]
+    rig, _ = make(tmp_path, script)
+    res = rig.run(MirrorWorkflow())
+    assert len(rig.sent) == 1 and near(rig.sent[0][1], (875, 780))
+    assert res.detail == "not_implemented:shop"
+
+
+def test_theme_pack_drags_leftmost_card_downward_and_leaves_refresh_alone(tmp_path):
+    script = [("theme_pack", {"theme_pack.feature": (1733, 97, 95, 95)}), ("map", {"map.legend": (1781, 90, 58, 44)})]
+    rig, _ = make(tmp_path, script)
+    res = rig.run(MirrorWorkflow())
+    drags = [c for c in rig.sent if c[0] == "drag"]
+    assert len(drags) == 1 and len(rig.sent) == 1
+    _, start, end, _dur = drags[0]
+    assert start == (640, 530) and end == (640, 880)
+    assert res.detail == "not_implemented:map"
+
+
+def test_pick_pack_prefers_whitelist_and_skips_blacklist():
+    from limbus_auto.workflows.theme_pack import pick_pack
+
+    assert pick_pack(None, [], [])[0] == 0
+    assert pick_pack(["A", "B", "C"], ["C"], [])[0] == 2
+    assert pick_pack(["A", "B", "C"], [], ["A"])[0] == 1
+    assert pick_pack(["A", "B"], [], ["a", "b"])[0] is None

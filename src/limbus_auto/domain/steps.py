@@ -26,6 +26,8 @@ class Act:
     expect: Expect = field(default_factory=Expect)
     point: tuple[float, float] | None = None
     key: str | None = None
+    point2: tuple[float, float] | None = None  # DRAG 終點
+    duration: float = 0.5
     retryable: bool = False  # 後置條件失敗時可否安全地重新決策（再送一次）
 
 

@@ -43,6 +43,9 @@ class ActionExecutor:
         try:
             if kind is ActionKind.KEY:
                 self._input.press_key(intent.key, guard=guard)
+            elif kind is ActionKind.DRAG:
+                self._input.drag(self._to_screen(intent.point, snap), self._to_screen(intent.point2, snap),
+                                 intent.duration, guard=guard)
             else:
                 screen_pt = self._to_screen(intent.point, snap)
                 if kind is ActionKind.MOVE:
@@ -65,7 +68,15 @@ class ActionExecutor:
             if intent.key not in ALLOWED_KEYS:
                 raise ActionRejected("invalid_intent", f"key {intent.key!r} not allowed")
             return kind
-        pt = intent.point
+        ActionExecutor._check_point(intent.point)
+        if kind is ActionKind.DRAG:
+            ActionExecutor._check_point(intent.point2)
+            if not (0 < intent.duration <= 3.0):
+                raise ActionRejected("invalid_intent", f"drag duration out of range: {intent.duration}")
+        return kind
+
+    @staticmethod
+    def _check_point(pt) -> None:
         if pt is None or len(pt) != 2:
             raise ActionRejected("invalid_intent", "point missing")
         try:
@@ -76,7 +87,6 @@ class ActionExecutor:
             raise ActionRejected("invalid_intent", "point not finite")
         if not (0 <= x < BASE_W and 0 <= y < BASE_H):
             raise ActionRejected("invalid_intent", f"point out of base range: {pt}")
-        return kind
 
     def _verify(
         self,
