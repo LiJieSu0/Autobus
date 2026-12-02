@@ -104,6 +104,8 @@ class ShopWorkflow:
         self._settle_after_refresh = False
         self._kw_opened = False
         self._kw_selected = False
+        self._others_phase = False
+        self._rerollable = 0  # 貨架上未買的飾品格數（刷新只會換掉這些）
 
     def on_resume(self) -> None:
         self._pending = None  # 接管後重新觀察；已規劃的購買清單保留
@@ -174,6 +176,11 @@ class ShopWorkflow:
         refresh = self._maybe_refresh()
         if refresh:
             return refresh
+        if self._s.shop_buy_other and not self._others_phase and self._cost is not None:
+            # 刷新用完（或刷了也沒用）才花剩錢買其他飾品：先買掉的格子不會被刷新換掉（live run 4）
+            self._others_phase = True
+            self._plan = None
+            return self._shelf(view)
         if not self._healed and self._wants_heal():
             self._healed = True
             act = click_anchor(view, "rest.heal_sinner", f"shop:open_heal (cost={self._cost} price={self._heal_price})",
@@ -188,7 +195,9 @@ class ShopWorkflow:
 
     def _maybe_refresh(self):
         """想買的都買完：錢夠就刷新貨架（使用者 2026-12-02：一般 Refresh 最多 N 次）。"""
-        if self._cost is None:
+        if self._cost is None or self._others_phase:
+            return None
+        if self._rerollable == 0:  # live run 4：貨架只剩已買的飾品時，刷新只換「Replace 技能」格 → 白花錢
             return None
         if (not self._kw_opened and refresh_keyword(self._weights) is not None
                 and self._cost >= max(self._s.shop_keyword_refresh_min_cost, KEYWORD_REFRESH_PRICE + MIN_GIFT_PRICE)):
@@ -222,8 +231,9 @@ class ShopWorkflow:
             self.notes.append("shop: cost_unreadable -> buy nothing")
             return
         items = read_shelf(view)
+        self._rerollable = sum(1 for i in items if i.gift_id and not i.purchased and i.gift_id not in self._bought)
         plan, skipped = plan_purchases(items, self._cost, self._weights, frozenset(self._bought),
-                                       buy_other=self._s.shop_buy_other)
+                                       buy_other=self._s.shop_buy_other and self._others_phase)
         self._plan = plan[:1]  # 買到的飾品會被移到貨架尾端、版面位移：一次只買一個，買完重新辨識貨架
         shelf = [f"{i.name_text}[{i.gift_id}|{i.price}]" for i in items]
         self.notes.append(f"shop: cost={self._cost} shelf={shelf} plan={[d.reason for d in self._plan]} skipped={skipped}")

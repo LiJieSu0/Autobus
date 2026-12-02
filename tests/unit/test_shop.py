@@ -146,8 +146,8 @@ def test_plan_buys_other_gifts_after_keyword_ones_but_never_skill_replacements()
     assert any("not_a_known_gift" in s for s in skipped)
 
 
-def shelf_state(wf, cost):
-    wf._plan, wf._cost = [], cost
+def shelf_state(wf, cost, rerollable=2):
+    wf._plan, wf._cost, wf._rerollable = [], cost, rerollable
 
 
 def test_shop_refreshes_up_to_the_limit_then_leaves_without_healing():
@@ -199,3 +199,22 @@ def test_keyword_dialog_we_did_not_open_is_cancelled():
 
     step = ShopWorkflow().step(live_view_ocr("shop_keyword_refresh_01.png", {}))
     assert step.point == KEYWORD_DIALOG_CANCEL
+
+
+def test_no_refresh_when_every_gift_slot_is_already_bought():
+    # live run 4：四格都買了，刷新只換掉「Replace 技能」格，3 次刷新＋Keyword Refresh 白花 225 Cost
+    wf = ShopWorkflow()
+    shelf_state(wf, 1048, rerollable=0)
+    assert wf.step(live_view_ocr("shop_item_selected_no_popup_01.png", {})).reason == "shop:leave"
+
+
+def test_other_gifts_are_planned_only_after_refreshing_is_done():
+    # 這個貨架全是 0 分飾品：刷新階段不買（留給刷新換掉），進入「其他飾品」階段才買
+    wf = ShopWorkflow()
+    view = live_view_ocr("shop_item_selected_no_popup_01.png",
+                         {tuple(COST_ROI): [("1048", (859, 176, 66, 57))], tuple(SHELF_ROI): SHELF_LINES})
+    wf._survey(view)
+    assert wf._plan == [] and wf._rerollable == 4
+    wf._others_phase = True
+    wf._survey(view)
+    assert [d.item.gift_id for d in wf._plan] == ["gathering_skulls"]  # 同分取最左
