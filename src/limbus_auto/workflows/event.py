@@ -17,6 +17,8 @@ from limbus_auto.workflows.common import click_anchor, click_point
 MAX_SKIPS = 40
 MAX_PICKS = 6
 MAX_SINNER_CLICKS = 2  # 同一個事件最多選幾次（多段選擇）；超過視為卡住
+MAX_RESULT_CLICKS = 4
+RESULT_TEXT_BOX = (1394.0, 640.0)  # 結果頁右側文字框（live event_result_text_wait_01，base）
 
 
 def _catalog_outcome(cat_event: dict | None, opt: EventOption) -> tuple[str | None, float | None, dict | None]:
@@ -93,6 +95,7 @@ class EventWorkflow:
         self._picks = 0
         self._skips = 0
         self._sinner_clicks = 0
+        self._result_clicks = 0
         self._counted = False
 
     def reset(self) -> None:
@@ -112,7 +115,18 @@ class EventWorkflow:
             return self._choose(view)
         if view.has("event.check_feature"):
             return self._check(view)
+        if view.has("event.result_title") and not view.has("event.skip"):
+            return self._advance_result(view)
         return self._skip(view)
+
+    def _advance_result(self, view: View):
+        """結果頁文字停住、SKIP 變灰、沒有 Continue（live run 8，自動工廠戰中事件）：點一下結果框才會出現 Continue。"""
+        self._result_clicks += 1
+        if self._result_clicks > MAX_RESULT_CLICKS:
+            return Stop(TerminationReason.UNKNOWN, "event_result_stuck")
+        return click_point(RESULT_TEXT_BOX, "event:result_text_click",
+                           Expect(check=lambda v: True, timeout=1.0, description="result_text_clicked"),
+                           retryable=False)
 
     def _check(self, view: View):
         """判定頁：選成功率最高的罪人（讀頭像上方的 Very High…Very Low 標籤），之後出現 Commence 才確認。"""

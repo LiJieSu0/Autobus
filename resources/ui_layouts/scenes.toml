@@ -180,6 +180,7 @@ anchors = [
   { id = "event.proceed" },
   { id = "event.skip" },
   { id = "event.check_feature" },
+  { id = "event.result_title" },
 ]
 
 [[scene]]

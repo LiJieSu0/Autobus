@@ -3597,6 +3597,28 @@
     800,
     150
    ]
+  },
+  "event.result_title": {
+   "language": "en",
+   "category": "event",
+   "file": "en/event/result_title.png",
+   "source": "limbus-auto live capture 2026-12-02 (1920 base)",
+   "source_size": [
+    142,
+    44
+   ],
+   "element_size": [
+    142,
+    44
+   ],
+   "masked": false,
+   "threshold": 0.85,
+   "roi": [
+    980,
+    120,
+    330,
+    140
+   ]
   }
  }
 }

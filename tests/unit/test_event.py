@@ -104,3 +104,13 @@ def test_check_page_clicks_best_sinner_portrait_then_commence_is_clicked():
     assert isinstance(step, Act) and step.point[1] > 950 and step.point[0] < 130
     commence = wf.step(live_view_ocr("event_commence_01.png", {}))
     assert isinstance(commence, Act) and "commence" in commence.reason
+
+
+def test_result_page_without_continue_clicks_the_result_box():
+    # live run 8（自動工廠戰中事件）：結果文字停住、SKIP 灰、沒有 Continue → 舊流程 scene_timeout
+    from tests.live_helpers import live_view
+
+    view = live_view("event_result_text_wait_01.png")
+    assert view.scene == "event" and view.has("event.result_title") and not view.has("event.skip")
+    step = EventWorkflow().step(view)
+    assert step.reason == "event:result_text_click" and step.point == (1394.0, 640.0)

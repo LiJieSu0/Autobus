@@ -220,6 +220,11 @@
    "file": "init_gift_select_1of2_01.png",
    "expected_scene": "init_gift",
    "note": "2026-12-02 live run 5: Star-shower grace -> 2 starting gifts, Charge group, 1/2 selected"
+  },
+  {
+   "file": "event_result_text_wait_01.png",
+   "expected_scene": "event",
+   "note": "2026-12-02 live run 8, Automated Factory mid-battle event: Result page, SKIP greyed, no Continue until the result box is clicked"
   }
  ]
 }
