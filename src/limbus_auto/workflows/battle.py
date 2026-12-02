@@ -6,10 +6,14 @@ from limbus_auto.domain.actions import ActionKind
 from limbus_auto.domain.states import TerminationReason
 from limbus_auto.domain.steps import Act, Expect, Finished, Stop, Wait
 from limbus_auto.perception.view import View
+from limbus_auto.workflows.common import click_point
 
 BATTLE_SCENES = frozenset({"battle_select", "battle_active", "battle_result"})
 MAX_KEY_ATTEMPTS = 2
 MAX_ENTER_CYCLES = 3  # P→Enter 循環上限
+# 卡住時的滑鼠「喚醒」點擊：左下角空白暗區（live run 6 戰鬥畫面，不是角色、技能或按鈕）
+NUDGE_POINT = (170.0, 840.0)
+NUDGE_CLICKS = 2
 # 勝率模式「已選中」的 UI 證據：技能卡條（battle.win_rate_card）。實機尚未確認 P 之前是否已可見。
 WIN_RATE_EVIDENCE = "battle.win_rate_card"
 
@@ -27,6 +31,8 @@ class BattleWorkflow:
         self._p_sent = False
         self._p_attempts = 0
         self._enter_attempts = 0
+        self._nudges_due = 0
+        self._p_nudged = False
 
     @property
     def in_progress(self) -> bool:
@@ -44,19 +50,32 @@ class BattleWorkflow:
             return Stop(TerminationReason.UNKNOWN, f"battle_unexpected_scene:{scene}")
         if self._enter_attempts >= MAX_ENTER_CYCLES:
             return Stop(TerminationReason.UNKNOWN, "enter_not_accepted")
+        if self._nudges_due > 0:
+            # 實機 run 6/7：劇情字幕後鍵盤完全沒反應（P 也選不上技能）；使用者：先用滑鼠點幾下再回鍵盤
+            self._nudges_due -= 1
+            return click_point(NUDGE_POINT, f"battle:mouse_nudge (cycle {self._enter_attempts})",
+                               Expect(check=lambda v: True, timeout=1.0, description="mouse_nudge"),
+                               retryable=False)
         if self._p_sent and win_rate_selected(view):
             self._enter_attempts += 1
-            # 實機 run 6：敵人倒下又復活的劇情字幕後，Enter 沒反應；使用者：重按 P 就好。
-            # 所以 Enter 若沒開打（仍在選技能畫面），下一步先重按 P 再 Enter。
+            # Enter 若沒開打（下一步仍在選技能畫面）：先滑鼠點幾下 → 重按 P → Enter（使用者 2026-12-02）
             self._p_sent = False
             self._p_attempts = 0
+            self._nudges_due = NUDGE_CLICKS
             return Act(
                 ActionKind.KEY, "battle:enter", key="enter", retryable=True,
                 expect=Expect(scenes=frozenset({"battle_active", "battle_result"}), timeout=10.0,
                               description="enter->battle_active"),
             )
         if self._p_attempts >= MAX_KEY_ATTEMPTS:
-            return Stop(TerminationReason.UNKNOWN, "win_rate_not_selected")
+            if self._p_nudged:
+                return Stop(TerminationReason.UNKNOWN, "win_rate_not_selected")
+            self._p_nudged = True  # P 沒反應：同樣先滑鼠點幾下，再給 P 一輪機會
+            self._p_attempts = 0
+            self._nudges_due = NUDGE_CLICKS - 1
+            return click_point(NUDGE_POINT, "battle:mouse_nudge (p)",
+                               Expect(check=lambda v: True, timeout=1.0, description="mouse_nudge"),
+                               retryable=False)
         self._p_attempts += 1
         self._p_sent = True
         return Act(

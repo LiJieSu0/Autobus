@@ -124,15 +124,20 @@ def test_enter_not_sent_when_win_rate_never_selected(tmp_path):
     res = rig.run(MirrorWorkflow())
     assert res.reason is T.UNKNOWN and res.detail == "win_rate_not_selected"
     assert "enter" not in keys(rig)
-    assert keys(rig) == ["p", "p"]
+    # P 兩次沒反應 → 滑鼠點兩下（使用者：卡住先用滑鼠點幾下）→ 再 P 兩次 → 停
+    assert [c[0] for c in rig.sent] == ["key", "key", "click", "click", "key", "key"]
+    assert keys(rig) == ["p", "p", "p", "p"]
 
 
 def test_stops_unknown_when_enter_is_never_accepted(tmp_path):
     rig, _ = make(tmp_path, [battle_select(card=False), battle_select(card=True)])
     res = rig.run(MirrorWorkflow())
     assert res.reason is T.UNKNOWN and res.detail == "enter_not_accepted"
-    # Enter 沒開打 → 重按 P 再 Enter（live run 6，使用者：照 P 就可以），最多 3 輪
+    # Enter 沒開打 → 滑鼠點兩下 → 重按 P → Enter（live run 6/7，使用者建議），最多 3 輪
     assert keys(rig) == ["p", "enter", "p", "enter", "p", "enter"]
+    kinds = [c[0] for c in rig.sent]
+    assert kinds == ["key", "key", "click", "click", "key", "key", "click", "click", "key", "key"]
+    assert all(c[1] == (170.0, 840.0) for c in rig.sent if c[0] == "click")
 
 
 def test_defeat_after_enter_stops_without_any_further_input(tmp_path):
