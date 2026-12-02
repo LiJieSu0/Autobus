@@ -1,5 +1,5 @@
 schema_version = 1
-team_slot = 1
+team_slot = 2
 runs = 1
 weight_mode = "weighted"
 theme_blacklist = []

@@ -8,8 +8,9 @@ import time
 from collections import deque
 from pathlib import Path
 
-import cv2
 import numpy as np
+
+from limbus_auto.imaging.imageio import write_image
 
 
 class Trace:
@@ -55,8 +56,8 @@ class Trace:
         names = []
         for fid, _ts, img in frames:
             name = f"frames/{fid:06d}.png"
-            if not cv2.imwrite(str(out / name), img):
-                raise OSError(f"cv2.imwrite failed: {out / name}")
+            if not write_image(out / name, img):
+                raise OSError(f"write_image failed: {out / name}")
             names.append(name)
         with open(out / "events.jsonl", "w", encoding="utf-8") as f:
             for e in events:

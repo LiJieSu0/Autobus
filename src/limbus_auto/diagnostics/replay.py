@@ -3,8 +3,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-import cv2
-
+from limbus_auto.imaging.imageio import read_image
 from limbus_auto.platform.windows.capture import CaptureResult
 
 
@@ -27,7 +26,7 @@ class DirectoryCapture:
             return CaptureResult(False, None, "exhausted")
         path = self._files[self._i]
         self._i += 1
-        img = cv2.imread(str(path), cv2.IMREAD_COLOR)
+        img = read_image(path)
         if img is None:
             return CaptureResult(False, None, f"unreadable: {path.name}")
         return CaptureResult(True, img)

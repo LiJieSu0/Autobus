@@ -10,6 +10,7 @@ dependencies = [
     "pywin32>=312",
     "rapidocr-onnxruntime>=1.4.4",
     "tomli-w>=1.2.0",
+    "winotify>=1.1.0",
 ]
 
 [dependency-groups]
