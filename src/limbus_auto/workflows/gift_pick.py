@@ -95,8 +95,10 @@ def pick_gift(crops: list[np.ndarray], weights: dict[str, int]) -> GiftChoice:
     return GiftChoice(best, ids[best], scores[best], f"scores=[{detail}]")
 
 
-def pick_by_names(names: list[str], weights: dict[str, int], n: int = 1) -> list[GiftChoice]:
+def pick_by_names(names: list[str], weights: dict[str, int], n: int = 1,
+                  owned: frozenset[int] = frozenset()) -> list[GiftChoice]:
     """三選一（OCR 卡名版）：names 為各卡標題（左到右）。回傳選中的前 n 張（高分優先、同分取左）。
+    owned：卡片左上角有「Owned」的索引（已經有的飾品），排到最後（使用者 2026-12-02：Boss 後要選別的）。
     全部對不上 catalog 就取最左的 n 張（reason 帶 fallback）。"""
     from limbus_auto.perception.shop import match_gift_name  # 延遲 import：避免與 perception.shop 循環
 
@@ -104,8 +106,10 @@ def pick_by_names(names: list[str], weights: dict[str, int], n: int = 1) -> list
         raise ValueError("no gift names")
     ids = [match_gift_name(nm, None)[0] for nm in names]
     if all(i is None for i in ids):
-        return [GiftChoice(k, None, -1, "fallback:no_gift_recognised") for k in range(min(n, len(names)))]
+        order = sorted(range(len(names)), key=lambda k: (k in owned, k))[:n]
+        return [GiftChoice(k, None, -1, f"fallback:no_gift_recognised owned={sorted(owned)}") for k in order]
     scores = [gift_score(i, weights) for i in ids]
-    order = sorted(range(len(names)), key=lambda k: (-scores[k], k))[:n]
-    detail = ",".join(f"{nm}|{i}:{s}" for nm, i, s in zip(names, ids, scores))
+    order = sorted(range(len(names)), key=lambda k: (k in owned, -scores[k], k))[:n]
+    detail = ",".join(f"{nm}|{i}:{s}{'|owned' if k in owned else ''}"
+                      for k, (nm, i, s) in enumerate(zip(names, ids, scores)))
     return [GiftChoice(k, ids[k], scores[k], f"scores=[{detail}]") for k in order]

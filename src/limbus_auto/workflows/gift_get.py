@@ -19,6 +19,8 @@ from limbus_auto.workflows.gift_pick import pick_by_names
 TITLE_ROI = (360, 255, 1230, 60)  # 三張卡的標題列（live 2026-12-02，1920 基準）
 COUNT_ROI = (1580, 830, 260, 80)  # "Select 0/1"
 CARD_BODY_Y = 420.0
+OWNED_ROI = (360, 205, 1300, 75)  # 卡片上緣一帶：已擁有的飾品左上角有「Owned」字樣（使用者 2026-12-02）
+CARD_HALF_W = 190  # 卡寬約 375（base）
 MAX_TITLE_WAITS = 10
 MAX_CARD_ATTEMPTS = 3
 SELECT_ON_MIN = 130
@@ -32,6 +34,12 @@ def parse_count(text: str) -> tuple[int, int]:
 def parse_count_opt(text: str) -> tuple[int, int] | None:
     """畫面上沒有 n/m 字樣（單張卡的版面）時回 None。"""
     return parse_count(text) if re.search(r"\d+\s*/\s*\d+", text) else None
+
+
+def owned_cards(view: View, centers: list[float]) -> frozenset[int]:
+    """左上角有「Owned」的卡（索引）：Owned 字樣中心落在該卡左半部。"""
+    xs = [l.box[0] + l.box[2] / 2 for l in view.ocr(OWNED_ROI, 0.3) if "owned" in l.text.lower()]
+    return frozenset(i for i, cx in enumerate(centers) if any(cx - CARD_HALF_W <= x < cx for x in xs))
 
 
 def select_enabled(view: View) -> bool:
@@ -84,7 +92,8 @@ class GiftGetWorkflow:
                 return Wait("gift_pick_titles_settling", 0.8)
             self._cards = [(l.text, l.box[0] + l.box[2] / 2) for l in lines]
             n = parse_count(self._count_text(view))[1]
-            choices = pick_by_names([c[0] for c in self._cards], self._weights, n)
+            owned = owned_cards(view, [c[1] for c in self._cards])
+            choices = pick_by_names([c[0] for c in self._cards], self._weights, n, owned)
             self._order = [c.index for c in choices]
             self.notes.append("gift_pick: " + choices[0].reason + f" -> {[self._cards[i][0] for i in self._order]}")
         cnt = parse_count_opt(self._count_text(view))

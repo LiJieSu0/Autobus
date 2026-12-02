@@ -60,3 +60,22 @@ def test_card_click_is_retried_when_counter_still_shows_unselected_then_gives_up
     assert len(clicks) == 3 and all(abs(c.point[0] - 1354) < 10 for c in clicks)
     from limbus_auto.domain.steps import Stop
     assert isinstance(steps[3], Stop) and "count_stuck" in steps[3].detail
+
+
+def test_owned_gift_is_skipped_for_the_next_best():
+    # 使用者 2026-12-02：Boss 後的飾品可能是已經有的（卡片左上角「Owned」），要改選別的
+    best = pick_by_names([t for t, _ in TITLES], W, owned=frozenset({2}))[0]
+    assert best.index != 2
+
+
+def test_workflow_reads_owned_marker_and_avoids_that_card():
+    from limbus_auto.workflows.gift_get import OWNED_ROI
+
+    wf = GiftGetWorkflow()
+    ocr = {tuple(TITLE_ROI): TITLES, tuple(COUNT_ROI): [("0/1", (1742, 840, 62, 55))],
+           tuple(OWNED_ROI): [("Owned", (1190, 228, 60, 20)), ("Acquire E.G.O Gift", (1373, 237, 150, 18))]}
+    view = live_view_ocr("gift_pick_01.png", ocr)
+    assert isinstance(wf.step(view), Wait)
+    step = wf.step(view)
+    assert isinstance(step, Act) and abs(step.point[0] - 1354) > 100  # 不點 Curriculum Vitae（已擁有）
+    assert any("owned" in n for n in wf.notes)
