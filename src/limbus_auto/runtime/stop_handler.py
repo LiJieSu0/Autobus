@@ -10,11 +10,11 @@ def make_stop_handler(
     reason: str = "user_stopped",
     after: Callable[[], None] | None = None,
 ) -> Callable[[], None]:
-    """停止順序：先鎖存閘門，再釋放持有鍵，最後才做其他事（存證據、通知）。"""
+    """停止順序：先鎖存閘門，再 halt 輸入（鎖存＋釋放持有鍵），最後才做其他事（存證據、通知）。"""
 
     def handler() -> None:
         cancel.cancel(reason)
-        input_port.release_all()
+        input_port.halt()
         if after is not None:
             after()
 

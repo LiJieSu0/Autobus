@@ -2,7 +2,7 @@ import pytest
 
 from limbus_auto.diagnostics.replay import FakeInput, VirtualClock
 from limbus_auto.domain.actions import ActionIntent, ActionKind
-from limbus_auto.imaging.frame import ClientGeometry
+from limbus_auto.imaging.frame import ClientGeometry, WindowSnapshot
 from limbus_auto.runtime.cancellation import CancellationToken
 from limbus_auto.runtime.executor import ActionExecutor, ActionRejected
 from limbus_auto.runtime.stop_handler import make_stop_handler
@@ -11,14 +11,15 @@ from limbus_auto.runtime.stop_handler import make_stop_handler
 class FakeWindow:
     def __init__(self):
         self.version = 1
+        self.generation = 1
         self.foreground = True
         self.g = ClientGeometry(100, 200, 1280, 720)
+        self.on_snapshot = None  # 測試鉤子：每次 snapshot 前呼叫
 
-    def geometry(self):
-        return self.g
-
-    def geometry_version(self):
-        return self.version
+    def snapshot(self):
+        if self.on_snapshot:
+            self.on_snapshot()
+        return WindowSnapshot(1, self.generation, self.g, self.version)
 
     def is_foreground(self):
         return self.foreground
@@ -30,8 +31,8 @@ def env():
     return win, inp, clock, ActionExecutor(inp, win, clock), CancellationToken()
 
 
-def click(version=1, deadline=None):
-    return ActionIntent(ActionKind.CLICK, 1, version, point=(960, 540), deadline=deadline)
+def click(version=1, deadline=None, point=(960, 540), kind=ActionKind.CLICK, generation=None):
+    return ActionIntent(kind, 1, version, point=point, deadline=deadline, generation=generation)
 
 
 def test_click_converts_base_to_screen_and_returns_receipt(env):
@@ -63,11 +64,64 @@ def test_rejects_stale_geometry_version(env):
     assert e.value.reason == "geometry_changed" and inp.calls == []
 
 
+def test_rejects_stale_generation_even_if_version_matches(env):
+    win, inp, _, ex, cancel = env
+    win.generation = 2
+    with pytest.raises(ActionRejected) as e:
+        ex.execute(click(generation=1), cancel)
+    assert e.value.reason == "geometry_changed" and inp.calls == []
+
+
+def test_rejects_when_geometry_changes_between_check_and_dispatch(env):
+    win, inp, _, ex, cancel = env
+    calls = {"n": 0}
+
+    def bump():
+        calls["n"] += 1
+        if calls["n"] == 2:  # 第二次 snapshot 發生在派送前的 guard
+            win.version = 2
+
+    win.on_snapshot = bump
+    with pytest.raises(ActionRejected) as e:
+        ex.execute(click(), cancel)
+    assert e.value.reason == "geometry_changed" and inp.calls == []
+
+
+def test_rejects_when_stopped_between_check_and_dispatch(env):
+    win, inp, _, ex, cancel = env
+    calls = {"n": 0}
+
+    def stop_midway():
+        calls["n"] += 1
+        if calls["n"] == 2:
+            cancel.cancel("F10")
+
+    win.on_snapshot = stop_midway
+    with pytest.raises(ActionRejected) as e:
+        ex.execute(click(), cancel)
+    assert e.value.reason == "stopped" and inp.calls == []
+
+
 def test_rejects_when_game_not_foreground(env):
     win, inp, _, ex, cancel = env
     win.foreground = False
     with pytest.raises(ActionRejected) as e:
         ex.execute(click(), cancel)
+    assert e.value.reason == "not_foreground" and inp.calls == []
+
+
+def test_rejects_when_foreground_lost_before_dispatch(env):
+    win, inp, _, ex, cancel = env
+    calls = {"n": 0}
+
+    def lose_focus():
+        calls["n"] += 1
+        if calls["n"] == 2:
+            win.foreground = False
+
+    win.on_snapshot = lose_focus
+    with pytest.raises(ActionRejected) as e:
+        ex.execute(ActionIntent(ActionKind.KEY, 1, 1, key="p"), cancel)
     assert e.value.reason == "not_foreground" and inp.calls == []
 
 
@@ -84,7 +138,43 @@ def test_rejects_click_without_point(env):
         ex.execute(ActionIntent(ActionKind.CLICK, 1, 1), cancel)
 
 
-def test_stop_handler_latches_and_releases_keys():
+def test_rejects_unknown_action_kind_instead_of_clicking(env):
+    _, inp, _, ex, cancel = env
+    with pytest.raises(ActionRejected) as e:
+        ex.execute(click(kind="drag"), cancel)
+    assert e.value.reason == "invalid_kind" and inp.calls == []
+
+
+def test_string_kind_matching_enum_value_is_accepted_as_that_kind(env):
+    _, inp, _, ex, cancel = env
+    ex.execute(click(kind="move"), cancel)
+    assert inp.calls[0][0] == "move"
+
+
+@pytest.mark.parametrize("pt", [(-1, 0), (0, -5), (1920, 0), (0, 1080), (float("nan"), 1),
+                                (1, float("inf")), ("a", 1), (1,)])
+def test_rejects_invalid_or_out_of_range_points(env, pt):
+    _, inp, _, ex, cancel = env
+    with pytest.raises(ActionRejected) as e:
+        ex.execute(click(point=pt), cancel)
+    assert e.value.reason == "invalid_intent" and inp.calls == []
+
+
+def test_edge_point_is_clamped_inside_client_area(env):
+    _, inp, _, ex, cancel = env
+    ex.execute(click(point=(1919.99, 1079.99)), cancel)
+    x, y = inp.calls[0][1]
+    assert x <= 100 + 1280 - 1 and y <= 200 + 720 - 1
+
+
+def test_rejects_key_not_in_allowed_set(env):
+    _, inp, _, ex, cancel = env
+    with pytest.raises(ActionRejected):
+        ex.execute(ActionIntent(ActionKind.KEY, 1, 1, key="f4"), cancel)
+    assert inp.calls == []
+
+
+def test_stop_handler_latches_gate_and_halts_input():
     inp, cancel = FakeInput(), CancellationToken()
     make_stop_handler(cancel, inp)()
-    assert cancel.cancelled and inp.released == 1
+    assert cancel.cancelled and inp.halted == 1

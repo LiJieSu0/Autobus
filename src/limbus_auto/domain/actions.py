@@ -8,9 +8,13 @@ class ActionKind(str, Enum):
     KEY = "key"
 
 
+ALLOWED_KEYS = frozenset({"p", "enter"})
+
+
 @dataclass(frozen=True)
 class ActionIntent:
-    """動作意圖。座標為 base(1920x1080) 座標；geometry_version 必須與目前視窗一致才會送出。"""
+    """動作意圖。座標為 base(1920x1080) 座標；geometry_version（與選填的 generation）
+    必須與目前視窗快照一致才會送出。"""
 
     kind: ActionKind
     source_frame_id: int
@@ -21,6 +25,7 @@ class ActionIntent:
     precondition: str = ""
     postcondition: str = ""
     retryable: bool = False
+    generation: int | None = None
 
 
 @dataclass(frozen=True)

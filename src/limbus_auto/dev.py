@@ -15,11 +15,12 @@ import cv2
 from limbus_auto.domain.actions import ActionIntent, ActionKind
 from limbus_auto.imaging.frame import Frame
 from limbus_auto.platform.windows.capture import MssCapture, PrintWindowCapture
-from limbus_auto.platform.windows.dpi import set_dpi_aware
+from limbus_auto.platform.windows.dpi import DpiError, set_dpi_aware
 from limbus_auto.platform.windows.hotkeys import HOTKEY_ID, WM_HOTKEY, HotkeyService
 from limbus_auto.platform.windows.input import SendInputBackend
 from limbus_auto.platform.windows.window import GameWindow
 from limbus_auto.runtime.cancellation import CancellationToken
+from limbus_auto.runtime.dispatcher import InputDispatcher
 from limbus_auto.runtime.executor import ActionExecutor, ActionRejected
 from limbus_auto.runtime.stop_handler import make_stop_handler
 
@@ -32,9 +33,10 @@ def smoke(win: GameWindow) -> int:
           f"size={res.width}x{res.height} aspect={res.aspect:.4f}")
     if not win.hwnd:
         return 1
-    g = win.geometry()
+    snap = win.snapshot()
+    g = snap.geometry
     print(f"geometry left={g.left} top={g.top} {g.width}x{g.height} dpi={g.dpi} "
-          f"version={win.geometry_version()} foreground={win.is_foreground()}")
+          f"version={snap.version} generation={snap.generation} foreground={win.is_foreground()}")
     cap = PrintWindowCapture(win).capture()
     backend = "printwindow"
     if not cap.ok:
@@ -44,7 +46,7 @@ def smoke(win: GameWindow) -> int:
     if not cap.ok:
         print(f"capture failed: {cap.error}")
         return 1
-    frame = Frame(1, time.monotonic(), win.hwnd, g, win.geometry_version(), cap.image)
+    frame = Frame(1, time.monotonic(), cap.snapshot, cap.image)
     CAPTURES.mkdir(exist_ok=True)
     cv2.imwrite(str(CAPTURES / "smoke_raw.png"), frame.raw)
     cv2.imwrite(str(CAPTURES / "smoke_base.png"), frame.base)
@@ -68,11 +70,8 @@ class _AlwaysForeground:
     def __init__(self, win: GameWindow) -> None:
         self._win = win
 
-    def geometry(self):
-        return self._win.geometry()
-
-    def geometry_version(self):
-        return self._win.geometry_version()
+    def snapshot(self):
+        return self._win.snapshot()
 
     def is_foreground(self):
         return True
@@ -82,23 +81,29 @@ def stoptest(win: GameWindow, simulate_f10: float | None, seconds: float = 10.0)
     if not win.find():
         print("game window not found")
         return 1
-    g = win.geometry()
-    backend = SendInputBackend()
+    snap = win.snapshot()
+    g = snap.geometry
+    backend = InputDispatcher(SendInputBackend())
     cancel = CancellationToken()
     takeovers: list[object] = []
     hot = HotkeyService(
         on_stop=make_stop_handler(cancel, backend),
         on_takeover=takeovers.append,
     )
-    hot.start()
+    try:
+        hot.start()
+    except OSError as e:
+        print(f"hotkey service failed to start: {e}")
+        backend.close()
+        return 1
     executor = ActionExecutor(backend, _AlwaysForeground(win))
-    version = win.geometry_version()
+    version = win.snapshot().version
     trigger = {"t": None}
     if simulate_f10 is not None:
         def fire():
             time.sleep(simulate_f10)
             trigger["t"] = time.perf_counter()
-            tid = hot._tids[0]
+            tid = hot.hotkey_thread_id
             ctypes.windll.user32.PostThreadMessageW(tid, WM_HOTKEY, HOTKEY_ID, 0)
         import threading
         threading.Thread(target=fire, daemon=True).start()
@@ -126,6 +131,7 @@ def stoptest(win: GameWindow, simulate_f10: float | None, seconds: float = 10.0)
                 break
     finally:
         hot.stop()
+        backend.close()
     if stopped_at is None:
         print("completed 10s without F10")
         return 0
@@ -138,7 +144,11 @@ def stoptest(win: GameWindow, simulate_f10: float | None, seconds: float = 10.0)
 
 
 def main() -> int:
-    set_dpi_aware()
+    try:
+        set_dpi_aware()
+    except DpiError as e:
+        print(f"DPI error: {e}")
+        return 1
     p = argparse.ArgumentParser(prog="limbus_auto.dev")
     p.add_argument("cmd", choices=["smoke", "fit", "stoptest"])
     p.add_argument("--simulate-f10", type=float, default=None,

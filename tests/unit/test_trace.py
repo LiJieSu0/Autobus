@@ -33,10 +33,48 @@ def test_dump_writes_events_frames_and_versions(tmp_path):
     assert json.loads(lines[0])["name"] == "click"
     assert sorted(p.name for p in (out / "frames").iterdir()) == ["000007.png", "000008.png"]
     info = json.loads((out / "info.json").read_text(encoding="utf-8"))
-    assert info["reason"] == "defeat" and info["app"] == "0.1.0" and out.name == "run42"
+    assert info["reason"] == "defeat" and info["app"] == "0.1.0" and out.parent.name == "run42"
 
 
 def test_dump_with_no_frames_still_writes_events(tmp_path):
     tr = Trace("r", tmp_path)
     tr.event("x")
     assert (tr.dump("t") / "events.jsonl").exists()
+
+
+def test_each_dump_goes_to_its_own_directory(tmp_path):
+    tr = Trace("r", tmp_path, max_frames=2)
+    tr.add_frame(1, img(1))
+    first = tr.dump("a")
+    tr.add_frame(2, img(2))
+    second = tr.dump("b")
+    assert first != second and first.exists() and second.exists()
+
+
+def test_replay_reads_only_frames_listed_in_manifest(tmp_path):
+    from limbus_auto.diagnostics.replay import DirectoryCapture
+    tr = Trace("r", tmp_path, max_frames=2)
+    for i in (1, 2):
+        tr.add_frame(i, img(i * 10))
+    tr.dump("a")
+    for i in (3, 4):
+        tr.add_frame(i, img(i * 10))
+    second = tr.dump("b")
+    cap = DirectoryCapture(second)
+    vals = [cap.capture().image[0, 0, 0] for _ in range(2)]
+    assert vals == [30, 40]
+    assert cap.capture().error == "exhausted"
+
+
+def test_dump_raises_when_image_cannot_be_written(tmp_path):
+    import pytest
+    tr = Trace("r", tmp_path)
+    tr.add_frame(1, np.zeros((0, 0, 3), np.uint8))
+    with pytest.raises(Exception):
+        tr.dump("x")
+
+
+def test_new_trace_instance_does_not_overwrite_previous_dumps(tmp_path):
+    a = Trace("r", tmp_path).dump("a")
+    b = Trace("r", tmp_path).dump("b")
+    assert a != b

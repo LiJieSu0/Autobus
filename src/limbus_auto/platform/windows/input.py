@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 import ctypes
-import threading
 from ctypes import wintypes
 
 INPUT_MOUSE = 0
@@ -59,20 +58,15 @@ def normalize_abs(screen_pt: tuple[int, int], vx: int, vy: int, vw: int, vh: int
 
 
 class SendInputBackend:
-    """唯一前景輸入後端。追蹤本工具持有的鍵／滑鼠鍵，可全部釋放。"""
+    """無狀態的 SendInput 低階後端（LowLevelInput）。持有狀態、停止閘門與序列化由
+    runtime.dispatcher.InputDispatcher 負責。"""
 
     def __init__(self) -> None:
         self._user32 = ctypes.windll.user32
         self._user32.SendInput.argtypes = [wintypes.UINT, ctypes.POINTER(INPUT), ctypes.c_int]
         self._user32.SendInput.restype = wintypes.UINT
-        self._lock = threading.RLock()
-        self._held_keys: set[str] = set()
-        self._left_down = False
-
-    @property
-    def held(self) -> frozenset[str]:
-        with self._lock:
-            return frozenset(self._held_keys) | ({"mouse_left"} if self._left_down else set())
+        self._user32.GetSystemMetrics.argtypes = [ctypes.c_int]
+        self._user32.GetSystemMetrics.restype = ctypes.c_int
 
     def _send(self, *inputs: INPUT) -> None:
         arr = (INPUT * len(inputs))(*inputs)
@@ -80,12 +74,14 @@ class SendInputBackend:
         if sent != len(inputs):
             raise OSError(f"SendInput sent {sent}/{len(inputs)}")
 
-    def _mouse(self, flags: int, abs_pt: tuple[int, int] = (0, 0)) -> INPUT:
+    @staticmethod
+    def _mouse(flags: int, abs_pt: tuple[int, int] = (0, 0)) -> INPUT:
         i = INPUT(type=INPUT_MOUSE)
         i.mi = MOUSEINPUT(abs_pt[0], abs_pt[1], 0, flags, 0, 0)
         return i
 
-    def _key(self, key: str, up: bool) -> INPUT:
+    @staticmethod
+    def _key(key: str, up: bool) -> INPUT:
         scan = SCAN_CODES.get(key)
         if scan is None:
             raise ValueError(f"unsupported key: {key!r}")
@@ -95,53 +91,25 @@ class SendInputBackend:
         return i
 
     def _abs(self, screen_pt: tuple[int, int]) -> tuple[int, int]:
-        u = self._user32
+        m = self._user32.GetSystemMetrics
         return normalize_abs(
             screen_pt,
-            u.GetSystemMetrics(SM_XVIRTUALSCREEN), u.GetSystemMetrics(SM_YVIRTUALSCREEN),
-            u.GetSystemMetrics(SM_CXVIRTUALSCREEN), u.GetSystemMetrics(SM_CYVIRTUALSCREEN),
+            m(SM_XVIRTUALSCREEN), m(SM_YVIRTUALSCREEN),
+            m(SM_CXVIRTUALSCREEN), m(SM_CYVIRTUALSCREEN),
         )
 
-    def _move_flags(self) -> int:
-        return MOUSEEVENTF_MOVE | MOUSEEVENTF_ABSOLUTE | MOUSEEVENTF_VIRTUALDESK
+    def mouse_move(self, screen_pt: tuple[int, int]) -> None:
+        flags = MOUSEEVENTF_MOVE | MOUSEEVENTF_ABSOLUTE | MOUSEEVENTF_VIRTUALDESK
+        self._send(self._mouse(flags, self._abs(screen_pt)))
 
-    def move(self, screen_pt: tuple[int, int]) -> None:
-        with self._lock:
-            self._send(self._mouse(self._move_flags(), self._abs(screen_pt)))
+    def mouse_down(self) -> None:
+        self._send(self._mouse(MOUSEEVENTF_LEFTDOWN))
 
-    def click(self, screen_pt: tuple[int, int]) -> None:
-        with self._lock:
-            self._send(self._mouse(self._move_flags(), self._abs(screen_pt)))
-            self._left_down = True
-            self._send(self._mouse(MOUSEEVENTF_LEFTDOWN))
-            self._send(self._mouse(MOUSEEVENTF_LEFTUP))
-            self._left_down = False
+    def mouse_up(self) -> None:
+        self._send(self._mouse(MOUSEEVENTF_LEFTUP))
 
-    def press_key(self, key: str) -> None:
-        with self._lock:
-            self._held_keys.add(key)
-            try:
-                self._send(self._key(key, up=False))
-                self._send(self._key(key, up=True))
-            finally:
-                self._held_keys.discard(key)
+    def key_down(self, key: str) -> None:
+        self._send(self._key(key, up=False))
 
-    def release_all(self) -> None:
-        """釋放本工具持有的所有鍵與滑鼠鍵。不拿鎖等待太久，避免阻塞停止。"""
-        got = self._lock.acquire(timeout=0.05)
-        try:
-            for key in list(self._held_keys):
-                try:
-                    self._send(self._key(key, up=True))
-                except OSError:
-                    pass
-                self._held_keys.discard(key)
-            if self._left_down:
-                try:
-                    self._send(self._mouse(MOUSEEVENTF_LEFTUP))
-                except OSError:
-                    pass
-                self._left_down = False
-        finally:
-            if got:
-                self._lock.release()
+    def key_up(self, key: str) -> None:
+        self._send(self._key(key, up=True))

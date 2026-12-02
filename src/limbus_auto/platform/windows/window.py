@@ -7,8 +7,9 @@ from dataclasses import dataclass
 import win32api
 import win32con
 import win32gui
+import win32process
 
-from limbus_auto.imaging.frame import ClientGeometry
+from limbus_auto.imaging.frame import ClientGeometry, WindowSnapshot
 
 GAME_TITLE = "LimbusCompany"
 GAME_CLASS = "UnityWndClass"
@@ -74,9 +75,18 @@ def _find_hwnd() -> int:
     return hwnd if hwnd and win32gui.IsWindow(hwnd) else 0
 
 
+def _pid_of(hwnd: int) -> int:
+    if not hwnd:
+        return 0
+    return win32process.GetWindowThreadProcessId(hwnd)[1]
+
+
 def _dpi_for_window(hwnd: int) -> int:
     try:
-        return int(ctypes.windll.user32.GetDpiForWindow(hwnd)) or 96
+        f = ctypes.windll.user32.GetDpiForWindow
+        f.argtypes = [wintypes.HWND]
+        f.restype = wintypes.UINT
+        return int(f(hwnd)) or 96
     except (OSError, AttributeError):
         return 96
 
@@ -85,44 +95,66 @@ def _nonclient_extra(hwnd: int, cw: int, ch: int, dpi: int) -> tuple[int, int]:
     style = win32gui.GetWindowLong(hwnd, win32con.GWL_STYLE)
     ex_style = win32gui.GetWindowLong(hwnd, win32con.GWL_EXSTYLE)
     rect = wintypes.RECT(0, 0, cw, ch)
-    ok = ctypes.windll.user32.AdjustWindowRectExForDpi(
-        ctypes.byref(rect), style, False, ex_style, dpi
-    )
-    if not ok:
+    f = ctypes.windll.user32.AdjustWindowRectExForDpi
+    f.argtypes = [ctypes.POINTER(wintypes.RECT), wintypes.DWORD, wintypes.BOOL,
+                  wintypes.DWORD, wintypes.UINT]
+    f.restype = wintypes.BOOL
+    if not f(ctypes.byref(rect), style & 0xFFFFFFFF, False, ex_style & 0xFFFFFFFF, dpi):
         raise OSError("AdjustWindowRectExForDpi failed")
     return (rect.right - rect.left) - cw, (rect.bottom - rect.top) - ch
 
 
 class GameWindow:
-    """遊戲視窗；同時作為 runtime 的 WindowPort。幾何變化時 geometry_version 遞增。"""
+    """遊戲視窗；同時作為 runtime 的 WindowPort。
+
+    - version：幾何或綁定變化時單調遞增
+    - generation：重新綁定（換 HWND／換行程／視窗消失後重現）時遞增
+    每次 snapshot() 都重新定位視窗（含 pid），HWND 重用也能被偵測。"""
 
     def __init__(self) -> None:
         self.hwnd = 0
+        self._binding: tuple[int, int] | None = None
         self._last: ClientGeometry | None = None
         self._version = 0
+        self._generation = 0
+
+    # 可在測試中覆寫
+    def _locate(self) -> tuple[int, int]:
+        hwnd = _find_hwnd()
+        return hwnd, _pid_of(hwnd)
+
+    def _read_geometry(self, hwnd: int) -> ClientGeometry:
+        left, top, right, bottom = win32gui.GetClientRect(hwnd)
+        x, y = win32gui.ClientToScreen(hwnd, (0, 0))
+        return ClientGeometry(x, y, right - left, bottom - top, _dpi_for_window(hwnd))
 
     def find(self) -> int:
-        self.hwnd = _find_hwnd()
+        binding = self._locate()
+        if binding != self._binding:
+            self._binding = binding
+            self._generation += 1
+            self._version += 1
+            self._last = None
+        self.hwnd = binding[0]
         return self.hwnd
 
     def is_minimized(self) -> bool:
         return bool(self.hwnd) and bool(win32gui.IsIconic(self.hwnd))
 
-    def geometry(self) -> ClientGeometry:
-        if not self.hwnd or not win32gui.IsWindow(self.hwnd):
-            if not self.find():
-                raise RuntimeError("game window not found")
-        left, top, right, bottom = win32gui.GetClientRect(self.hwnd)
-        x, y = win32gui.ClientToScreen(self.hwnd, (0, 0))
-        g = ClientGeometry(x, y, right - left, bottom - top, _dpi_for_window(self.hwnd))
+    def snapshot(self) -> WindowSnapshot:
+        if not self.find():
+            raise RuntimeError("game window not found")
+        g = self._read_geometry(self.hwnd)
         if g != self._last:
             self._last = g
             self._version += 1
-        return g
+        return WindowSnapshot(self.hwnd, self._generation, g, self._version)
+
+    def geometry(self) -> ClientGeometry:
+        return self.snapshot().geometry
 
     def geometry_version(self) -> int:
-        self.geometry()
-        return self._version
+        return self.snapshot().version
 
     def is_foreground(self) -> bool:
         return bool(self.hwnd) and win32gui.GetForegroundWindow() == self.hwnd
@@ -131,7 +163,7 @@ class GameWindow:
         if not self.find():
             return SupportResult(False, ("no_window",))
         minimized = self.is_minimized()
-        g = self.geometry()
+        g = self.snapshot().geometry
         return check_supported(g.width, g.height, minimized)
 
     def fit_to_16_9(self, keep: str = "width") -> FitPlan:
@@ -140,7 +172,7 @@ class GameWindow:
             raise RuntimeError("game window not found")
         if self.is_minimized():
             raise RuntimeError("window is minimized")
-        g = self.geometry()
+        g = self.snapshot().geometry
         nc_w, nc_h = _nonclient_extra(self.hwnd, g.width, g.height, g.dpi)
         mon = win32api.MonitorFromWindow(self.hwnd, win32con.MONITOR_DEFAULTTONEAREST)
         wl, wt, wr, wb = win32api.GetMonitorInfo(mon)["Work"]
@@ -153,5 +185,5 @@ class GameWindow:
             self.hwnd, 0, left, top, outer_w, outer_h,
             win32con.SWP_NOZORDER | win32con.SWP_NOACTIVATE,
         )
-        self.geometry()
+        self.snapshot()
         return plan

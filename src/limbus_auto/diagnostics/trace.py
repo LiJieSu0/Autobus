@@ -45,26 +45,44 @@ class Trace:
             return list(self._events)
 
     def dump(self, reason: str) -> Path:
-        """失敗落地：事件 JSONL、環形緩衝內所有幀、版本資訊。"""
+        """失敗落地到獨立子目錄 traces/<run_id>/dump_NNN/：事件 JSONL、環形緩衝內所有幀、
+        manifest.json（replay 依此讀幀）、info.json（版本資訊）。每次 dump 互不覆蓋。"""
         with self._lock:
             events, frames = list(self._events), list(self._frames)
-        self.dir.mkdir(parents=True, exist_ok=True)
-        with open(self.dir / "events.jsonl", "w", encoding="utf-8") as f:
+        out = self._new_dump_dir()
+        frame_dir = out / "frames"
+        frame_dir.mkdir()
+        names = []
+        for fid, _ts, img in frames:
+            name = f"frames/{fid:06d}.png"
+            if not cv2.imwrite(str(out / name), img):
+                raise OSError(f"cv2.imwrite failed: {out / name}")
+            names.append(name)
+        with open(out / "events.jsonl", "w", encoding="utf-8") as f:
             for e in events:
                 f.write(json.dumps(e, ensure_ascii=False, default=str) + "\n")
-        frame_dir = self.dir / "frames"
-        frame_dir.mkdir(exist_ok=True)
-        for fid, ts, img in frames:
-            cv2.imwrite(str(frame_dir / f"{fid:06d}.png"), img)
+        (out / "manifest.json").write_text(
+            json.dumps({"frames": names, "frame_ids": [f[0] for f in frames]}), encoding="utf-8"
+        )
         info = {
             "run_id": self.run_id,
             "reason": reason,
-            "frame_ids": [f[0] for f in frames],
             "python": sys.version,
             "platform": platform.platform(),
             **self._versions,
         }
-        (self.dir / "info.json").write_text(
+        (out / "info.json").write_text(
             json.dumps(info, ensure_ascii=False, indent=2, default=str), encoding="utf-8"
         )
-        return self.dir
+        return out
+
+    def _new_dump_dir(self) -> Path:
+        self.dir.mkdir(parents=True, exist_ok=True)
+        n = len(list(self.dir.glob("dump_*")))
+        while True:
+            out = self.dir / f"dump_{n:03d}"
+            try:
+                out.mkdir()
+                return out
+            except FileExistsError:
+                n += 1

@@ -6,3 +6,6 @@ traces/
 captures/
 *.log
 settings.local.*
+
+# wiki icons belong to Project Moon; not in repo (re-fetch via catalog sync)
+resources/catalog/icons/
