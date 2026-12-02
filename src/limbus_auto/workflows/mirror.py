@@ -8,10 +8,13 @@ from limbus_auto.perception.view import View
 from limbus_auto.workflows.battle import BATTLE_SCENES, BattleWorkflow
 from limbus_auto.workflows.common import not_implemented
 from limbus_auto.workflows.entry import EntryWorkflow
+from limbus_auto.workflows.event import EventWorkflow
 from limbus_auto.workflows.gift_get import GiftGetWorkflow
 from limbus_auto.workflows.map import MapWorkflow
 from limbus_auto.workflows.reward_card import RewardCardWorkflow
 from limbus_auto.workflows.init_gift import InitGiftWorkflow
+from limbus_auto.workflows.settlement import SettlementWorkflow
+from limbus_auto.workflows.shop import ShopWorkflow
 from limbus_auto.workflows.theme_pack import ThemePackWorkflow
 
 TRANSIENT = frozenset({"loading", "unknown"})
@@ -23,22 +26,33 @@ class MirrorWorkflow:
         self._until = until
         self.entry = EntryWorkflow(self._settings.team_slot)
         self.init_gift = InitGiftWorkflow(self._settings)
-        self.gift_get = GiftGetWorkflow()
+        self.gift_get = GiftGetWorkflow(self._settings)
         self.theme_pack = ThemePackWorkflow(self._settings)
         self.map = MapWorkflow(self._settings)
-        self.reward_card = RewardCardWorkflow()
+        self.reward_card = RewardCardWorkflow(self._settings)
         self.battle = BattleWorkflow()
+        self.shop = ShopWorkflow(self._settings)
+        self.event = EventWorkflow(self._settings)
+        self.settlement = SettlementWorkflow()
         self._maps_seen = 0
         self._battles_done = 0
 
     def on_resume(self) -> None:
-        for w in (self.entry, self.init_gift, self.battle, self.reward_card):
+        for w in (self.entry, self.init_gift, self.battle, self.reward_card, self.shop, self.event, self.settlement):
             w.on_resume()
 
     def step(self, view: View):
         scene = view.scene
         if scene in TRANSIENT:
             return Wait(f"transient:{scene}")
+        if scene == "popup" and view.has("popup.use_lunacy"):
+            return self.settlement.step(view)  # 付費貨幣補腦啡肽的彈窗：只會回 Stop(RESOURCE_SHORT)，不點任何東西
+        if scene in ("mirror_menu", "popup") and self.settlement.claim_started and view.has("settle.claim_rewards")                 and not view.has("shop.leave"):
+            return self.settlement.confirm_claim(view)  # "Claim the rewards?"
+        if scene == "settlement" or (scene == "battle_result" and view.has("settle.battle_statistics")):
+            return self.settlement.step(view)
+        if self._until == "run_end" and self.settlement.claimed and scene in ("lobby", "md_entry", "title", "starlight"):
+            return Finished("run_end_done")  # 看過領取成功證據、且回到大廳／鏡牢選單
         if scene in BATTLE_SCENES:
             step = self.battle.step(view)
             if isinstance(step, Finished):
@@ -52,8 +66,19 @@ class MirrorWorkflow:
             self._battles_done += 1
             self.battle.started = False
             self.battle.on_resume()
+        if scene in ("reward_card", "shop") and view.has("gift.get_confirm") and not view.has("shop.purchase"):
+            return self.gift_get.step(view)  # 獲得飾品確認框蓋在獎勵卡／商店上，場景分數可能偏向底層頁面
         if scene == "map":
             self._maps_seen += 1
+            self.shop.reset()
+            self.event.reset()
+        if scene in ("mirror_menu", "popup") and view.has("shop.leave") and not (
+                view.has("mirror_menu.forfeit") or view.has("mirror_menu.to_window")):
+            return self.shop.confirm_leave(view)  # "Leave the shop?" 確認框
+        if scene == "event":
+            return self.event.step(view)
+        if scene in ("shop", "rest"):
+            return self.shop.step(view)
         if scene == "theme_pack" and self._until == "floor_end" and self._maps_seen > 0:
             return Finished("floor_end_done")
         if scene in EntryWorkflow.SCENES:

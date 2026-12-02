@@ -47,6 +47,20 @@ class _FallbackCapture:
         return res if res.ok else self._fallback.capture()
 
 
+def _save_pending(result, trace) -> None:
+    """全讀不到的事件：把最後一幀存到 captures/pending/，供日後補 catalog／規則。"""
+    if not result.detail.startswith("unknown_event"):
+        return
+    frames = sorted((result.dump_dir / "frames").glob("*.png")) if result.dump_dir else []
+    if not frames:
+        return
+    out = Path("captures") / "pending"
+    out.mkdir(parents=True, exist_ok=True)
+    dst = out / f"{time.strftime('%Y%m%d_%H%M%S')}_unknown_event.png"
+    dst.write_bytes(frames[-1].read_bytes())
+    print(f"pending screenshot: {dst}")
+
+
 def run_mirror(win, until: str, dry_run: bool, max_acts: int | None) -> int:
     if not win.find():
         print("game window not found")
@@ -94,7 +108,8 @@ def run_mirror(win, until: str, dry_run: bool, max_acts: int | None) -> int:
             return 1
         print("F10 = emergency stop; moving the mouse/keyboard pauses (resume is external)")
     try:
-        result = controller.run(MirrorWorkflow(settings, until))
+        workflow = MirrorWorkflow(settings, until)
+        result = controller.run(workflow)
     finally:
         if hot:
             hot.stop()
@@ -107,6 +122,11 @@ def run_mirror(win, until: str, dry_run: bool, max_acts: int | None) -> int:
     for e in trace.events:
         if e["kind"] in ("observe", "decision"):
             print(f"  {e['kind']}: " + ", ".join(f"{k}={v}" for k, v in e.items() if k not in ("t", "kind")))
+    for w in (workflow.shop, workflow.event, workflow.gift_get, workflow.reward_card, workflow.settlement):
+        for note in w.notes:
+            print(f"note: {note}")
+    print(f"event catalog hits={workflow.event.catalog_hits} misses={workflow.event.catalog_misses}")
+    _save_pending(result, trace)
     print(f"result: {result.reason.value} detail={result.detail} acts={result.acts} steps={result.steps} "
           f"dump={result.dump_dir}")
     return 0

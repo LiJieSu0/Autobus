@@ -9,7 +9,7 @@ from limbus_auto.domain.actions import ActionKind
 from limbus_auto.domain.states import TerminationReason as T
 from limbus_auto.domain.steps import Act, Expect, Wait
 from limbus_auto.workflows.mirror import MirrorWorkflow
-from tests.run_helpers import CountingCapture, Rig, ScriptedSensor, keys
+from tests.run_helpers import BLACK, CountingCapture, Rig, ScriptedSensor, keys, with_team_highlight
 
 DRIVE = (1386, 879, 110, 65)
 CONFIRM = (1488, 822, 127, 36)
@@ -46,9 +46,14 @@ FULL_RUN = [
 ]
 
 
-def make(tmp_path, script, **kw):
+# FULL_RUN 第 5、6 次截圖是選隊頁：點之前選在第 1 隊，點之後第 2 隊亮橘框
+TEAM_IMAGES = {5: with_team_highlight(BLACK, 1), 6: with_team_highlight(BLACK, 2)}
+
+
+def make(tmp_path, script, images=None, **kw):
     sensor = ScriptedSensor(script)
-    return Rig(tmp_path, CountingCapture(), sensor, **kw), sensor
+    capture = CountingCapture(images=TEAM_IMAGES if images is None else images)
+    return Rig(tmp_path, capture, sensor, **kw), sensor
 
 
 def test_full_run_sends_expected_intents_and_finishes_after_first_battle(tmp_path):
@@ -64,13 +69,41 @@ def test_team_slot_click_precedes_team_confirm_and_follows_profile_slot(tmp_path
     rig, _ = make(tmp_path, FULL_RUN)
     rig.run(MirrorWorkflow(Settings(team_slot=2)))
     slot_click, confirm_click = rig.sent[4][1], rig.sent[5][1]
-    assert near(slot_click, (210, 430))  # slot 2 = 第一格往下一步
+    assert near(slot_click, (190, 520))  # slot 2 = TEAMS #1 往下一格（live 校正）
     assert near(confirm_click, (1699, 840))  # team.select_confirm 中心
+
+
+def test_team_confirm_is_never_clicked_while_another_slot_stays_selected(tmp_path):
+    # 實機 bug：點錯位置後畫面仍是 TEAMS #1，舊流程照樣 Confirm → 用第 1 隊開打
+    stuck = with_team_highlight(BLACK, 1)
+    rig, _ = make(tmp_path, FULL_RUN[:5] + [FULL_RUN[4]] * 3, images={n: stuck for n in range(5, 9)})
+    res = rig.run(MirrorWorkflow(Settings(team_slot=2)))
+    assert res.reason is T.UNKNOWN and res.detail == "team_slot_not_selected:want=2,selected=1"
+    team_clicks = rig.sent[4:]
+    assert len(team_clicks) == 2 and all(near(p, (190, 520)) for _, p in team_clicks)
+
+
+def test_team_already_selected_confirms_without_clicking_the_slot(tmp_path):
+    rig, _ = make(tmp_path, FULL_RUN, images={5: with_team_highlight(BLACK, 2)})
+    rig.run(MirrorWorkflow(Settings(team_slot=2)))
+    assert near(rig.sent[4][1], (1699, 840))  # 第一個選隊動作就是 Confirm
+
+
+def test_selected_team_slot_reads_live_highlight():
+    from limbus_auto.imaging.context import FrameContext
+    from limbus_auto.imaging.frame_source import frame_from_image
+    from limbus_auto.imaging.imageio import read_image
+    from limbus_auto.workflows.entry import selected_team_slot
+    from tests.live_helpers import LIVE
+
+    img = read_image(LIVE / "team_select_01.png")
+    assert selected_team_slot(FrameContext(frame_from_image(img)).base) == 1
+    assert selected_team_slot(BLACK) is None
 
 
 def test_init_gift_picks_charge_over_tremor_and_confirms_last(tmp_path):
     rig, _ = make(tmp_path, FULL_RUN)
-    rig.run(MirrorWorkflow(Settings()))
+    rig.run(MirrorWorkflow(Settings(team_slot=2)))
     group, gift, confirm = rig.sent[6][1], rig.sent[7][1], rig.sent[8][1]
     assert near(group, (734.5, 522.5))  # charge 中心，不是 tremor
     assert near(gift, (1551.5, 840 - 490))  # 確認鈕上方第一列
@@ -147,21 +180,21 @@ def test_unknown_scene_waits_then_stops_unknown_without_input(tmp_path):
 
 
 def test_not_implemented_scene_stops_with_scene_name(tmp_path):
-    script = FULL_RUN[:9] + [("shop", {"shop.leave": (1733, 97, 95, 95)})]
+    script = FULL_RUN[:9] + [("mystery", {"shop.leave": (1733, 97, 95, 95)})]
     rig, _ = make(tmp_path, script)
     res = rig.run(MirrorWorkflow())
-    assert res.reason is T.UNKNOWN and res.detail == "not_implemented:shop"
+    assert res.reason is T.UNKNOWN and res.detail == "not_implemented:mystery"
 
 
 def test_continue_branch_clicks_resume_instead_of_enter(tmp_path):
     script = [
         ("md_entry", {"md_entry.resume": (748, 525, 443, 74), "md_entry.enter": (1510, 666, 229, 80)}),
-        ("shop", {"shop.leave": (1781, 90, 58, 44)}),
+        ("mystery", {"shop.leave": (1781, 90, 58, 44)}),
     ]
     rig, _ = make(tmp_path, script)
     res = rig.run(MirrorWorkflow())
     assert near(rig.sent[0][1], (969.5, 562))
-    assert res.detail == "not_implemented:shop"
+    assert res.detail == "not_implemented:mystery"
 
 
 def test_loading_is_waited_through(tmp_path):
@@ -373,22 +406,22 @@ def test_mirror_menu_without_enter_evidence_is_not_clicked(tmp_path):
 def test_gift_get_confirm_is_clicked_and_init_gift_afterglow_is_waited_out(tmp_path):
     script = [("gift_get", {"gift.get_confirm": (800, 760, 150, 40)}),
               ("init_gift", {"init_gift.confirm": CONFIRM}),  # 轉場殘影：不可再點
-              ("shop", {"shop.leave": (1733, 97, 95, 95)})]
+              ("mystery", {"shop.leave": (1733, 97, 95, 95)})]
     rig, _ = make(tmp_path, script)
     res = rig.run(MirrorWorkflow())
     assert len(rig.sent) == 1 and near(rig.sent[0][1], (875, 780))
-    assert res.detail == "not_implemented:shop"
+    assert res.detail == "not_implemented:mystery"
 
 
 def test_theme_pack_drags_leftmost_card_downward_and_leaves_refresh_alone(tmp_path):
-    script = [("theme_pack", {"theme_pack.feature": (1733, 97, 95, 95)}), ("shop", {"shop.leave": (1781, 90, 58, 44)})]
+    script = [("theme_pack", {"theme_pack.feature": (1733, 97, 95, 95)}), ("mystery", {"shop.leave": (1781, 90, 58, 44)})]
     rig, _ = make(tmp_path, script)
     res = rig.run(MirrorWorkflow())
     drags = [c for c in rig.sent if c[0] == "drag"]
     assert len(drags) == 1 and len(rig.sent) == 1
     _, start, end, _dur = drags[0]
     assert start == (640, 530) and end == (640, 880)
-    assert res.detail == "not_implemented:shop"
+    assert res.detail == "not_implemented:mystery"
 
 
 def test_pick_pack_prefers_whitelist_and_skips_blacklist():
@@ -400,11 +433,10 @@ def test_pick_pack_prefers_whitelist_and_skips_blacklist():
     assert pick_pack(["A", "B"], [], ["a", "b"])[0] is None
 
 
-def test_reward_card_picks_first_card_then_confirms_and_never_cancels(tmp_path):
-    script = [("reward_card", {"reward.select_card": (400, 100, 400, 50)}),
-              ("reward_card", {"reward.select_card": (400, 100, 400, 50)}),
-              ("shop", {"shop.leave": (1, 1, 10, 10)})]
+def test_reward_card_falls_back_to_first_card_when_unreadable_then_confirms_and_never_cancels(tmp_path):
+    # 沒有 OCR 文字：先等卡片穩定（動畫），仍讀不到就退回第一張
+    script = [("reward_card", {"reward.select_card": (400, 100, 400, 50)})] * 14 + [("mystery", {"shop.leave": (1, 1, 10, 10)})]
     rig, _ = make(tmp_path, script)
     res = rig.run(MirrorWorkflow())
     assert [c[1] for c in rig.sent] == [(830, 430), (1208, 793)]
-    assert res.detail == "not_implemented:shop"
+    assert res.detail == "not_implemented:mystery"

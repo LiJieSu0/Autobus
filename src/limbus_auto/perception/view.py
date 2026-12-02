@@ -42,6 +42,11 @@ class View:
         fn = getattr(self.sensor, "find_all", None)
         return [] if fn is None else fn(self.ctx, anchor_id, **kw)
 
+    def ocr(self, rect, min_score: float = 0.4) -> list:
+        """rect（base 座標 x,y,w,h）內的 OCR 文字行；sensor 不支援 OCR 時回空。"""
+        fn = getattr(self.sensor, "ocr_read", None)
+        return [] if fn is None else fn(self.ctx, rect, min_score)
+
     def has(self, anchor_id: str) -> bool:
         return self.anchor_box(anchor_id) is not None
 

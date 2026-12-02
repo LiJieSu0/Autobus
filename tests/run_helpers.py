@@ -15,6 +15,21 @@ from limbus_auto.runtime.controller import Controller, ControllerConfig
 from limbus_auto.runtime.executor import ActionExecutor
 
 BLACK = np.zeros((1080, 1920, 3), np.uint8)
+ORANGE = (0, 140, 255)  # BGR，HSV 約 (16, 255, 255)
+
+
+def with_team_highlight(img: np.ndarray, slot: int) -> np.ndarray:
+    """在選隊清單第 slot 格畫上橘色選取框（模擬遊戲的選中狀態）。"""
+    from limbus_auto.workflows.entry import TEAM_SLOT_HALF, team_slot_point
+
+    out = img.copy()
+    cx, cy = (int(round(v)) for v in team_slot_point(slot))
+    hw, hh = TEAM_SLOT_HALF
+    out[cy - hh:cy + hh, cx - hw:cx - hw + 6] = ORANGE
+    out[cy - hh:cy + hh, cx + hw - 6:cx + hw] = ORANGE
+    out[cy - hh:cy - hh + 4, cx - hw:cx + hw] = ORANGE
+    out[cy + hh - 4:cy + hh, cx - hw:cx + hw] = ORANGE
+    return out
 
 
 class FakeWindow:
@@ -29,17 +44,18 @@ class FakeWindow:
 
 
 class CountingCapture:
-    """每次都回傳黑畫面（內容無關，場景由 ScriptedSensor 決定）。"""
+    """預設回傳黑畫面（內容無關，場景由 ScriptedSensor 決定）；images 可依第幾次截圖（1 起算）指定畫面。"""
 
-    def __init__(self, hook=None) -> None:
+    def __init__(self, hook=None, images: dict[int, np.ndarray] | None = None) -> None:
         self.count = 0
         self._hook = hook
+        self._images = images or {}
 
     def capture(self) -> CaptureResult:
         self.count += 1
         if self._hook:
             self._hook(self.count)
-        return CaptureResult(True, BLACK)
+        return CaptureResult(True, self._images.get(self.count, BLACK))
 
 
 def hit(anchor: str, x=100, y=100, w=40, h=20) -> dict:

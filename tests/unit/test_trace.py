@@ -78,3 +78,28 @@ def test_new_trace_instance_does_not_overwrite_previous_dumps(tmp_path):
     a = Trace("r", tmp_path).dump("a")
     b = Trace("r", tmp_path).dump("b")
     assert a != b
+
+
+def test_keyframe_is_written_immediately_downscaled_with_event_seq_in_name(tmp_path):
+    tr = Trace("r", tmp_path)
+    tr.event("observe")
+    tr.event("act")
+    path = tr.keyframe("act_click shop:buy/x", np.zeros((1080, 1920, 3), np.uint8))
+    assert path.parent.name == "keyframes" and path.name.startswith("000001_act_click_shop_buy_x")
+    import cv2
+    assert cv2.imread(str(path)).shape[:2] == (540, 960)
+
+
+def test_keyframes_are_bounded(tmp_path):
+    tr = Trace("r", tmp_path, max_keyframes=3)
+    for i in range(6):
+        tr.event("e")
+        tr.keyframe(f"k{i}", img(1))
+    assert len(list((tr.dir / "keyframes").iterdir())) == 3
+
+
+def test_event_records_sequence_numbers(tmp_path):
+    tr = Trace("r", tmp_path)
+    tr.event("a")
+    tr.event("b")
+    assert [e["seq"] for e in tr.events] == [0, 1]

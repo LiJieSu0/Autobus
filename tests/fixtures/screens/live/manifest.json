@@ -70,6 +70,136 @@
    "file": "map_04.png",
    "expected_scene": "map",
    "note": "2026-12-02 live M5a floor1 after 3rd battle; next node at top is hidden behind HUD (battle score 0.55) -> needs pan"
+  },
+  {
+   "file": "shop_purchase_popup_01.png",
+   "expected_scene": "shop",
+   "note": "2026-12-02 live M5b, shop purchase popup (Purchase E.G.O Gifts, Cancel/Purchase)"
+  },
+  {
+   "file": "shop_leave_confirm_01.png",
+   "expected_scene": "mirror_menu",
+   "note": "2026-12-02 live M5b, 'Leave the shop?' confirm dialog (mirror_menu.confirm + shop.leave behind)"
+  },
+  {
+   "file": "map_05.png",
+   "expected_scene": "map",
+   "note": "2026-12-02 live M5b, Floor 1 map after shop, boss (red node) is next"
+  },
+  {
+   "file": "gift_pick_01.png",
+   "expected_scene": "gift_get",
+   "note": "2026-12-02 live M5b, three-card E.G.O Gift pick after boss (Dust to Dust/Fluorescent Lamp/Curriculum Vitae), Select 0/1"
+  },
+  {
+   "file": "gift_get_over_pick_01.png",
+   "expected_scene": "gift_get",
+   "note": "2026-12-02 live M5b, GET popup over three-pick (acquire_select still visible behind)"
+  },
+  {
+   "file": "event_story_01.png",
+   "expected_scene": "event",
+   "note": "2026-12-02 live M5b, event story page with SKIP (event.skip 0.86)"
+  },
+  {
+   "file": "event_choices_01.png",
+   "expected_scene": "event",
+   "note": "2026-12-02 live M5b, event choices list (3 visible, scrollbar)"
+  },
+  {
+   "file": "event_result_01.png",
+   "expected_scene": "event",
+   "note": "2026-12-02 live M5b, event Result page (Result header must NOT count as event.choices; threshold 0.9)"
+  },
+  {
+   "file": "map_06.png",
+   "expected_scene": "map",
+   "note": "2026-12-02 live M5b, Floor 2 map: lit path to battle; two '?' nodes in same column are NOT connected to the train"
+  },
+  {
+   "file": "gift_pick_single_selected_01.png",
+   "expected_scene": "gift_get",
+   "note": "2026-12-02 live M5b, single-card E.G.O Gift offer (Tomorrow's Fortune) already selected, no n/m counter, Select enabled"
+  },
+  {
+   "file": "map_07.png",
+   "expected_scene": "map",
+   "note": "2026-12-02 live M5b, Floor 2 map: train occluded by node badges (train template fails), next lit node up-right under HUD"
+  },
+  {
+   "file": "map_08.png",
+   "expected_scene": "map",
+   "note": "2026-12-02 live M5b, Floor 2 map after pan: shop node (red theme) lit up-right of train, boss far right"
+  },
+  {
+   "file": "shop_leave_confirm_02.png",
+   "expected_scene": "popup",
+   "note": "2026-12-02 live M5b, Leave-the-shop dialog mid-slide: matches popup.enkephalin_confirm/cancel (generic Confirm/Cancel buttons) -> scene popup"
+  },
+  {
+   "file": "reward_card_02.png",
+   "expected_scene": "reward_card",
+   "note": "2026-12-02 live M5b, reward card: E.G.O Resource +8 (IV) and Gain 90~135 Cost (II)"
+  },
+  {
+   "file": "event_check_01.png",
+   "expected_scene": "event",
+   "note": "2026-12-02 live M5b, event judgement page: pick sinner by success label (Very High/Very Low above portraits), event.check_feature"
+  },
+  {
+   "file": "event_commence_01.png",
+   "expected_scene": "event",
+   "note": "2026-12-02 live M5b, event judgement after sinner chosen: Predicted Odds Very High + Commence"
+  },
+  {
+   "file": "map_09.png",
+   "expected_scene": "map",
+   "note": "2026-12-02 live M5b, Floor 3 map (orange theme): next-column event node hidden under HUD; lit battle two columns away must NOT be picked"
+  },
+  {
+   "file": "battle_select_02.png",
+   "expected_scene": "battle_select",
+   "note": "2026-12-02 live M5b, battle select with win-rate mode ON but win_rate_card only 0.72 (6 sinners layout, card at x~1397)"
+  },
+  {
+   "file": "shop_after_purchase_01.png",
+   "expected_scene": "shop",
+   "note": "2026-12-02 live M5b, shop after purchase: bought item moved to end of shelf (row 2), layout shifted"
+  },
+  {
+   "file": "reward_card_fade_in_01.png",
+   "expected_scene": "reward_card",
+   "note": "2026-12-02 live M5b, reward card page fading in (cards fanned, text dim): OCR unreliable until settled"
+  },
+  {
+   "file": "map_10.png",
+   "expected_scene": "map",
+   "note": "2026-12-02 live M5b, Floor 4 map (blue): shop node lit right of train, boss red far right"
+  },
+  {
+   "file": "settlement_victory_01.png",
+   "expected_scene": "settlement",
+   "note": "2026-12-02 live M5b, Floor-5 boss Victory screen (battle statistics + Confirm=battle.finish_confirm)"
+  },
+  {
+   "file": "settlement_exploration_complete_01.png",
+   "expected_scene": "settlement",
+   "note": "2026-12-02 live M5b, Exploration Complete 100% + Claim Rewards button"
+  },
+  {
+   "file": "settlement_reward_dialog_01.png",
+   "expected_scene": "settlement",
+   "note": "2026-12-02 live M5b, Exploration Reward dialog: Give Up Rewards / To Window / Claim (-5 enkephalin)"
+  },
+  {
+   "file": "settlement_claim_confirm_01.png",
+   "expected_scene": "mirror_menu",
+   "note": "2026-12-02 live M5b, 'Claim the rewards?' confirm over Exploration Reward dialog"
+  },
+  {
+   "file": "settlement_pass_level_up_01.png",
+   "expected_scene": "settlement",
+   "note": "2026-12-02 live M5b, Pass Level Up popup after claiming (evidence of successful claim)"
   }
  ]
 }

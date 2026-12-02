@@ -4,6 +4,12 @@ runs = 1
 weight_mode = "weighted"
 theme_blacklist = []
 theme_whitelist = []
+reward_card_preference = [
+    "ego_gift",
+    "cost",
+    "ego_resource",
+    "other",
+]
 settlement_consume = true
 auto_fit_window = true
 language = "en"

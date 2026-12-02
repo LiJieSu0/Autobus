@@ -2,6 +2,9 @@
 每一步的後置條件都是場景轉換（或同場景內出現下一步的錨點）。"""
 from __future__ import annotations
 
+import cv2
+import numpy as np
+
 from limbus_auto.domain.states import TerminationReason
 from limbus_auto.domain.steps import Expect, Stop, Wait
 from limbus_auto.perception.view import View
@@ -13,10 +16,13 @@ from limbus_auto.workflows.common import (
     stay_scene,
 )
 
-# 推測值（尚未實機確認）：選隊頁隊伍列表第 n 格的點擊位置（base 1920x1080）。
-TEAM_SLOT_FIRST = (210.0, 300.0)
-TEAM_SLOT_STEP = (0.0, 130.0)
-TEAM_SLOT_MAX = 8
+# 選隊頁隊伍列表第 n 格的點擊位置（base 1920x1080）。
+TEAM_SLOT_FIRST = (190.0, 466.0)  # live 2026-12-02 team_select_01：左側清單 TEAMS #1 的中心（舊值 (210,300) 是推測，點到標頭 → 永遠是 TEAM #1）
+TEAM_SLOT_STEP = (0.0, 54.0)
+TEAM_SLOT_MAX = 7  # 清單一次可見 7 格
+TEAM_SLOT_HALF = (78, 24)  # 格子半寬／半高（含橘色選取框）
+TEAM_SLOT_MIN_ORANGE = 0.05  # live：選中格橘框佔 0.11，其餘 0
+TEAM_SLOT_MAX_CLICKS = 2
 
 
 def team_slot_point(slot: int) -> tuple[float, float]:
@@ -24,15 +30,34 @@ def team_slot_point(slot: int) -> tuple[float, float]:
     return TEAM_SLOT_FIRST[0] + TEAM_SLOT_STEP[0] * n, TEAM_SLOT_FIRST[1] + TEAM_SLOT_STEP[1] * n
 
 
+def team_slot_orange(base: np.ndarray, slot: int) -> float:
+    """第 slot 格內橘色選取框的像素比例（base BGR 影像）。"""
+    cx, cy = (int(round(v)) for v in team_slot_point(slot))
+    hw, hh = TEAM_SLOT_HALF
+    roi = base[max(cy - hh, 0):cy + hh, max(cx - hw, 0):cx + hw]
+    if roi.size == 0:
+        return 0.0
+    hsv = cv2.cvtColor(roi, cv2.COLOR_BGR2HSV)
+    h, s, v = hsv[..., 0], hsv[..., 1], hsv[..., 2]
+    return float(((h >= 5) & (h <= 25) & (s > 150) & (v > 180)).mean())
+
+
+def selected_team_slot(base: np.ndarray) -> int | None:
+    """目前被選中（橘框）的隊伍格；沒有明確的選取框時回 None。"""
+    scores = {n: team_slot_orange(base, n) for n in range(1, TEAM_SLOT_MAX + 1)}
+    best = max(scores, key=scores.get)
+    return best if scores[best] >= TEAM_SLOT_MIN_ORANGE else None
+
+
 class EntryWorkflow:
     SCENES = frozenset({"lobby", "md_entry", "starlight", "team_select", "mirror_menu", "popup", "title"})
 
     def __init__(self, team_slot: int = 2) -> None:
         self._team_slot = team_slot
-        self._slot_clicked = False
+        self._slot_clicks = 0
 
     def on_resume(self) -> None:
-        self._slot_clicked = False
+        self._slot_clicks = 0
 
     def step(self, view: View):
         handler = getattr(self, f"_{view.scene}", None)
@@ -81,11 +106,16 @@ class EntryWorkflow:
             return act or not_implemented("team_formation")
         if not 1 <= self._team_slot <= TEAM_SLOT_MAX:
             return Stop(TerminationReason.UNKNOWN, f"team_slot_out_of_range:{self._team_slot}")
-        if not self._slot_clicked:
-            self._slot_clicked = True
+        # 實機 2026-12-02：點錯位置時遊戲維持 TEAMS #1 且照樣能 Confirm → 必須看到橘框落在目標格才確認
+        selected = selected_team_slot(view.ctx.base)
+        if selected != self._team_slot:
+            if self._slot_clicks >= TEAM_SLOT_MAX_CLICKS:
+                return Stop(TerminationReason.UNKNOWN,
+                            f"team_slot_not_selected:want={self._team_slot},selected={selected}")
+            self._slot_clicks += 1
             return click_point(team_slot_point(self._team_slot), f"team_select:slot_{self._team_slot}",
                                stay_scene("team_select", description="slot_clicked"))
-        return click_anchor(view, "team.select_confirm", "team_select:confirm",
+        return click_anchor(view, "team.select_confirm", f"team_select:confirm (slot {selected} selected)",
                             left_scene("team_select", description="team_confirm->next"))
 
     def _mirror_menu(self, view: View):

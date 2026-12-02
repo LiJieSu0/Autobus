@@ -6,6 +6,9 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
+import cv2
+import numpy as np
+
 from limbus_auto.perception.view import View
 
 # (節點類型, 範本 id, 門檻)。battle_lit 的亮起（可走）分數遠高於暗色（未到達）節點。
@@ -13,10 +16,20 @@ NODE_TEMPLATES = (
     ("battle", "map.node_battle_lit", 0.7),
     ("event", "map.node_event", 0.85),
     ("shop", "map.node_shop", 0.85),
+    ("shop", "map.node_shop_red", 0.8),  # 紅色主題樓層（Floor 2）的實機裁切；藍色樓層範本在紅底只有 0.62
+    ("boss", "map.node_boss", 0.8),  # 實機裁切（M5b）
+    ("boss", "map.node_boss_red", 0.8),
+    ("elite", "map.node_focused", 0.85),
+    ("elite", "map.node_risky", 0.85),
 )
 MIN_DX = 150  # 火車中心右側至少這麼遠才算「下一步」
 MAX_DY = 450
+MAX_DX = 520  # 欄距約 382；超過視為更後面的欄（Floor 3 實機：下下欄的亮節點被誤選）
 COLUMN_TOL = 120
+# 可達節點的六角外框會亮（青／紅發光），不可達的是暗灰：外框環（半徑 48~70）亮度 90 百分位，
+# live 實測（半徑 36~70）可達 101~217、不可達 27（2026-12-02 map_01~10；商店六角較小，所以內徑取 36）。同欄可能有不連到火車的節點，只認亮的。
+LIT_RING = (36, 70)
+LIT_MIN_V = 70
 
 
 @dataclass(frozen=True)
@@ -30,6 +43,21 @@ def train_center(view: View) -> tuple[float, float] | None:
     return view.anchor_center("map.train")
 
 
+def is_lit(view: View, center: tuple[float, float]) -> bool:
+    base = view.frame.base
+    h, w = base.shape[:2]
+    x0, x1 = max(0, int(center[0]) - LIT_RING[1]), min(w, int(center[0]) + LIT_RING[1] + 1)
+    y0, y1 = max(0, int(center[1]) - LIT_RING[1]), min(h, int(center[1]) + LIT_RING[1] + 1)
+    patch = base[y0:y1, x0:x1]
+    if patch.size == 0:
+        return False
+    ys, xs = np.mgrid[y0:y1, x0:x1]
+    d = np.hypot(xs - center[0], ys - center[1])
+    ring = (d >= LIT_RING[0]) & (d <= LIT_RING[1])
+    v = cv2.cvtColor(patch, cv2.COLOR_BGR2HSV)[..., 2][ring]
+    return v.size > 0 and float(np.percentile(v, 90)) >= LIT_MIN_V
+
+
 def next_nodes(view: View) -> tuple[tuple[float, float] | None, list[MapNode]]:
     """回傳 (火車中心, 下一欄節點們，由上而下)。看不到火車回 (None, [])。"""
     train = train_center(view)
@@ -39,7 +67,9 @@ def next_nodes(view: View) -> tuple[tuple[float, float] | None, list[MapNode]]:
     for kind, tid, thr in NODE_TEMPLATES:
         for m in view.find_all(tid, threshold=thr):
             cx, cy = m.center
-            if cx - train[0] < MIN_DX or abs(cy - train[1]) > MAX_DY:
+            if not (MIN_DX <= cx - train[0] <= MAX_DX) or abs(cy - train[1]) > MAX_DY:
+                continue
+            if not is_lit(view, (float(cx), float(cy))):
                 continue
             found.append(MapNode(kind, (float(cx), float(cy)), m.score))
     if not found:

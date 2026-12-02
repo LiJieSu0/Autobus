@@ -13,16 +13,34 @@ def test_next_nodes_finds_event_and_battle_in_next_column_with_train():
     assert abs(nodes[1].center[0] - 1087) < 5 and abs(nodes[1].center[1] - 743) < 5
 
 
-def test_map_workflow_clicks_the_battle_node_not_the_unimplemented_event():
+def test_map_workflow_prefers_the_event_node_over_battle():
     wf, view = MapWorkflow(Settings()), live_view("map_01.png")
     wf.step(view)  # 第一幀只記位置
     step = wf.step(view)
     assert isinstance(step, Act) and step.kind is ActionKind.CLICK
-    assert abs(step.point[0] - 1087) < 5 and abs(step.point[1] - 743) < 5
+    assert abs(step.point[0] - 1087) < 5 and abs(step.point[1] - 418) < 5  # 事件＝商店 > 普通戰鬥
 
 
 def test_choose_returns_none_when_only_unimplemented_kinds():
-    assert choose([MapNode("event", (1, 1), 1.0), MapNode("shop", (1, 2), 1.0)]) is None
+    assert choose([MapNode("rest", (1, 1), 1.0), MapNode("mystery", (1, 2), 1.0)]) is None
+
+
+def test_choose_prefers_shop_or_event_then_battle_then_elite_then_boss():
+    kinds = ["boss", "elite", "battle", "shop"]
+    nodes = [MapNode(k, (9, 100 + i), 1.0) for i, k in enumerate(kinds)]
+    assert choose(nodes).kind == "shop"
+    assert choose([n for n in nodes if n.kind != "shop"]).kind == "battle"
+    assert choose([n for n in nodes if n.kind in ("boss", "elite")]).kind == "elite"
+
+
+def test_unreachable_dark_node_in_same_column_is_ignored():
+    train, nodes = next_nodes(live_view("map_06.png"))
+    assert [n.kind for n in nodes] == ["battle"]  # 同欄的暗「?」節點沒有連到火車
+
+
+def test_node_two_columns_away_is_not_a_next_step():
+    train, nodes = next_nodes(live_view("map_09.png"))
+    assert nodes == []  # 下下欄的亮戰鬥節點不能當下一步（下一欄的事件節點被 HUD 遮住 → 走拖曳流程）
 
 
 def test_choose_prefers_topmost_among_battles():

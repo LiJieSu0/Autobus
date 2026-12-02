@@ -7,6 +7,7 @@ from pathlib import Path
 import tomli_w
 
 SCHEMA_VERSION = 1
+REWARD_CARD_KINDS = ("ego_gift", "cost", "ego_resource", "other")
 
 
 @dataclass
@@ -24,6 +25,9 @@ class Settings:
     theme_blacklist: list[str] = field(default_factory=list)
     theme_whitelist: list[str] = field(default_factory=list)
     event_overrides: dict[str, str] = field(default_factory=dict)
+    reward_card_preference: list[str] = field(
+        default_factory=lambda: ["ego_gift", "cost", "ego_resource", "other"]
+    )  # 戰後獎勵卡類型偏好（前者優先）；認不出卡型時維持第一張
     settlement_consume: bool = True
     auto_fit_window: bool = True
     language: str = "en"
@@ -42,6 +46,8 @@ def validate(s: Settings) -> None:
         raise ConfigError(f"weight_mode invalid: {s.weight_mode!r}")
     if s.team_slot < 1:
         raise ConfigError("team_slot must be >= 1")
+    if sorted(set(s.reward_card_preference) - set(REWARD_CARD_KINDS)):
+        raise ConfigError(f"reward_card_preference has unknown kinds: {s.reward_card_preference}")
     if s.runs < 1:
         raise ConfigError("runs must be >= 1")
 

@@ -164,7 +164,7 @@ def main() -> int:
     p.add_argument("--minutes", type=float, default=1.0, help="watch: 持續分鐘數")
     p.add_argument("--simulate-f10", type=float, default=None,
                    help="stoptest: N 秒後由程式對熱鍵執行緒投遞 WM_HOTKEY（不送任何按鍵）")
-    p.add_argument("--until", default="first_battle", choices=["first_battle", "floor_end"], help="run: 跑到哪裡結束")
+    p.add_argument("--until", default="first_battle", choices=["first_battle", "floor_end", "run_end"], help="run: 跑到哪裡結束")
     p.add_argument("--dry-run", action="store_true", help="run: 用 FakeInput，只印出將送的 intent，不送進遊戲")
     p.add_argument("--max-acts", type=int, default=None, help="run: 送出 N 個動作後結束（dry-run 預設 1）")
     args = p.parse_args()

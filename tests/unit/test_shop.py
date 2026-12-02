@@ -1,0 +1,116 @@
+from limbus_auto.domain.steps import Act, Stop, Wait
+from limbus_auto.imaging.ocr import OcrLine
+from limbus_auto.perception.shop import (COST_ROI, SHELF_ROI, ShelfItem, match_gift_name, parse_shelf)
+from limbus_auto.workflows.shop import ShopWorkflow, plan_purchases
+from tests.live_helpers import live_view_ocr
+
+W = {"charge": 3, "tremor": 2, "bleed": 1, "other": 0}
+
+# live 2026-12-02 商店貨架的 OCR 輸出（1920 基準）
+SHELF_LINES = [
+    ("??", (933, 465, 25, 25)), ("194", (1159, 464, 35, 27)), ("208", (1388, 465, 38, 25)), ("150", (1620, 464, 34, 27)),
+    ("ReplaceSinclair'sSkill", (841, 501, 193, 22)), ("GatheringSkulls", (1091, 502, 153, 20)),
+    ("DecamillennialStewpot", (1302, 502, 192, 20)), ("MeltedParaffin", (1556, 505, 144, 17)),
+    ("148", (916, 694, 48, 27)), ("High-tensility Shoes", (840, 730, 194, 25)),
+]
+
+
+def lines(raw):
+    return [OcrLine(t, b, 0.95) for t, b in raw]
+
+
+def test_match_gift_name_finds_catalog_gift_despite_missing_spaces():
+    assert match_gift_name("GatheringSkulls", 194)[0] == "gathering_skulls"
+
+
+def test_match_gift_name_returns_none_for_non_gift_text():
+    assert match_gift_name("ReplaceSinclair'sSkill", None)[0] is None
+
+
+def test_parse_shelf_pairs_names_with_prices_above_them():
+    items = parse_shelf(lines(SHELF_LINES))
+    by_id = {i.gift_id: i for i in items}
+    assert by_id["gathering_skulls"].price == 194
+    assert by_id["high_tensility_shoes"].price == 148
+    assert abs(by_id["gathering_skulls"].click[0] - 1167) < 5 and abs(by_id["gathering_skulls"].click[1] - 396) < 8
+
+
+def test_parse_shelf_marks_purchased_item():
+    raw = SHELF_LINES + [("Purchased", (905, 560, 60, 18))]
+    shoes = [i for i in parse_shelf(lines(raw)) if i.gift_id == "high_tensility_shoes"][0]
+    assert shoes.purchased
+
+
+def item(gid, price, purchased=False, x=0):
+    return ShelfItem(gid, gid, price, (x, 0), purchased)
+
+
+def test_plan_buys_only_positive_score_and_affordable_highest_first():
+    items = [item("gathering_skulls", 194), item("a", 10)]  # pierce 無權重 → 0 分
+    plan, skipped = plan_purchases(items, 500, W)
+    assert plan == [] and any("score=" in s for s in skipped)
+
+
+def test_plan_prefers_charge_over_bleed_and_respects_budget():
+    import limbus_auto.workflows.shop as shop
+
+    scores = {"c": 3, "b": 1}
+    orig = shop.gift_score
+    shop.gift_score = lambda gid, w: scores.get(gid, 0)
+    try:
+        plan, skipped = plan_purchases([item("b", 100, x=0), item("c", 450, x=1)], 500, W)
+        assert [d.item.gift_id for d in plan] == ["c"]
+        assert any("too_expensive" in s for s in skipped)
+    finally:
+        shop.gift_score = orig
+
+
+def test_plan_skips_purchased_and_unreadable_price():
+    plan, skipped = plan_purchases([item("c", 10, purchased=True), ShelfItem("x", "c", None, (0, 0))], 500, W)
+    assert plan == [] and len(skipped) == 2
+
+
+def shop_view(name="shop_purchase_popup_01.png", cost="510"):
+    return live_view_ocr(name, {tuple(COST_ROI): [(cost, (859, 176, 66, 57))],
+                                tuple(SHELF_ROI): SHELF_LINES})
+
+
+def test_shop_workflow_leaves_when_nothing_worth_buying_and_no_heal_money():
+    wf = ShopWorkflow()
+    view = live_view_ocr("shop_purchase_popup_01.png", {tuple(COST_ROI): [("50", (859, 176, 66, 57))],
+                                                        tuple(SHELF_ROI): SHELF_LINES})
+    assert view.has("shop.purchase")  # 購買確認框已開
+    assert isinstance(wf.step(view), Stop)  # 沒有待購項目卻出現購買框 = 不該發生，不亂按
+
+
+def test_shop_confirm_leave_clicks_only_the_confirm_button():
+    wf = ShopWorkflow()
+    view = live_view_ocr("shop_leave_confirm_01.png", {})
+    assert isinstance(wf.confirm_leave(view), Wait)  # 第一幀只記位置（滑入動畫）
+    step = wf.confirm_leave(view)
+    assert isinstance(step, Act) and abs(step.point[0] - 1088) < 6 and abs(step.point[1] - 739) < 8
+
+
+def test_parse_shelf_prefers_catalog_price_when_ocr_drops_a_digit():
+    raw = [("14", (1160, 464, 20, 27)), ("Green Spirit", (1091, 502, 153, 20))]
+    item = parse_shelf(lines(raw))[0]
+    assert item.gift_id == "green_spirit" and item.price == 146
+
+
+def test_plan_excludes_already_bought_gift_even_without_purchased_label():
+    items = [ShelfItem("Green Spirit", "green_spirit", 146, (0, 0))]
+    plan, skipped = plan_purchases(items, 900, {"tremor": 2, "other": 0}, frozenset({"green_spirit"}))
+    assert plan == [] and skipped == ["Green Spirit:purchased"]
+
+
+def test_plan_buys_tremor_gift_with_default_weights():
+    items = [ShelfItem("Green Spirit", "green_spirit", 146, (0, 0)), ShelfItem("Meat", "meat_tenderizer", 155, (1, 0))]
+    plan, _ = plan_purchases(items, 900, W)
+    assert [d.item.gift_id for d in plan] == ["green_spirit"]
+
+
+def test_confirm_leave_waits_while_confirm_button_has_not_appeared_then_stops():
+    wf = ShopWorkflow()
+    view = live_view_ocr("map_01.png", {})  # 沒有 mirror_menu.confirm 證據
+    steps = [wf.confirm_leave(view) for _ in range(20)]
+    assert isinstance(steps[0], Wait) and isinstance(steps[-1], Stop)

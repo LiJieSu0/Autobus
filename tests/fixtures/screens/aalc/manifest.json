@@ -262,7 +262,7 @@
   },
   {
    "file": "shared__rest__heal_sinner.png",
-   "expected_scene": "rest",
+   "expected_scene": "shop",
    "anchor": "rest.heal_sinner"
   },
   {
@@ -292,8 +292,9 @@
   },
   {
    "file": "shared__gift__box.png",
-   "expected_scene": "gift_get",
-   "anchor": "gift.box"
+   "expected_scene": "unknown",
+   "anchor": "gift.box",
+   "note": "gift.box 不再是 gift_get 錨點（商店／治療頁左上角也有箱子圖示，M5b）"
   },
   {
    "file": "shared__gift__get_confirm.png",
@@ -312,13 +313,15 @@
   },
   {
    "file": "shared__settle__claim_rewards.png",
-   "expected_scene": "settlement",
-   "anchor": "settle.claim_rewards"
+   "expected_scene": "unknown",
+   "anchor": "settle.claim_rewards",
+   "note": "✓／✗ 圖示單獨出現不再構成 settlement 場景（會誤中任何確認框；M5b）。結算由 battle_statistics／complete_100／(use_enkephalin+claim_forfeit) 判定"
   },
   {
    "file": "shared__settle__claim_confirm.png",
-   "expected_scene": "settlement",
-   "anchor": "settle.claim_confirm"
+   "expected_scene": "unknown",
+   "anchor": "settle.claim_confirm",
+   "note": "✓／✗ 圖示單獨出現不再構成 settlement 場景（會誤中任何確認框；M5b）。結算由 battle_statistics／complete_100／(use_enkephalin+claim_forfeit) 判定"
   },
   {
    "file": "shared__settle__complete_100.png",
@@ -327,18 +330,21 @@
   },
   {
    "file": "shared__settle__rewards_acquired.png",
-   "expected_scene": "settlement",
-   "anchor": "settle.rewards_acquired"
+   "expected_scene": "unknown",
+   "anchor": "settle.rewards_acquired",
+   "note": "✓／✗ 圖示單獨出現不再構成 settlement 場景（會誤中任何確認框；M5b）。結算由 battle_statistics／complete_100／(use_enkephalin+claim_forfeit) 判定"
   },
   {
    "file": "en__settle__use_enkephalin.png",
-   "expected_scene": "settlement",
-   "anchor": "settle.use_enkephalin"
+   "expected_scene": "unknown",
+   "anchor": "settle.use_enkephalin",
+   "note": "✓／✗ 圖示單獨出現不再構成 settlement 場景（會誤中任何確認框；M5b）。結算由 battle_statistics／complete_100／(use_enkephalin+claim_forfeit) 判定"
   },
   {
    "file": "en__settle__claim_forfeit.png",
-   "expected_scene": "settlement",
-   "anchor": "settle.claim_forfeit"
+   "expected_scene": "unknown",
+   "anchor": "settle.claim_forfeit",
+   "note": "✓／✗ 圖示單獨出現不再構成 settlement 場景（會誤中任何確認框；M5b）。結算由 battle_statistics／complete_100／(use_enkephalin+claim_forfeit) 判定"
   },
   {
    "file": "shared__mirror_menu__to_window.png",

@@ -102,6 +102,7 @@ class Controller:
         self._rejects = 0
         self._failures = 0
         self._pause_gen = self._pause.generation
+        self._last_key_scene: str | None = None
         self.intents: list[ActionIntent] = []
 
     @property
@@ -179,6 +180,9 @@ class Controller:
         ctx = FrameContext(frame)
         obs = self._sensor.observe(ctx)
         self._trace.add_frame(frame.frame_id, frame.raw)
+        if obs.scene != self._last_key_scene:  # 場景切換：存一張關鍵幀
+            self._last_key_scene = obs.scene
+            self._trace.keyframe(f"scene_{obs.scene}", frame.raw)
         self._trace.event(
             "observe", frame=frame.frame_id, scene=obs.scene,
             ambiguous=obs.evidence.get("ambiguous", False),
@@ -214,11 +218,10 @@ class Controller:
             return None
         self._rejects = 0
         self._acts += 1
+        self._trace.event("act", frame=frame.frame_id, act_kind=act.kind.value, point=act.point,
+                          key=act.key, reason=act.reason, expect=act.expect.description)
+        self._trace.keyframe(f"act_{act.reason}", frame.raw)  # 動作當下看到的畫面（決策依據）
         self.intents.append(intent)
-        self._trace.event(
-            "act", frame=frame.frame_id, act_kind=act.kind.value, point=act.point,
-            key=act.key, reason=act.reason, expect=act.expect.description,
-        )
         if self._cfg.max_acts is not None and self._acts >= self._cfg.max_acts:
             return self._finish(TerminationReason.COMPLETED, "max_acts_reached")
         status, last = self._verify(act.expect)

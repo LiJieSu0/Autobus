@@ -60,7 +60,6 @@ layer = "popup"
 priority = 70
 mutex = ["shop"]
 anchors = [
-  { id = "rest.heal_sinner" },
   { id = "rest.heal_all" },
   { id = "rest.return" },
 ]
@@ -193,6 +192,7 @@ anchors = [
   { id = "shop.power_up" },
   { id = "shop.fuse" },
   { id = "shop.refresh" },
+  { id = "rest.heal_sinner" },  # 商店頁「Heal Sinner」按鈕的小圖示（治療面板是 rest.heal_all）
 ]
 
 [[scene]]
@@ -209,7 +209,6 @@ excludes = ["theme_pack.feature", "theme_pack.setting"]  # 主題包頁左上角
 anchors = [
   { id = "gift.acquire_select" },
   { id = "gift.refuse" },
-  { id = "gift.box" },
   { id = "gift.get_confirm" },
   { id = "gift.get_title" },
 ]
@@ -217,12 +216,18 @@ anchors = [
 [[scene]]
 name = "settlement"
 priority = 65
+# claim_rewards／claim_confirm／rewards_acquired／use_enkephalin 都只是「✓」圖示，會誤中任何確認框
+# （live 2026-12-02：獎勵卡的 GET 確認框被判成 settlement），所以場景只認獨特的統計圖示與 100% 字樣。
 anchors = [
   { id = "settle.battle_statistics" },
-  { id = "settle.claim_rewards" },
-  { id = "settle.claim_confirm" },
   { id = "settle.complete_100" },
-  { id = "settle.rewards_acquired" },
-  { id = "settle.use_enkephalin" },
-  { id = "settle.claim_forfeit" },
+]
+
+# 結算的「Exploration Reward」對話框：Give Up Rewards（✗）與 Claim（✓）同時出現才成立（單看 ✓ 會誤中任何確認框）。
+[[scene]]
+name = "settlement"
+priority = 65
+anchors = [
+  { id = "settle.use_enkephalin", required = true },
+  { id = "settle.claim_forfeit", required = true },
 ]

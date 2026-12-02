@@ -1478,7 +1478,7 @@
     149
    ],
    "masked": false,
-   "threshold": 0.75,
+   "threshold": 0.65,
    "roi": [
     0,
     0,
@@ -1896,7 +1896,7 @@
     84
    ],
    "masked": true,
-   "threshold": 0.8,
+   "threshold": 0.9,
    "roi": [
     986,
     123,
@@ -3480,7 +3480,73 @@
     170
    ],
    "masked": false,
-   "threshold": 0.75,
+   "threshold": 0.6,
+   "roi": [
+    0,
+    0,
+    1920,
+    1080
+   ]
+  },
+  "map.node_boss": {
+   "language": "shared",
+   "category": "map",
+   "file": "shared/map/node_boss.png",
+   "source": "limbus-auto live capture 2026-12-02 (1920 base)",
+   "source_size": [
+    75,
+    60
+   ],
+   "element_size": [
+    75,
+    60
+   ],
+   "masked": false,
+   "threshold": 0.8,
+   "roi": [
+    0,
+    0,
+    1920,
+    1080
+   ]
+  },
+  "map.node_shop_red": {
+   "language": "shared",
+   "category": "map",
+   "file": "shared/map/node_shop_red.png",
+   "source": "limbus-auto live capture 2026-12-02 (1920 base)",
+   "source_size": [
+    100,
+    63
+   ],
+   "element_size": [
+    100,
+    63
+   ],
+   "masked": false,
+   "threshold": 0.8,
+   "roi": [
+    0,
+    0,
+    1920,
+    1080
+   ]
+  },
+  "map.node_boss_red": {
+   "language": "shared",
+   "category": "map",
+   "file": "shared/map/node_boss_red.png",
+   "source": "limbus-auto live capture 2026-12-02 (1920 base)",
+   "source_size": [
+    75,
+    60
+   ],
+   "element_size": [
+    75,
+    60
+   ],
+   "masked": false,
+   "threshold": 0.8,
    "roi": [
     0,
     0,

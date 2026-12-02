@@ -25,7 +25,7 @@ class ProgressMonitor:
         default_limit: float = 120.0,
         max_repeat: int = 3,
         loop_cycles: int = 3,
-        loop_exempt: frozenset[str] = frozenset({"battle_select", "battle_active", "loading"}),
+        loop_exempt: frozenset[str] = frozenset({"battle_select", "battle_active", "loading", "gift_get"}),
     ) -> None:
         self._clock = clock
         self._limits = {**DEFAULT_SCENE_LIMITS, **(scene_limits or {})}

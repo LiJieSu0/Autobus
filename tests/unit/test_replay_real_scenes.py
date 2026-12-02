@@ -13,7 +13,7 @@ from limbus_auto.imaging.imageio import read_image, write_image
 from limbus_auto.perception.factory import TEMPLATES_DIR, build_recognizer
 from limbus_auto.perception.sensor import SceneSensor
 from limbus_auto.workflows.mirror import MirrorWorkflow
-from tests.run_helpers import Rig, keys
+from tests.run_helpers import Rig, keys, with_team_highlight
 
 FIX = Path(__file__).resolve().parents[1] / "fixtures" / "screens" / "aalc"
 
@@ -64,8 +64,15 @@ def test_fixture_scenes_are_what_the_sequences_assume(sensor):
         assert sensor.observe(FrameContext(frame_from_image(img))).scene == scene
 
 
+def team(slot: int) -> np.ndarray:
+    """選隊頁＋第 slot 格的橘色選取框（AALC 圖的清單位置與實機不同，選取狀態用畫的）。"""
+    import cv2
+
+    return with_team_highlight(cv2.resize(TEAM, (1920, 1080)), slot)
+
+
 def test_lobby_to_first_battle_end_with_real_recognizer(tmp_path, sensor):
-    frames = [LOBBY, MD_TAB, MD_ENTER, MD_CONFIRM, TEAM, TEAM, GIFT, GIFT, GIFT, SELECT, SELECT_CARD,
+    frames = [LOBBY, MD_TAB, MD_ENTER, MD_CONFIRM, team(1), team(2), GIFT, GIFT, GIFT, SELECT, SELECT_CARD,
               ACTIVE, ACTIVE, RESULT]
     rig = Rig(tmp_path, write_sequence(tmp_path, frames), sensor)
     res = rig.run(MirrorWorkflow(Settings(team_slot=2)))
