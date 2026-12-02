@@ -200,6 +200,11 @@
    "file": "settlement_pass_level_up_01.png",
    "expected_scene": "settlement",
    "note": "2026-12-02 live M5b, Pass Level Up popup after claiming (evidence of successful claim)"
+  },
+  {
+   "file": "map_11_floor4_elite_red.png",
+   "expected_scene": "map",
+   "note": "2026-12-02 live run 2, Floor 4 map (red): only next step is a WARNING elite node"
   }
  ]
 }

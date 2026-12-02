@@ -3553,6 +3553,28 @@
     1920,
     1080
    ]
+  },
+  "map.node_risky_red": {
+   "language": "shared",
+   "category": "map",
+   "file": "shared/map/node_risky_red.png",
+   "source": "limbus-auto live capture 2026-12-02 (1920 base)",
+   "source_size": [
+    140,
+    130
+   ],
+   "element_size": [
+    140,
+    130
+   ],
+   "masked": false,
+   "threshold": 0.8,
+   "roi": [
+    0,
+    0,
+    1920,
+    1080
+   ]
   }
  }
 }

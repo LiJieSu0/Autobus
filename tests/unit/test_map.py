@@ -75,3 +75,10 @@ def test_map_pans_toward_center_when_next_node_is_hidden_then_gives_up():
     assert all(0 <= d.point2[1] < 1080 for d in drags)
     assert isinstance(steps[-1], Stop) and steps[-1].detail.startswith("not_implemented:")
     assert any(isinstance(s, Wait) for s in steps)
+
+
+def test_red_floor_warning_elite_is_the_next_step():
+    # live run 2 Floor 4：唯一的下一步是紅色 WARNING 精英節點，舊範本認不出 → not_implemented:unknown
+    train, nodes = next_nodes(live_view("map_11_floor4_elite_red.png"))
+    assert [n.kind for n in nodes] == ["elite"]
+    assert abs(nodes[0].center[0] - 1089) < 5 and abs(nodes[0].center[1] - 770) < 5

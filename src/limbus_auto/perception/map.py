@@ -21,6 +21,7 @@ NODE_TEMPLATES = (
     ("boss", "map.node_boss_red", 0.8),
     ("elite", "map.node_focused", 0.85),
     ("elite", "map.node_risky", 0.85),
+    ("elite", "map.node_risky_red", 0.8),  # 紅色樓層 WARNING 環（Floor 4 實機；藍色範本在紅底只有 0.48）
 )
 MIN_DX = 150  # 火車中心右側至少這麼遠才算「下一步」
 MAX_DY = 450
