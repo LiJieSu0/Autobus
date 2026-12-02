@@ -131,7 +131,8 @@ def test_stops_unknown_when_enter_is_never_accepted(tmp_path):
     rig, _ = make(tmp_path, [battle_select(card=False), battle_select(card=True)])
     res = rig.run(MirrorWorkflow())
     assert res.reason is T.UNKNOWN and res.detail == "enter_not_accepted"
-    assert keys(rig) == ["p", "enter", "enter"]
+    # Enter 沒開打 → 重按 P 再 Enter（live run 6，使用者：照 P 就可以），最多 3 輪
+    assert keys(rig) == ["p", "enter", "p", "enter", "p", "enter"]
 
 
 def test_defeat_after_enter_stops_without_any_further_input(tmp_path):

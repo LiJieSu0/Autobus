@@ -9,6 +9,7 @@ from limbus_auto.perception.view import View
 
 BATTLE_SCENES = frozenset({"battle_select", "battle_active", "battle_result"})
 MAX_KEY_ATTEMPTS = 2
+MAX_ENTER_CYCLES = 3  # P→Enter 循環上限
 # 勝率模式「已選中」的 UI 證據：技能卡條（battle.win_rate_card）。實機尚未確認 P 之前是否已可見。
 WIN_RATE_EVIDENCE = "battle.win_rate_card"
 
@@ -41,10 +42,14 @@ class BattleWorkflow:
             return Wait("battle_animation", 1.0)
         if scene != "battle_select":
             return Stop(TerminationReason.UNKNOWN, f"battle_unexpected_scene:{scene}")
+        if self._enter_attempts >= MAX_ENTER_CYCLES:
+            return Stop(TerminationReason.UNKNOWN, "enter_not_accepted")
         if self._p_sent and win_rate_selected(view):
-            if self._enter_attempts >= MAX_KEY_ATTEMPTS:
-                return Stop(TerminationReason.UNKNOWN, "enter_not_accepted")
             self._enter_attempts += 1
+            # 實機 run 6：敵人倒下又復活的劇情字幕後，Enter 沒反應；使用者：重按 P 就好。
+            # 所以 Enter 若沒開打（仍在選技能畫面），下一步先重按 P 再 Enter。
+            self._p_sent = False
+            self._p_attempts = 0
             return Act(
                 ActionKind.KEY, "battle:enter", key="enter", retryable=True,
                 expect=Expect(scenes=frozenset({"battle_active", "battle_result"}), timeout=10.0,

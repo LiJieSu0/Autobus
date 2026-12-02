@@ -1,4 +1,4 @@
-﻿from limbus_auto.workflows.init_gift import SELECT_COUNT_ROI, InitGiftWorkflow
+from limbus_auto.workflows.init_gift import SELECT_COUNT_ROI, InitGiftWorkflow
 from tests.live_helpers import live_view_ocr
 
 FIX = "init_gift_select_1of2_01.png"

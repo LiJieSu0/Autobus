@@ -41,4 +41,4 @@ def test_future_schema_version_rejected():
 
 def test_shipped_default_profile_loads():
     root = Path(__file__).resolve().parents[2]
-    assert load(root / "profiles" / "default.toml") == Settings(team_slot=2)  # 使用者的預設隊伍是第 2 隊
+    assert load(root / "profiles" / "default.toml") == Settings(team_slot=2, theme_blacklist=["Automated Factory"])  # 使用者的預設隊伍是第 2 隊
