@@ -1,0 +1,26 @@
+schema_version = 1
+team_slot = 1
+runs = 1
+weight_mode = "weighted"
+theme_blacklist = []
+theme_whitelist = []
+settlement_consume = true
+auto_fit_window = true
+language = "en"
+notify_toast = true
+notify_sound = true
+
+[keyword_weights]
+charge = 3
+tremor = 2
+bleed = 1
+other = 0
+
+[route_preference]
+event = [
+    "shop",
+    "normal",
+    "elite",
+]
+
+[event_overrides]

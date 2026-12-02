@@ -1,0 +1,157 @@
+from __future__ import annotations
+
+import ctypes
+from ctypes import wintypes
+from dataclasses import dataclass
+
+import win32api
+import win32con
+import win32gui
+
+from limbus_auto.imaging.frame import ClientGeometry
+
+GAME_TITLE = "LimbusCompany"
+GAME_CLASS = "UnityWndClass"
+MIN_WIDTH = 1280
+ASPECT = 16 / 9
+ASPECT_TOLERANCE = 0.005  # +-0.5%
+
+
+@dataclass(frozen=True)
+class SupportResult:
+    ok: bool
+    issues: tuple[str, ...]  # minimized | too_narrow | not_16_9 | no_window
+    width: int = 0
+    height: int = 0
+    aspect: float = 0.0
+
+
+def check_supported(width: int, height: int, minimized: bool = False) -> SupportResult:
+    """純函式：16:9（容許 0.5%）、寬 >= 1280、未最小化。"""
+    issues: list[str] = []
+    if minimized:
+        issues.append("minimized")
+    aspect = width / height if height > 0 else 0.0
+    if minimized and (width <= 0 or height <= 0):
+        return SupportResult(False, tuple(issues), width, height, aspect)
+    if width < MIN_WIDTH:
+        issues.append("too_narrow")
+    if height <= 0 or abs(aspect / ASPECT - 1) > ASPECT_TOLERANCE:
+        issues.append("not_16_9")
+    return SupportResult(not issues, tuple(issues), width, height, aspect)
+
+
+@dataclass(frozen=True)
+class FitPlan:
+    client_w: int
+    client_h: int
+    shrunk: bool  # 因工作區限制而縮小
+
+
+def plan_fit(
+    client_w: int,
+    client_h: int,
+    nc_w: int,
+    nc_h: int,
+    work_w: int,
+    work_h: int,
+    keep: str = "width",
+) -> FitPlan:
+    """純函式：算出 16:9 客戶區尺寸。nc_* 為外框額外尺寸；work_* 為工作區可用尺寸。"""
+    if keep not in ("width", "height"):
+        raise ValueError(f"keep must be 'width' or 'height', got {keep!r}")
+    w = client_w if keep == "width" else round(client_h * 16 / 9)
+    max_w = min(work_w - nc_w, (work_h - nc_h) * 16 // 9)
+    shrunk = w > max_w
+    if shrunk:
+        w = max_w // 16 * 16  # 16 的倍數，高度恰為整數
+    h = round(w * 9 / 16)
+    return FitPlan(w, h, shrunk)
+
+
+def _find_hwnd() -> int:
+    hwnd = win32gui.FindWindow(GAME_CLASS, GAME_TITLE)
+    return hwnd if hwnd and win32gui.IsWindow(hwnd) else 0
+
+
+def _dpi_for_window(hwnd: int) -> int:
+    try:
+        return int(ctypes.windll.user32.GetDpiForWindow(hwnd)) or 96
+    except (OSError, AttributeError):
+        return 96
+
+
+def _nonclient_extra(hwnd: int, cw: int, ch: int, dpi: int) -> tuple[int, int]:
+    style = win32gui.GetWindowLong(hwnd, win32con.GWL_STYLE)
+    ex_style = win32gui.GetWindowLong(hwnd, win32con.GWL_EXSTYLE)
+    rect = wintypes.RECT(0, 0, cw, ch)
+    ok = ctypes.windll.user32.AdjustWindowRectExForDpi(
+        ctypes.byref(rect), style, False, ex_style, dpi
+    )
+    if not ok:
+        raise OSError("AdjustWindowRectExForDpi failed")
+    return (rect.right - rect.left) - cw, (rect.bottom - rect.top) - ch
+
+
+class GameWindow:
+    """遊戲視窗；同時作為 runtime 的 WindowPort。幾何變化時 geometry_version 遞增。"""
+
+    def __init__(self) -> None:
+        self.hwnd = 0
+        self._last: ClientGeometry | None = None
+        self._version = 0
+
+    def find(self) -> int:
+        self.hwnd = _find_hwnd()
+        return self.hwnd
+
+    def is_minimized(self) -> bool:
+        return bool(self.hwnd) and bool(win32gui.IsIconic(self.hwnd))
+
+    def geometry(self) -> ClientGeometry:
+        if not self.hwnd or not win32gui.IsWindow(self.hwnd):
+            if not self.find():
+                raise RuntimeError("game window not found")
+        left, top, right, bottom = win32gui.GetClientRect(self.hwnd)
+        x, y = win32gui.ClientToScreen(self.hwnd, (0, 0))
+        g = ClientGeometry(x, y, right - left, bottom - top, _dpi_for_window(self.hwnd))
+        if g != self._last:
+            self._last = g
+            self._version += 1
+        return g
+
+    def geometry_version(self) -> int:
+        self.geometry()
+        return self._version
+
+    def is_foreground(self) -> bool:
+        return bool(self.hwnd) and win32gui.GetForegroundWindow() == self.hwnd
+
+    def check_supported(self) -> SupportResult:
+        if not self.find():
+            return SupportResult(False, ("no_window",))
+        minimized = self.is_minimized()
+        g = self.geometry()
+        return check_supported(g.width, g.height, minimized)
+
+    def fit_to_16_9(self, keep: str = "width") -> FitPlan:
+        """把客戶區調成 16:9（保持寬度）。會改變遊戲視窗大小。"""
+        if not self.find():
+            raise RuntimeError("game window not found")
+        if self.is_minimized():
+            raise RuntimeError("window is minimized")
+        g = self.geometry()
+        nc_w, nc_h = _nonclient_extra(self.hwnd, g.width, g.height, g.dpi)
+        mon = win32api.MonitorFromWindow(self.hwnd, win32con.MONITOR_DEFAULTTONEAREST)
+        wl, wt, wr, wb = win32api.GetMonitorInfo(mon)["Work"]
+        plan = plan_fit(g.width, g.height, nc_w, nc_h, wr - wl, wb - wt, keep)
+        outer_l, outer_t, _, _ = win32gui.GetWindowRect(self.hwnd)
+        outer_w, outer_h = plan.client_w + nc_w, plan.client_h + nc_h
+        left = min(max(outer_l, wl), wr - outer_w)
+        top = min(max(outer_t, wt), wb - outer_h)
+        win32gui.SetWindowPos(
+            self.hwnd, 0, left, top, outer_w, outer_h,
+            win32con.SWP_NOZORDER | win32con.SWP_NOACTIVATE,
+        )
+        self.geometry()
+        return plan

@@ -1,0 +1,757 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>limbus-auto — 鏡牢自動化助手</title>
+<style>
+:root {
+  color-scheme: dark;
+  --bg: #101214;
+  --sidebar: #131618;
+  --surface: #191d20;
+  --surface-raised: #202529;
+  --surface-hover: #292f33;
+  --border: #363c40;
+  --text: #ece9e2;
+  --muted: #b1b5b5;
+  --dim: #989f9f;
+  --copper: #dab17a;
+  --copper-bg: #342c22;
+  --green: #98d9b0;
+  --green-bg: #1d3529;
+  --amber: #f1ca7f;
+  --amber-bg: #3b301d;
+  --red: #f0a5a5;
+  --red-bg: #42262b;
+  --blue: #accbdf;
+  --radius: 9px;
+  --font: "Segoe UI", "Microsoft JhengHei", system-ui, sans-serif;
+  --serif: Georgia, "Noto Serif TC", "PMingLiU", serif;
+  --mono: Consolas, "Cascadia Mono", monospace;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 13px/1.55 var(--font); }
+button, input, select { font: inherit; }
+button, select { cursor: pointer; }
+button { color: inherit; }
+button:disabled { cursor: not-allowed; opacity: .48; }
+button, input, select { -webkit-tap-highlight-color: transparent; }
+:focus-visible { outline: 2px solid var(--copper); outline-offset: 3px; }
+button { border: 1px solid var(--border); border-radius: 6px; background: var(--surface-raised); padding: 8px 13px; transition: background .15s, border-color .15s; }
+button:hover:not(:disabled) { background: var(--surface-hover); border-color: var(--dim); }
+input, select { background: var(--bg); border: 1px solid var(--border); color: var(--text); padding: 8px 10px; border-radius: 6px; min-width: 0; }
+input[type=number] { width: 74px; }
+input[type=range] { accent-color: var(--copper); width: 100%; }
+input[type=checkbox] { accent-color: var(--copper); }
+h1, h2, h3, p { margin: 0; }
+h1 { font: 27px/1.3 var(--serif); letter-spacing: 1px; }
+h2 { font: 18px/1.4 var(--serif); }
+h3 { font-size: 13px; font-weight: 600; }
+small, .small { font-size: 11px; }
+.muted { color: var(--muted); }
+.mono { font-family: var(--mono); }
+.eyebrow { font: 10px/1.5 var(--mono); letter-spacing: 2px; color: var(--copper); }
+.flex { display: flex; align-items: center; gap: 10px; }
+.between { justify-content: space-between; }
+.wrap { flex-wrap: wrap; }
+.stack { display: grid; gap: 14px; }
+.btn-primary { background: var(--copper); color: #211b14; border-color: var(--copper); font-weight: 700; }
+.btn-primary:hover:not(:disabled) { background: #edc994; border-color: #edc994; }
+.btn-danger { color: var(--red); background: var(--red-bg); border-color: #755057; }
+.btn-quiet { background: transparent; }
+.app { display: grid; grid-template-columns: 182px minmax(0, 1fr); min-height: 100vh; }
+aside { position: sticky; top: 0; height: 100vh; background: var(--sidebar); border-right: 1px solid var(--border); display: flex; flex-direction: column; padding: 25px 13px 16px; }
+.brand { padding: 0 10px 27px; }
+.brand-symbol { width: 31px; height: 35px; color: var(--copper); }
+.brand-name { font: 20px var(--serif); letter-spacing: -.5px; }
+.brand-sub { color: var(--muted); font-size: 10px; letter-spacing: 2px; margin-top: 3px; }
+nav { display: grid; gap: 6px; }
+nav button { display: flex; align-items: center; gap: 12px; padding: 12px; text-align: left; background: transparent; border: 1px solid transparent; color: var(--muted); }
+nav button[aria-current=page] { background: var(--copper-bg); color: var(--copper); border-color: #574735; }
+.nav-icon { font-family: var(--mono); font-size: 15px; width: 18px; text-align: center; }
+.nav-num { margin-left: auto; font: 10px var(--mono); opacity: .7; }
+.aside-bottom { margin-top: auto; padding: 18px 10px 0; }
+.divider { border-top: 1px solid var(--border); margin: 14px 0; }
+.dot { display: inline-block; width: 6px; height: 6px; background: currentColor; border-radius: 50%; flex-shrink: 0; }
+.green { color: var(--green); }
+.amber { color: var(--amber); }
+.red { color: var(--red); }
+.copper { color: var(--copper); }
+main { min-width: 0; }
+.topbar { height: 49px; border-bottom: 1px solid var(--border); padding: 0 25px; display: flex; align-items: center; justify-content: space-between; font-size: 11px; color: var(--muted); }
+kbd { background: var(--surface-raised); border: 1px solid #535a5d; border-bottom-width: 2px; padding: 1px 6px; border-radius: 4px; color: var(--text); font: 11px var(--mono); }
+.content { padding: 21px 25px 18px; max-width: 1450px; margin: auto; }
+.page[hidden] { display: none; }
+.page-heading { display: flex; justify-content: space-between; align-items: center; gap: 15px; margin-bottom: 18px; }
+.page-heading p { color: var(--muted); margin-top: 4px; font-size: 12px; }
+.badge { display: inline-flex; align-items: center; gap: 6px; padding: 4px 9px; border: 1px solid var(--border); border-radius: 5px; font-size: 11px; white-space: nowrap; }
+.badge.running { color: var(--green); background: var(--green-bg); border-color: #385d46; }
+.badge.paused { color: var(--amber); background: var(--amber-bg); border-color: #6c5733; }
+.badge.stopped { color: var(--red); background: var(--red-bg); border-color: #775058; }
+.card { border: 1px solid var(--border); background: var(--surface); border-radius: var(--radius); overflow: hidden; }
+.card-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 13px 16px; border-bottom: 1px solid var(--border); }
+.card-body { padding: 16px; }
+.control-card { display: grid; grid-template-columns: minmax(0, 1fr) auto; padding: 16px 18px; gap: 16px; border-top: 2px solid #957343; }
+.control-title { display: flex; gap: 10px; align-items: center; margin-bottom: 11px; }
+.controls { display: flex; align-items: center; gap: 8px; }
+.controls button { padding: 11px 16px; min-width: 88px; }
+.progress { height: 4px; background: #343a3d; border-radius: 5px; overflow: hidden; margin-top: 12px; }
+.progress > span { display: block; width: 40%; height: 100%; background: var(--copper); transition: width .4s; }
+.stats { display: grid; grid-template-columns: repeat(4,1fr); padding: 14px 0; }
+.stat { padding: 0 18px; border-right: 1px solid var(--border); }
+.stat:last-child { border: 0; }
+.stat-label { color: var(--muted); font-size: 11px; }
+.stat-value { font-size: 19px; margin-top: 3px; }
+.stat-value small { color: var(--muted); font: 11px var(--font); margin-left: 4px; }
+.dashboard-grid { display: grid; grid-template-columns: 1.25fr 1fr; gap: 14px; margin-top: 14px; }
+.scene { position: relative; aspect-ratio: 16/9; overflow: hidden; background: #101518; }
+.scene svg { width: 100%; height: 100%; display: block; }
+.scene-label { position: absolute; top: 12px; left: 12px; background: #111a1eee; color: #cbd2d3; padding: 3px 7px; border-radius: 3px; font: 10px var(--mono); }
+.scene-watermark { position: absolute; bottom: 8px; right: 10px; color: #bdc3c3; font-size: 10px; }
+.detect { position: absolute; border: 1px solid var(--green); border-radius: 3px; width: 22%; height: 51%; top: 27%; left: 39%; background: #98d9b00a; }
+.detect span { position: absolute; left: -1px; top: -21px; font: 10px/20px var(--mono); padding: 0 5px; color: #12241b; background: var(--green); white-space: nowrap; }
+.scene-foot { padding: 9px 14px; display: flex; justify-content: space-between; color: var(--muted); font: 10px var(--mono); border-top: 1px solid var(--border); }
+.decision { padding: 15px 16px; }
+.decision-title { font-size: 17px; margin: 10px 0 8px; font-family: var(--serif); }
+.reason { color: var(--muted); line-height: 1.8; font-size: 12px; }
+.chips { display: flex; gap: 6px; flex-wrap: wrap; }
+.chip { padding: 3px 8px; background: var(--surface-raised); border: 1px solid var(--border); border-radius: 4px; font-size: 11px; }
+.chip.copper { background: var(--copper-bg); border-color: #5b4833; }
+.decision-meta { display: flex; justify-content: space-between; font-size: 11px; border-top: 1px solid var(--border); padding-top: 11px; margin-top: 14px; color: var(--muted); }
+.log-card { margin-top: 14px; }
+.log-card .card-head { padding: 10px 15px; }
+.log-filters { display: flex; gap: 4px; }
+.log-filters button { padding: 3px 8px; font-size: 10px; background: transparent; }
+.log-filters button[aria-pressed=true] { background: var(--copper-bg); color: var(--copper); border-color: #695036; }
+.log-stream { height: 117px; overflow: auto; padding: 8px 15px; font: 11px/1.95 var(--mono), var(--font); }
+.log-line { display: grid; grid-template-columns: 65px 44px 1fr; gap: 8px; }
+.log-time { color: var(--dim); }
+.log-level { color: var(--blue); }
+.log-level.warn { color: var(--amber); }
+.log-level.error { color: var(--red); }
+.footer-note { margin-top: 10px; font-size: 10px; color: var(--dim); display: flex; justify-content: space-between; }
+.settings-grid { display: grid; grid-template-columns: 1.12fr 1fr; gap: 14px; align-items: start; }
+.segmented { display: flex; padding: 3px; border: 1px solid var(--border); border-radius: 6px; background: var(--bg); }
+.segmented button { flex: 1; padding: 6px 10px; border: 0; background: transparent; color: var(--muted); font-size: 12px; }
+.segmented button[aria-pressed=true] { background: var(--copper-bg); color: var(--copper); }
+.weight-row { display: grid; grid-template-columns: 17px 1fr 65px 24px 24px 24px; align-items: center; gap: 6px; padding: 8px 0; border-bottom: 1px solid var(--border); }
+.weight-row input { width: 100%; padding: 4px 7px; }
+.weight-row button { padding: 1px; border: 0; background: transparent; color: var(--muted); }
+.drag-handle { cursor: grab; color: var(--dim); }
+.weight-row.dragging { opacity: .4; }
+.add-keyword { display: flex; gap: 8px; margin-top: 12px; }
+.add-keyword input { width: 100%; }
+.preview { background: var(--bg); border-radius: 6px; padding: 12px; margin-top: 14px; }
+.preview-row { display: flex; align-items: center; justify-content: space-between; padding: 6px 0; border-bottom: 1px solid #2c3235; font-size: 12px; gap: 10px; }
+.preview-row:last-child { border: 0; }
+.field { margin-bottom: 15px; }
+.field:last-child { margin-bottom: 0; }
+.field > label, .field-label { display: block; margin-bottom: 7px; font-weight: 600; font-size: 12px; }
+.field select { width: 100%; }
+.preference { display: grid; grid-template-columns: 68px 1fr 20px; gap: 10px; align-items: center; font-size: 12px; }
+.switch-row { display: flex; justify-content: space-between; align-items: center; gap: 20px; }
+.switch { display: inline-flex; position: relative; width: 34px; height: 20px; flex-shrink: 0; }
+.switch input { position: absolute; opacity: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
+.switch-track { width: 34px; height: 20px; background: #4b5257; border: 1px solid #788084; border-radius: 15px; pointer-events: none; }
+.switch-track:after { content: ""; display: block; width: 12px; height: 12px; background: #e8e9e5; border-radius: 50%; margin: 3px; transition: transform .15s; }
+.switch input:checked + .switch-track { background: #b18954; border-color: var(--copper); }
+.switch input:checked + .switch-track:after { transform: translateX(14px); background: #171a1b; }
+.switch input:focus-visible + .switch-track { outline: 2px solid var(--copper); outline-offset: 3px; }
+.tag-options { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 9px; }
+.tag-options button { padding: 4px 8px; font-size: 11px; background: var(--bg); }
+.tag-options button[aria-pressed=true] { color: var(--red); border-color: #80565a; background: var(--red-bg); }
+.tag-options.whitelist button[aria-pressed=true] { color: var(--green); background: var(--green-bg); border-color: #456a50; }
+.check-list { display: grid; gap: 8px; margin-top: 8px; font-size: 12px; }
+.check-list label { display: flex; align-items: center; gap: 7px; }
+table { width: 100%; border-collapse: collapse; font-size: 12px; }
+th { text-align: left; font-weight: 500; color: var(--muted); background: #15191c; padding: 11px 14px; font-size: 11px; }
+td { padding: 12px 14px; border-top: 1px solid var(--border); }
+tr.selected td { background: #2e2922; }
+td button { padding: 4px 8px; font-size: 11px; }
+.metric-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 14px; }
+.metric { padding: 18px; }
+.metric strong { display: block; font: 29px var(--serif); margin: 6px 0; }
+.info-line { padding: 12px 0; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; gap: 14px; }
+.info-line:last-child { border-bottom: 0; }
+.timeline { display: grid; grid-template-columns: repeat(3,1fr); gap: 12px; margin-top: 15px; }
+.evidence { text-align: left; padding: 0; background: var(--bg); overflow: hidden; }
+.evidence-art { height: 94px; display: grid; place-items: center; position: relative; background: repeating-linear-gradient(90deg, transparent 0 24px, #293036 25px 26px), linear-gradient(145deg,#1d282c,#111315); }
+.evidence-art:before { content: ""; width: 50%; height: 48%; border: 1px solid #b89969; transform: perspective(80px) rotateX(12deg); box-shadow: 0 0 20px #c7a06810; }
+.evidence.failed .evidence-art { background: radial-gradient(ellipse,#643339,#1b161a); }
+.evidence.failed .evidence-art:before { border-color: var(--red); }
+.evidence-caption { padding: 9px 10px; font-size: 11px; }
+.evidence-caption span { display: block; color: var(--muted); font-size: 10px; margin-top: 3px; }
+.callout { border-left: 2px solid var(--amber); background: var(--amber-bg); color: var(--amber); padding: 11px 13px; font-size: 12px; }
+.toast { position: fixed; bottom: 23px; right: 24px; max-width: 400px; z-index: 30; background: #25392c; border: 1px solid #64816b; border-radius: 8px; box-shadow: 0 8px 35px #0008; padding: 13px 15px; display: flex; gap: 12px; align-items: center; transform: translateY(140px); opacity: 0; transition: .2s; pointer-events: none; }
+.toast.visible { transform: translateY(0); opacity: 1; pointer-events: auto; }
+.toast button { border: 0; padding: 1px 5px; background: transparent; }
+dialog { width: min(650px,90vw); background: var(--surface); color: var(--text); border: 1px solid var(--border); border-radius: 10px; padding: 22px; }
+dialog::backdrop { background: #000b; }
+dialog .evidence-art { height: 270px; margin: 18px 0; }
+@media (min-width: 1300px) { .scene { max-height: 300px; } .log-stream { height: 160px; } }
+@media (max-width: 1000px) {
+  .app { grid-template-columns: 158px minmax(0,1fr); }
+  aside { padding-left: 9px; padding-right: 9px; }
+  .brand { padding-left: 5px; padding-right: 0; }
+  .brand-name { font-size: 18px; }
+  .content { padding: 18px; }
+  .topbar { padding: 0 18px; }
+  .control-card { gap: 10px; padding: 14px; }
+  .controls { gap: 5px; }
+  .controls button { min-width: 72px; padding: 10px; }
+  .stat { padding: 0 14px; }
+  .dashboard-grid { grid-template-columns: 1.12fr 1fr; }
+  .decision { padding: 12px; }
+  .decision-title { font-size: 16px; }
+  .decision-meta { margin-top: 10px; padding-top: 8px; }
+}
+@media (max-width: 760px) {
+  .app { grid-template-columns: 1fr; }
+  aside { position: static; height: auto; padding: 12px; }
+  .brand, .aside-bottom, .nav-num { display: none; }
+  nav { display: flex; flex-wrap: wrap; gap: 4px; }
+  nav button { padding: 8px; gap: 5px; }
+  .dashboard-grid, .settings-grid { grid-template-columns: 1fr; }
+  .control-card { grid-template-columns: 1fr; }
+  .topbar { gap: 12px; }
+  .topbar > span:first-child { display: none; }
+  .metric-grid { gap: 8px; }
+  .metric { padding: 12px; }
+  .table-scroll { overflow-x: auto; }
+  .page-heading { align-items: flex-start; }
+}
+@media (prefers-reduced-motion: reduce) { *, *::after { transition: none !important; } }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside aria-label="主導覽">
+    <div class="brand">
+      <div class="flex">
+        <svg class="brand-symbol" viewBox="0 0 32 38" fill="none" aria-hidden="true"><path d="M16 2 29 9v20l-13 7L3 29V9Z" stroke="currentColor"/><path d="M10 11v16h12M16 8v19M7 19h18" stroke="currentColor" stroke-width="1.5"/></svg>
+        <div><div class="brand-name">limbus-auto</div><div class="brand-sub">MIRROR ASSISTANT</div></div>
+      </div>
+    </div>
+    <nav>
+      <button data-page="dashboard" aria-current="page"><span class="nav-icon" aria-hidden="true">◈</span>儀表板<span class="nav-num">01</span></button>
+      <button data-page="strategy"><span class="nav-icon" aria-hidden="true">≋</span>策略設定<span class="nav-num">02</span></button>
+      <button data-page="data"><span class="nav-icon" aria-hidden="true">▤</span>資料<span class="nav-num">03</span></button>
+      <button data-page="history"><span class="nav-icon" aria-hidden="true">◷</span>紀錄與證據<span class="nav-num">04</span></button>
+      <button data-page="system"><span class="nav-icon" aria-hidden="true">⚙</span>系統<span class="nav-num">05</span></button>
+    </nav>
+    <div class="aside-bottom">
+      <div class="flex green small"><span class="dot"></span>遊戲視窗已連線</div>
+      <div class="muted small" style="margin-top:5px">1920 × 1080 · English</div>
+      <div class="divider"></div>
+      <div class="eyebrow">LOCAL WORKSPACE</div>
+      <div class="flex between muted small" style="margin-top:5px"><span>個人工具</span><span class="mono">v0.8.2</span></div>
+    </div>
+  </aside>
+
+  <main>
+    <header class="topbar">
+      <span>工作空間 <span style="padding:0 9px;color:var(--border)">/</span> <span id="breadcrumb">儀表板</span></span>
+      <div class="flex"><span class="badge">互動設計稿 · 模擬資料</span><span><kbd>F10</kbd> 緊急停止</span></div>
+    </header>
+    <div class="content">
+      <section id="dashboard" class="page" aria-labelledby="dashboard-title">
+        <div class="page-heading">
+          <div><div class="eyebrow">OPERATIONS / MIRROR DUNGEON</div><h1 id="dashboard-title">鏡牢控制台</h1><p>觀察決策、掌握進度，隨時接管。</p></div>
+          <span class="badge running" id="statusBadge" role="status"><span class="dot"></span>執行中</span>
+        </div>
+
+        <div class="card">
+          <div class="control-card">
+            <div>
+              <div class="control-title"><h3 id="operationTitle">正在探索 · 第 3 輪</h3><span class="muted mono small" id="elapsed">00:18:42</span></div>
+              <div class="muted small" id="operationDetail">飾品選擇畫面 · 已辨識 3 個候選項目</div>
+              <div class="progress" role="progressbar" aria-label="本次完成進度" aria-valuemin="0" aria-valuemax="5" aria-valuenow="2"><span id="runProgress"></span></div>
+            </div>
+            <div class="controls" aria-label="執行控制">
+              <button class="btn-primary" id="startBtn" disabled>▶ 開始</button>
+              <button id="pauseBtn">Ⅱ 暫停</button>
+              <button class="btn-danger" id="stopBtn">■ 停止</button>
+            </div>
+          </div>
+          <div class="stats" style="border-top:1px solid var(--border)">
+            <div class="stat"><div class="stat-label">預定輪數</div><div class="stat-value mono" id="summaryRounds">5<small>輪</small></div></div>
+            <div class="stat"><div class="stat-label">已完成</div><div class="stat-value mono" id="summaryCompleted">2 <small>/ 5 輪</small></div></div>
+            <div class="stat"><div class="stat-label">目前樓層</div><div class="stat-value mono" id="summaryFloor">03 <small>/ 05</small></div></div>
+            <div class="stat"><div class="stat-label">隊伍欄位</div><div class="stat-value" id="summaryTeam">欄位 02<small>充電隊</small></div></div>
+          </div>
+        </div>
+
+        <div class="dashboard-grid">
+          <div class="card">
+            <div class="card-head"><h3>遊戲畫面</h3><span class="small green">● 辨識框已顯示</span></div>
+            <div class="scene" role="img" aria-label="抽象遊戲畫面示意：三張飾品候選卡片，中央卡片標註已辨識的飾品與信心值 98.7%">
+              <svg viewBox="0 0 640 360" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+                <defs><linearGradient id="room" x2="0" y2="1"><stop stop-color="#283137"/><stop offset="1" stop-color="#0d1114"/></linearGradient><linearGradient id="panel" x2="0" y2="1"><stop stop-color="#43423a"/><stop offset="1" stop-color="#1e2428"/></linearGradient><radialGradient id="glow"><stop stop-color="#c7a269" stop-opacity=".22"/><stop offset="1" stop-color="#c7a269" stop-opacity="0"/></radialGradient></defs>
+                <rect width="640" height="360" fill="url(#room)"/>
+                <path d="M0 0 150 95v184L0 360M640 0 490 95v184l150 81M150 95h340M150 279h340" fill="none" stroke="#69706b" stroke-opacity=".2"/>
+                <path d="M55 0v360M585 0v360M0 330h640M0 310h640" stroke="#505957" stroke-opacity=".18"/>
+                <ellipse cx="320" cy="170" rx="230" ry="160" fill="url(#glow)"/>
+                <g fill="url(#panel)" stroke="#89795d"><rect x="100" y="98" width="124" height="181" rx="4"/><rect x="258" y="98" width="124" height="181" rx="4"/><rect x="416" y="98" width="124" height="181" rx="4"/></g>
+                <g fill="none" stroke="#bea57d" stroke-width="2"><path d="m163 133 27 32-27 32-27-32zM151 165h24"/><circle cx="320" cy="165" r="28"/><path d="m326 129-22 39h17l-7 30 24-41h-18zM478 135l24 16v27l-24 17-24-17v-27zM465 165h26"/></g>
+                <g stroke="#8e8e7a" opacity=".6"><path d="M124 226h76m-68 12h60m-50 12h40M282 226h76m-68 12h60m-50 12h40M440 226h76m-68 12h60m-50 12h40"/></g>
+                <path d="M255 318h130" stroke="#ab8755" stroke-width="3"/>
+              </svg>
+              <span class="scene-label">LIVE / SIMULATED</span>
+              <div class="detect"><span>GIFT · 98.7%</span></div>
+              <span class="scene-watermark">抽象示意 · 非遊戲素材</span>
+            </div>
+            <div class="scene-foot"><span id="frameTime">FRAME 14:32:08</span><span>1920 × 1080 → 640 × 360</span></div>
+          </div>
+
+          <div class="card">
+            <div class="card-head"><h3>最近決策</h3><span class="muted small mono" id="decisionTime">14:32:08</span></div>
+            <div class="decision">
+              <div class="eyebrow" id="decisionType">GIFT SELECTION / #024</div>
+              <div class="decision-title" id="decisionTitle">選擇飾品「蓄電線圈」</div>
+              <div class="chips"><span class="chip copper">充電 +3</span><span class="chip" id="decisionMode">加權模式</span><span class="chip">分數 3</span></div>
+              <p class="reason" style="margin-top:12px" id="decisionReason">命中「充電」關鍵字，權重為 3。高於「震顫稜鏡」的 2 分與「赤色碎片」的 1 分，優先選取。</p>
+              <div class="decision-meta"><span>依據：策略 v04 · 示範候選</span><span class="green">已確認選擇 ✓</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card log-card">
+          <div class="card-head"><div class="flex"><h3>即時紀錄</h3><span class="muted small" id="logCount">5 筆</span></div><div class="log-filters" aria-label="紀錄等級篩選"><button data-level="ALL" aria-pressed="true">全部</button><button data-level="INFO" aria-pressed="false">INFO</button><button data-level="WARN" aria-pressed="false">WARN</button><button data-level="ERROR" aria-pressed="false">ERROR</button></div></div>
+          <div class="log-stream" id="logStream" role="log" aria-label="即時執行紀錄" aria-live="off" tabindex="0"></div>
+        </div>
+        <div class="footer-note"><span>控制與紀錄均為本機模擬，不會操作遊戲。</span><span>執行中設定已鎖定為本次快照</span></div>
+      </section>
+
+      <section id="strategy" class="page" hidden aria-labelledby="strategy-title">
+        <div class="page-heading"><div><div class="eyebrow">CONFIGURATION / STRATEGY</div><h1 id="strategy-title">策略設定</h1><p>設定儲存於此設計稿工作階段；下一次開始時套用。</p></div><button class="btn-primary" id="saveStrategy">儲存設定</button></div>
+        <div class="settings-grid">
+          <div class="stack">
+            <div class="card">
+              <div class="card-head"><h3>關鍵字優先策略</h3><span class="small muted">拖曳或使用 ↑ ↓ 排序</span></div>
+              <div class="card-body">
+                <div class="segmented" aria-label="決策模式"><button data-mode="weighted" aria-pressed="true">加權</button><button data-mode="strict" aria-pressed="false">嚴格順位</button></div>
+                <p class="muted small" id="modeHelp" style="margin-top:9px">加總所有命中權重；同分時依關鍵字順位決勝。</p>
+                <div id="weightList"></div>
+                <form class="add-keyword" id="keywordForm"><input id="newKeyword" placeholder="新增關鍵字" aria-label="新增關鍵字" maxlength="12"><button type="submit" style="white-space:nowrap">＋ 新增</button></form>
+                <div class="preview">
+                  <div class="flex between"><h3>候選評分預覽</h3><span class="small copper">即時試算 · 假資料</span></div>
+                  <div id="scorePreview"></div>
+                </div>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-head"><h3>選路偏好</h3><span class="muted small">數值越高越優先 · 0–5</span></div>
+              <div class="card-body">
+                <div class="preference"><label for="routeEvent">事件</label><input id="routeEvent" type="range" min="0" max="5" value="5"><output for="routeEvent">5</output></div>
+                <div class="preference"><label for="routeShop">商店</label><input id="routeShop" type="range" min="0" max="5" value="4"><output for="routeShop">4</output></div>
+                <div class="preference"><label for="routeNormal">普通戰鬥</label><input id="routeNormal" type="range" min="0" max="5" value="2"><output for="routeNormal">2</output></div>
+                <div class="preference"><label for="routeElite">精英</label><input id="routeElite" type="range" min="0" max="5" value="1"><output for="routeElite">1</output></div>
+              </div>
+            </div>
+          </div>
+          <div class="stack">
+            <div class="card">
+              <div class="card-head"><h3>主題包篩選</h3><span class="muted small">示範名稱</span></div>
+              <div class="card-body">
+                <div class="segmented"><button data-pack-mode="black" aria-pressed="true">黑名單</button><button data-pack-mode="white" aria-pressed="false">白名單</button></div>
+                <input id="packSearch" type="search" placeholder="搜尋主題包…" aria-label="搜尋主題包" style="width:100%;margin-top:12px">
+                <div id="packTags" class="tag-options"></div>
+                <p class="muted small" id="packHelp" style="margin-top:10px"></p>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-head"><h3>事件手動指定清單</h3><span class="badge paused">遇到時暫停</span></div>
+              <div class="card-body">
+                <p class="muted small">勾選的事件交由使用者選擇，再按繼續。</p>
+                <div class="check-list"><label><input type="checkbox" checked>未知祭壇（示範事件）</label><label><input type="checkbox" checked>代價的天秤（示範事件）</label><label><input type="checkbox">廢棄工作間（示範事件）</label></div>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-head"><h3>執行與結算</h3></div>
+              <div class="card-body">
+                <div class="flex between field"><label for="rounds">執行輪數</label><input id="rounds" type="number" min="1" max="99" value="5"></div>
+                <div class="field"><label for="team">隊伍欄位</label><select id="team"><option value="01">欄位 01 · 流血隊</option><option value="02" selected>欄位 02 · 充電隊</option><option value="03">欄位 03 · 震顫隊</option></select></div>
+                <div class="switch-row"><div><h3>一律消耗資源</h3><p class="muted small">結算時使用資源領取獎勵</p></div><label class="switch"><input type="checkbox" id="useResources" checked aria-label="一律消耗資源"><span class="switch-track"></span></label></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="data" class="page" hidden aria-labelledby="data-title">
+        <div class="page-heading"><div><div class="eyebrow">KNOWLEDGE / ASSETS</div><h1 id="data-title">資料管理</h1><p>檢查辨識與決策所使用的資料版本。</p></div><button id="updateData" class="btn-primary">↻ 更新 wiki 資料</button></div>
+        <div class="card card-body" style="margin-bottom:14px">
+          <div class="flex between"><div><span class="small muted">目前 wiki 資料版本</span><h2 class="mono" id="wikiVersion" style="margin-top:5px">2026.12.01-r2</h2></div><span class="badge running" id="dataStatus">✓ 資料可用</span></div>
+          <div class="divider"></div>
+          <div class="flex between small muted wrap"><span id="wikiUpdated">最後更新：2026/12/01 21:42</span><span>來源：wiki 快照 · 此處為模擬資料</span></div>
+        </div>
+        <div class="metric-grid">
+          <div class="card metric"><span class="muted small">飾品條目</span><strong id="giftCount">248</strong><span class="green small">已建立關鍵字索引</span></div>
+          <div class="card metric"><span class="muted small">事件與選項</span><strong>86</strong><span class="muted small">包含 214 個選項</span></div>
+          <div class="card metric"><span class="muted small">辨識素材</span><strong>1,024</strong><span class="muted small">本機快取 · 42.8 MB</span></div>
+        </div>
+        <div class="card" style="margin-top:16px">
+          <div class="card-head"><h3>最近更新差異</h3><span class="muted small" id="diffSummary">新增 2 · 變更 1 · 刪除 1</span></div>
+          <div class="table-scroll"><table><thead><tr><th>類型</th><th>資料項目</th><th>變更內容</th></tr></thead><tbody id="diffBody">
+            <tr><td><span class="badge running">＋ 新增</span></td><td>蓄電線圈</td><td class="muted">新增充電關鍵字與辨識模板</td></tr>
+            <tr><td><span class="badge running">＋ 新增</span></td><td>廢棄工作間</td><td class="muted">新增事件與選項對照</td></tr>
+            <tr><td><span class="badge paused">↻ 變更</span></td><td>震顫稜鏡</td><td class="muted">修正關鍵字描述</td></tr>
+            <tr><td><span class="badge stopped">− 刪除</span></td><td>舊版素材 #014</td><td class="muted">移除重複的辨識模板</td></tr>
+          </tbody></table></div>
+        </div>
+        <p class="muted small" style="margin-top:12px">更新後於下一次執行載入；本次執行沿用啟動時的資料快照。</p>
+      </section>
+
+      <section id="history" class="page" hidden aria-labelledby="history-title">
+        <div class="page-heading"><div><div class="eyebrow">ARCHIVE / EVIDENCE</div><h1 id="history-title">紀錄與證據</h1><p>從停止原因回溯畫面與決策。</p></div><span class="badge">最近 3 次執行</span></div>
+        <div class="card table-scroll">
+          <table><thead><tr><th>開始時間</th><th>完成 / 預定</th><th>結果</th><th>停止原因</th><th><span class="muted">證據</span></th></tr></thead><tbody>
+            <tr data-record="0" class="selected"><td class="mono">12/02 11:20</td><td>1 / 5</td><td><span class="badge stopped">戰敗</span></td><td>精英戰鬥失敗</td><td><button data-record-button="0" aria-pressed="true">查看</button></td></tr>
+            <tr data-record="1"><td class="mono">12/01 22:04</td><td>5 / 5</td><td><span class="badge running">完成</span></td><td>達到預定輪數</td><td><button data-record-button="1" aria-pressed="false">查看</button></td></tr>
+            <tr data-record="2"><td class="mono">12/01 18:36</td><td>2 / 3</td><td><span class="badge stopped">已停止</span></td><td>使用者按下 F10</td><td><button data-record-button="2" aria-pressed="false">查看</button></td></tr>
+          </tbody></table>
+        </div>
+        <div class="card" style="margin-top:16px">
+          <div class="card-head"><h3 id="recordTitle">執行 #MD-1202-01</h3><span class="mono muted small" id="recordDuration">耗時 00:24:18</span></div>
+          <div class="card-body">
+            <div class="callout" id="recordReason">11:44:18 · 偵測戰敗畫面，已停止輸入並保留前後畫面。</div>
+            <div class="timeline" id="evidenceList"></div>
+            <div class="divider"></div>
+            <h3>決策理由</h3><p class="muted" id="recordDecision" style="margin-top:7px">11:42:03 · 當前路線只有精英節點可通行，依可達性優先選擇。戰敗後觸發停止條件，未自動重試。</p>
+            <p class="small muted" style="margin-top:10px">點選縮圖檢視 · 所有截圖均為抽象示意</p>
+          </div>
+        </div>
+      </section>
+
+      <section id="system" class="page" hidden aria-labelledby="system-title">
+        <div class="page-heading"><div><div class="eyebrow">ENVIRONMENT / PREFERENCES</div><h1 id="system-title">系統</h1><p>確認遊戲環境與接管方式。</p></div><button id="detectWindow">↻ 重新偵測</button></div>
+        <div class="settings-grid">
+          <div class="stack">
+            <div class="card">
+              <div class="card-head"><h3>遊戲視窗偵測</h3><span class="badge running" id="windowStatus">● 已找到</span></div>
+              <div class="card-body" style="padding-top:4px;padding-bottom:4px">
+                <div class="info-line"><span class="muted">視窗名稱</span><span>LimbusCompany</span></div>
+                <div class="info-line"><span class="muted">客戶區尺寸</span><span class="mono">1920 × 1080 px</span></div>
+                <div class="info-line"><span class="muted">長寬比 16:9</span><span class="green">✓ 合規</span></div>
+                <div class="info-line"><span class="muted">寬度 ≥ 1280 px</span><span class="green">✓ 符合</span></div>
+                <div class="info-line"><span class="muted">辨識狀態</span><span class="green">✓ 可開始執行</span></div>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-head"><h3>遊戲語言</h3><span class="muted small">用於畫面辨識</span></div>
+              <div class="card-body"><label for="gameLanguage" class="field-label">遊戲內語言</label><select id="gameLanguage" style="width:100%"><option>English（英文）</option><option disabled>繁體中文 · 第二版</option></select><p class="muted small" style="margin-top:10px">請將遊戲設為英文。繁體中文辨識預計於第二版提供；工具介面維持繁體中文。</p></div>
+            </div>
+          </div>
+          <div class="stack">
+            <div class="card">
+              <div class="card-head"><h3>通知偏好</h3><button id="testToast" class="btn-quiet small" style="padding:4px 8px">測試通知</button></div>
+              <div class="card-body">
+                <div class="switch-row"><div><h3>Windows 通知</h3><p class="muted small">完成、戰敗或需要接管時通知</p></div><label class="switch"><input type="checkbox" checked aria-label="Windows 通知"><span class="switch-track"></span></label></div>
+                <div class="divider"></div>
+                <div class="switch-row"><div><h3>提示音效</h3><p class="muted small">重要狀態變更時播放音效</p></div><label class="switch"><input type="checkbox" checked aria-label="提示音效"><span class="switch-track"></span></label></div>
+                <p class="muted small" style="margin-top:15px">設計稿僅顯示介面內通知，不呼叫系統通知或播放音效。</p>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-head"><h3>熱鍵與使用者接管</h3></div>
+              <div class="card-body">
+                <div class="flex between"><div><h3>緊急停止</h3><p class="muted small">停止本次執行，保留紀錄</p></div><kbd>F10</kbd></div>
+                <div class="divider"></div>
+                <p class="muted" style="font-size:12px">需要自行操作遊戲時，先按「暫停」。完成後按「繼續」，助手會重新辨識畫面。</p>
+                <p class="small amber" style="margin-top:12px">瀏覽器設計稿中的 F10 僅在頁面取得焦點時生效；正式桌面版將由原生層註冊全域熱鍵。</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"><span class="green" aria-hidden="true">✓</span><span id="toastText">設定已儲存，將於下次執行套用。</span><button id="closeToast" aria-label="關閉通知">×</button></div>
+<dialog id="evidenceDialog" aria-labelledby="dialogTitle"><div class="flex between"><h2 id="dialogTitle">畫面證據</h2><button id="closeDialog" aria-label="關閉畫面證據">✕</button></div><div class="evidence-art" aria-label="抽象截圖佔位圖"></div><p class="muted" id="dialogDescription"></p><p class="small muted" style="margin-top:10px">設計稿示意，非真實遊戲截圖。</p></dialog>
+
+<script>
+"use strict";
+const $ = (selector) => document.querySelector(selector);
+const $$ = (selector) => [...document.querySelectorAll(selector)];
+const escapeHTML = (value) => String(value).replace(/[&<>"']/g, char => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));
+let toastTimer;
+function toast(message) {
+  $("#toastText").textContent = message;
+  $("#toast").classList.add("visible");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => $("#toast").classList.remove("visible"), 4500);
+}
+$("#closeToast").onclick = () => $("#toast").classList.remove("visible");
+$$("nav button").forEach(button => {
+  button.onclick = () => {
+    $$("nav button").forEach(item => item.removeAttribute("aria-current"));
+    button.setAttribute("aria-current", "page");
+    $$(".page").forEach(page => page.hidden = page.id !== button.dataset.page);
+    $("#breadcrumb").textContent = button.childNodes[1].textContent.trim();
+  };
+});
+
+let state = "running";
+let elapsed = 1122;
+let completed = 2;
+let runStep = 0;
+let savedConfig = { rounds: 5, team: "02", teamName: "充電隊", mode: "weighted" };
+let activeConfig = {...savedConfig};
+let filter = "ALL";
+const logs = [
+  {time:"14:31:42",level:"INFO",message:"第 3 輪 · 第 3 層：進入飾品選擇節點"},
+  {time:"14:31:45",level:"WARN",message:"畫面過場，等待 1.2 秒後重新辨識"},
+  {time:"14:32:06",level:"INFO",message:"候選辨識完成 · 3 / 3 · 信心值 98.7%"},
+  {time:"14:32:07",level:"INFO",message:"策略評分：蓄電線圈 3 > 震顫稜鏡 2 > 赤色碎片 1"},
+  {time:"14:32:08",level:"INFO",message:"已選擇「蓄電線圈」，等待下一個節點"}
+];
+function now() { return new Date().toLocaleTimeString("zh-TW", {hour12:false}); }
+function renderLogs() {
+  const stream = $("#logStream");
+  const nearBottom = stream.scrollHeight - stream.scrollTop - stream.clientHeight < 35;
+  const items = logs.filter(log => filter === "ALL" || log.level === filter);
+  stream.innerHTML = items.length ? items.map(log =>
+    `<div class="log-line"><span class="log-time">${escapeHTML(log.time)}</span><span class="log-level ${log.level.toLowerCase()}">${log.level}</span><span>${escapeHTML(log.message)}</span></div>`
+  ).join("") : '<p class="muted">目前沒有此等級的紀錄。</p>';
+  $("#logCount").textContent = `${items.length} / ${logs.length} 筆`;
+  if (nearBottom) stream.scrollTop = stream.scrollHeight;
+}
+function addLog(level, message) {
+  logs.push({time:now(), level, message});
+  if (logs.length > 100) logs.shift();
+  renderLogs();
+}
+$$("[data-level]").forEach(button => button.onclick = () => {
+  filter = button.dataset.level;
+  $$("[data-level]").forEach(item => item.setAttribute("aria-pressed", String(item === button)));
+  renderLogs();
+});
+function updateSummary() {
+  $("#summaryRounds").innerHTML = `${activeConfig.rounds}<small>輪</small>`;
+  $("#summaryCompleted").innerHTML = `${completed} <small>/ ${activeConfig.rounds} 輪</small>`;
+  $("#summaryTeam").innerHTML = `欄位 ${activeConfig.team}<small>${activeConfig.teamName}</small>`;
+  $("#runProgress").style.width = `${completed / activeConfig.rounds * 100}%`;
+  $(".progress").setAttribute("aria-valuemax", activeConfig.rounds);
+  $(".progress").setAttribute("aria-valuenow", completed);
+}
+function setState(next, reason = "") {
+  state = next;
+  const badge = $("#statusBadge");
+  const names = {running:"執行中",paused:"已暫停（使用者接管）",stopped:`已停止（${reason}）`,idle:"待機"};
+  badge.className = `badge ${next === "idle" ? "" : next}`;
+  badge.innerHTML = `<span class="dot"></span>${escapeHTML(names[next])}`;
+  $("#startBtn").disabled = next === "running";
+  $("#startBtn").textContent = next === "paused" ? "▶ 繼續" : "▶ 開始";
+  $("#pauseBtn").disabled = next !== "running";
+  $("#stopBtn").disabled = next === "stopped" || next === "idle";
+  $("#operationTitle").textContent = next === "running" ? `正在探索 · 第 ${completed + 1} 輪` : next === "paused" ? "控制權已交還使用者" : next === "idle" ? "本次執行已完成" : "本次執行已結束";
+  $("#operationDetail").textContent = next === "running" ? "正在辨識遊戲畫面 · 模擬執行中" : next === "paused" ? "已暫停模擬操作，完成接管後可繼續。" : next === "idle" ? "已達預定輪數，可開始新的執行。" : `停止原因：${reason} · 執行紀錄已保留`;
+}
+$("#startBtn").onclick = () => {
+  const resume = state === "paused";
+  if (!resume) {
+    activeConfig = {...savedConfig};
+    completed = 0; elapsed = 0; runStep = 0;
+    updateSummary();
+    $("#summaryFloor").innerHTML = "01 <small>/ 05</small>";
+  }
+  setState("running");
+  addLog("INFO", resume ? "使用者繼續執行，重新辨識畫面" : `開始新執行 · ${activeConfig.rounds} 輪 · 隊伍欄位 ${activeConfig.team}`);
+  toast(resume ? "已繼續模擬執行。" : "已套用儲存設定，開始模擬執行。");
+};
+$("#pauseBtn").onclick = () => { setState("paused"); addLog("WARN", "使用者暫停，控制權已交還使用者"); };
+function stop(reason) {
+  if (state !== "running" && state !== "paused") return;
+  setState("stopped", reason);
+  addLog("WARN", `執行停止：${reason}`);
+  toast(`已停止：${reason}`);
+}
+$("#stopBtn").onclick = () => stop("使用者停止");
+document.addEventListener("keydown", event => {
+  if (event.key === "F10") { event.preventDefault(); stop("F10 緊急停止"); }
+});
+setInterval(() => {
+  if (state !== "running") return;
+  elapsed++;
+  $("#elapsed").textContent = [Math.floor(elapsed / 3600), Math.floor(elapsed / 60) % 60, elapsed % 60].map(n => String(n).padStart(2,"0")).join(":");
+  if (elapsed % 8 !== 0) return;
+  runStep++;
+  const messages = ["畫面辨識完成 · 下一個可達節點：普通戰鬥", "戰鬥模擬中 · 等待結算畫面", "結算完成 · 已前進至下一樓層"];
+  addLog("INFO", messages[(runStep - 1) % 3]);
+  $("#frameTime").textContent = `FRAME ${now()}`;
+  $("#operationDetail").textContent = messages[(runStep - 1) % 3];
+  if (runStep % 3 === 0) {
+    const floor = Math.min(5, 1 + (runStep / 3) % 5);
+    $("#summaryFloor").innerHTML = `${String(floor).padStart(2,"0")} <small>/ 05</small>`;
+  }
+  if (runStep % 15 === 0) {
+    completed++; updateSummary();
+    addLog("INFO", `第 ${completed} 輪完成`);
+    if (completed >= activeConfig.rounds) { setState("idle"); toast("預定輪數已全部完成。"); }
+    else setState("running");
+  }
+}, 1000);
+renderLogs();
+
+let mode = "weighted";
+let weights = [{name:"充電",value:3},{name:"震顫",value:2},{name:"流血",value:1},{name:"其他",value:0}];
+const candidates = [
+  {name:"蓄電線圈",tags:["充電"]},
+  {name:"複合稜鏡",tags:["震顫","流血"]},
+  {name:"無名碎片",tags:[]}
+];
+function renderScores() {
+  const scored = candidates.map((candidate, index) => {
+    let hits = weights.filter(weight => candidate.tags.includes(weight.name));
+    if (!hits.length) hits = weights.filter(weight => weight.name === "其他");
+    return {...candidate,index,score:hits.reduce((sum,item) => sum + item.value,0),rank:hits.length ? Math.min(...hits.map(item => weights.indexOf(item))) : Infinity};
+  });
+  scored.sort((a,b) => mode === "weighted" ? b.score - a.score || a.rank - b.rank || a.index - b.index : a.rank - b.rank || a.index - b.index);
+  $("#scorePreview").innerHTML = scored.map((item,index) =>
+    `<div class="preview-row"><span>${index === 0 ? '<span class="green">✓ </span>' : ""}${escapeHTML(item.name)} <span class="muted small">${escapeHTML(item.tags.join("＋") || "其他")}</span></span><strong class="${index === 0 ? "copper" : "muted"}">${mode === "weighted" ? `${item.score} 分` : Number.isFinite(item.rank) ? `順位 ${item.rank + 1}` : "未命中"}</strong></div>`
+  ).join("");
+}
+let draggingIndex = null;
+function renderWeights() {
+  $("#weightList").innerHTML = weights.map((item,index) =>
+    `<div class="weight-row" draggable="true" data-index="${index}"><span class="drag-handle" aria-hidden="true">⠿</span><span>${escapeHTML(item.name)}</span><input type="number" min="0" max="99" value="${item.value}" aria-label="${escapeHTML(item.name)}權重" data-weight="${index}" ${mode === "strict" ? "disabled" : ""}><button data-up="${index}" aria-label="${escapeHTML(item.name)}上移" ${index === 0 ? "disabled" : ""}>↑</button><button data-down="${index}" aria-label="${escapeHTML(item.name)}下移" ${index === weights.length-1 ? "disabled" : ""}>↓</button><button data-remove="${index}" aria-label="刪除${escapeHTML(item.name)}" ${item.name === "其他" ? "disabled" : ""}>×</button></div>`
+  ).join("");
+  $$("[data-weight]").forEach(input => input.oninput = () => {
+    weights[Number(input.dataset.weight)].value = Math.min(99,Math.max(0,Number(input.value) || 0));
+    renderScores();
+  });
+  $$("[data-weight]").forEach(input => input.onchange = () => input.value = weights[Number(input.dataset.weight)].value);
+  $$("[data-up]").forEach(button => button.onclick = () => moveWeight(Number(button.dataset.up),-1));
+  $$("[data-down]").forEach(button => button.onclick = () => moveWeight(Number(button.dataset.down),1));
+  $$("[data-remove]").forEach(button => button.onclick = () => { weights.splice(Number(button.dataset.remove),1); renderWeights(); });
+  $$(".weight-row").forEach(row => {
+    row.ondragstart = event => { draggingIndex = Number(row.dataset.index); event.dataTransfer.setData("text/plain",String(draggingIndex)); row.classList.add("dragging"); };
+    row.ondragover = event => event.preventDefault();
+    row.ondrop = event => {
+      event.preventDefault();
+      if (draggingIndex === null) return;
+      const [item] = weights.splice(draggingIndex,1);
+      weights.splice(Number(row.dataset.index),0,item);
+      draggingIndex = null; renderWeights();
+    };
+    row.ondragend = () => { draggingIndex = null; row.classList.remove("dragging"); };
+  });
+  renderScores();
+}
+function moveWeight(index, direction) {
+  const target = index + direction;
+  if (target < 0 || target >= weights.length) return;
+  [weights[index], weights[target]] = [weights[target], weights[index]];
+  renderWeights();
+  const control = $(`[data-${direction < 0 ? "up" : "down"}="${target}"]`);
+  if (control && !control.disabled) control.focus();
+}
+$("#keywordForm").onsubmit = event => {
+  event.preventDefault();
+  const name = $("#newKeyword").value.trim();
+  if (!name) return;
+  if (weights.some(item => item.name === name)) { toast("此關鍵字已存在。"); return; }
+  weights.splice(Math.max(0,weights.findIndex(item => item.name === "其他")),0,{name,value:1});
+  $("#newKeyword").value = ""; renderWeights(); $("#newKeyword").focus();
+};
+$$("[data-mode]").forEach(button => button.onclick = () => {
+  mode = button.dataset.mode;
+  $$("[data-mode]").forEach(item => item.setAttribute("aria-pressed",String(item === button)));
+  $("#modeHelp").textContent = mode === "weighted" ? "加總所有命中權重；同分時依關鍵字順位決勝。" : "只比較最先命中的關鍵字順位；相同順位依候選順序。";
+  renderWeights();
+});
+$$(".preference input").forEach(input => input.oninput = () => input.nextElementSibling.value = input.value);
+renderWeights();
+
+let packMode = "black";
+const packs = ["鏽蝕工坊","沉沒街區","赤色宴會","無聲迴廊","破碎軌道","夜間列車"];
+const packSelections = {black:new Set(["赤色宴會","沉沒街區"]),white:new Set()};
+function renderPacks() {
+  const query = $("#packSearch").value.trim();
+  const visible = packs.filter(name => name.includes(query));
+  $("#packTags").classList.toggle("whitelist", packMode === "white");
+  $("#packTags").innerHTML = visible.length ? visible.map(name =>
+    `<button data-pack="${escapeHTML(name)}" aria-pressed="${packSelections[packMode].has(name)}">${packSelections[packMode].has(name) ? "✓ " : "＋ "}${escapeHTML(name)}</button>`
+  ).join("") : '<span class="muted small">找不到符合的主題包。</span>';
+  $$("[data-pack]").forEach(button => button.onclick = () => {
+    const selection = packSelections[packMode];
+    selection.has(button.dataset.pack) ? selection.delete(button.dataset.pack) : selection.add(button.dataset.pack);
+    renderPacks();
+  });
+  const count = packSelections[packMode].size;
+  $("#packHelp").textContent = packMode === "black" ? `已排除 ${count} 個主題包；其餘皆可選取。` : count ? `僅允許已選的 ${count} 個主題包。` : "尚未選取：不限制主題包。";
+}
+$$("[data-pack-mode]").forEach(button => button.onclick = () => {
+  packMode = button.dataset.packMode;
+  $$("[data-pack-mode]").forEach(item => item.setAttribute("aria-pressed",String(item === button)));
+  renderPacks();
+});
+$("#packSearch").oninput = renderPacks;
+renderPacks();
+$("#saveStrategy").onclick = () => {
+  if (!$("#rounds").value || !$("#rounds").reportValidity()) return;
+  savedConfig = {
+    rounds:Number($("#rounds").value),team:$("#team").value,
+    teamName:$("#team").selectedOptions[0].textContent.split(" · ")[1],
+    mode, weights:weights.map(item => ({...item})), packMode,
+    packs:[...packSelections[packMode]],
+    useResources:$("#useResources").checked,
+    routes:$$(".preference input").map(input => Number(input.value)),
+    manualEvents:$$(".check-list input").map(input => input.checked)
+  };
+  toast("設定已儲存，將於下次執行套用。");
+};
+$("#updateData").onclick = async () => {
+  const button = $("#updateData");
+  button.disabled = true; button.textContent = "更新中…";
+  $("#dataStatus").textContent = "正在比對資料";
+  await new Promise(resolve => setTimeout(resolve,1200));
+  $("#wikiVersion").textContent = "2026.12.02-r1";
+  $("#wikiUpdated").textContent = `最後更新：${new Date().toLocaleString("zh-TW",{hour12:false})}`;
+  $("#dataStatus").textContent = "✓ 已是最新版本";
+  $("#giftCount").textContent = "249";
+  $("#diffSummary").textContent = "新增 1 · 變更 0 · 刪除 0";
+  $("#diffBody").innerHTML = '<tr><td><span class="badge running">＋ 新增</span></td><td>靜電匣（示範）</td><td class="muted">新增飾品條目與關鍵字對照</td></tr>';
+  button.textContent = "↻ 更新 wiki 資料"; button.disabled = false;
+  toast("模擬更新完成：249 筆飾品資料已就緒。");
+};
+$("#detectWindow").onclick = async () => {
+  $("#detectWindow").disabled = true; $("#windowStatus").textContent = "偵測中…";
+  await new Promise(resolve => setTimeout(resolve,700));
+  $("#windowStatus").textContent = "● 已找到"; $("#detectWindow").disabled = false;
+  toast("模擬偵測完成：1920 × 1080，環境檢查通過。");
+};
+$("#testToast").onclick = () => toast("測試通知：鏡牢執行完成，5 / 5 輪。");
+
+const records = [
+  {id:"MD-1202-01",duration:"00:24:18",reason:"11:44:18 · 偵測戰敗畫面，已停止輸入並保留前後畫面。",decision:"11:42:03 · 當前路線只有精英節點可通行，依可達性優先選擇。戰敗後觸發停止條件，未自動重試。",frames:[["11:44:16","停止前 · 戰鬥進行中"],["11:44:18","停止當下 · 辨識戰敗"],["11:44:20","停止後 · 保留結算畫面"]]},
+  {id:"MD-1201-03",duration:"01:32:46",reason:"23:36:46 · 已完成預定 5 輪，結算後結束執行。",decision:"23:36:42 · 結算畫面辨識成功，依「一律消耗資源」設定領取獎勵。完成數達預定輪數，停止建立新一輪。",frames:[["23:36:40","最終戰鬥完成"],["23:36:42","確認資源結算"],["23:36:46","全部輪數完成"]]},
+  {id:"MD-1201-02",duration:"00:41:09",reason:"19:17:09 · 使用者按下 F10，立即停止本次執行。",decision:"19:17:08 · 原計畫前往事件節點。收到緊急停止指令後取消後續模擬操作，保存當前畫面。",frames:[["19:17:07","停止前 · 路線選擇"],["19:17:09","收到 F10 指令"],["19:17:10","停止後 · 畫面保留"]]}
+];
+function showRecord(index) {
+  const record = records[index];
+  $$("[data-record]").forEach(row => row.classList.toggle("selected",Number(row.dataset.record) === index));
+  $$("[data-record-button]").forEach(button => button.setAttribute("aria-pressed",String(Number(button.dataset.recordButton) === index)));
+  $("#recordTitle").textContent = `執行 #${record.id}`;
+  $("#recordDuration").textContent = `耗時 ${record.duration}`;
+  $("#recordReason").textContent = record.reason;
+  $("#recordDecision").textContent = record.decision;
+  $("#evidenceList").innerHTML = record.frames.map((frame, frameIndex) =>
+    `<button class="evidence ${index === 0 && frameIndex > 0 ? "failed" : ""}" data-frame="${frameIndex}"><div class="evidence-art" aria-hidden="true"></div><div class="evidence-caption">${frame[1]}<span class="mono">${frame[0]}</span></div></button>`
+  ).join("");
+  $$("[data-frame]").forEach(button => button.onclick = () => {
+    const frame = record.frames[Number(button.dataset.frame)];
+    $("#dialogTitle").textContent = frame[1];
+    $("#dialogDescription").textContent = `${record.id} · ${frame[0]} · ${record.reason}`;
+    $("#evidenceDialog").showModal();
+  });
+}
+$$("[data-record-button]").forEach(button => button.onclick = () => showRecord(Number(button.dataset.recordButton)));
+$("#closeDialog").onclick = () => $("#evidenceDialog").close();
+showRecord(0);
+</script>
+</body>
+</html>
