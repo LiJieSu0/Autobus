@@ -102,3 +102,42 @@ def test_test_toast_uses_profile(tmp_path):
     got = []
     r = make(tmp_path, notifier_factory=lambda toast, sound: (got.append((toast, sound)), N())[1]).test_toast()
     assert r["ok"] and len(sent) == 1 and got == [(r["toast"], r["sound"])]
+
+
+def test_catalog_status_and_update_with_injected_sync(tmp_path):
+    import json
+    import time
+
+    from limbus_auto.gui.bridge import Bridge
+
+    cat = tmp_path / "catalog"
+    cat.mkdir()
+    (cat / "meta.json").write_text(json.dumps({"fetched_at": "2026-12-02T02:45:59+00:00",
+                                               "counts": {"gifts": 967}, "warnings": []}), encoding="utf-8")
+    calls = []
+
+    def fake_sync(out, log):
+        calls.append(out)
+        return {"diff": {"gifts": {"added": ["new_gift"], "removed": [], "changed": []}}, "meta": {}}
+
+    b = Bridge(lambda *a: None, tmp_path / "p.toml", tmp_path / "traces", catalog_dir=cat, catalog_sync=fake_sync)
+    st = b.catalog_status()
+    assert st["counts"] == {"gifts": 967} and st["job"]["state"] == "idle"
+    assert b.update_catalog()["ok"]
+    for _ in range(100):
+        if b.catalog_status()["job"]["state"] != "running":
+            break
+        time.sleep(0.01)
+    job = b.catalog_status()["job"]
+    assert job["state"] == "done" and "+ new_gift" in job["text"] and calls == [cat]
+
+
+def test_catalog_update_refused_while_a_run_is_active(tmp_path):
+    from types import SimpleNamespace
+
+    from limbus_auto.gui.bridge import Bridge
+
+    b = Bridge(lambda *a: None, tmp_path / "p.toml", tmp_path / "traces", catalog_dir=tmp_path,
+               catalog_sync=lambda out, log: (_ for _ in ()).throw(AssertionError("must not sync")))
+    b._session = SimpleNamespace(status=lambda: {"running": True})
+    assert not b.update_catalog()["ok"]

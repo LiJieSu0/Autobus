@@ -34,8 +34,12 @@ def _jsonable(obj):
 
 class Bridge:
     def __init__(self, session_factory, profile_path: Path | str, traces_root: Path | str = "traces",
-                 window_factory=None, notifier_factory=None) -> None:
+                 window_factory=None, notifier_factory=None, catalog_dir: Path | str | None = None,
+                 catalog_sync=None) -> None:
         self._factory = session_factory
+        self._catalog_dir = Path(catalog_dir) if catalog_dir is not None else None
+        self._catalog_sync = catalog_sync  # (out_dir, log) -> {'diff','meta',...}（測試可注入，不連網）
+        self._catalog_job: dict = {"state": "idle", "text": ""}
         self._window_factory = window_factory      # () -> GameWindow（測試可注入）
         self._notifier_factory = notifier_factory  # (toast, sound) -> notifier
         self._profile = Path(profile_path)
@@ -224,6 +228,51 @@ class Bridge:
         except OSError as e:
             return {"ok": False, "error": str(e)}
         return {"ok": True, "name": name, "data_url": f"data:image/jpeg;base64,{b64}"}
+
+    # ---------------- 資料（wiki） ----------------
+    def _cat_dir(self) -> Path:
+        if self._catalog_dir is None:
+            from limbus_auto.catalog.sync import defaultCatalogDir
+            self._catalog_dir = defaultCatalogDir()
+        return self._catalog_dir
+
+    def catalog_status(self) -> dict:
+        """目前 resources/catalog 的版本（抓取時間、筆數、警告數）與更新工作狀態。"""
+        try:
+            meta = json.loads((self._cat_dir() / "meta.json").read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            meta = {}
+        return {"fetched_at": meta.get("fetched_at", ""), "counts": meta.get("counts", {}),
+                "warnings": len(meta.get("warnings", [])), "job": dict(self._catalog_job)}
+
+    def update_catalog(self) -> dict:
+        """背景執行 wiki 同步（會寫 resources/catalog）。執行鏡牢時不允許，避免換掉正在用的資料。"""
+        if self._session is not None and self._session.status().get("running"):
+            return {"ok": False, "error": "鏡牢執行中，請先停止再更新資料"}
+        with self._lock:
+            if self._catalog_job["state"] == "running":
+                return {"ok": False, "error": "已在更新中"}
+            self._catalog_job = {"state": "running", "text": ""}
+
+        def work() -> None:
+            try:
+                from limbus_auto.catalog.diffing import formatDiff
+
+                fn = self._catalog_sync
+                if fn is None:
+                    from limbus_auto.catalog.sync import sync
+                    fn = lambda out, log: sync(out, icons=True, log=log)  # noqa: E731
+                result = fn(self._cat_dir(), self._append_log)
+                text = formatDiff(result["diff"])
+                self._append_log("wiki 資料更新完成")
+                self._append_log(text)
+                self._catalog_job = {"state": "done", "text": text}
+            except Exception as e:  # noqa: BLE001  網路／解析錯誤都回報給畫面
+                self._append_log(f"wiki 資料更新失敗: {type(e).__name__}: {e}")
+                self._catalog_job = {"state": "error", "text": f"{type(e).__name__}: {e}"}
+
+        threading.Thread(target=work, name="catalog-sync", daemon=True).start()
+        return {"ok": True}
 
     # ---------------- 系統 ----------------
     def detect_window(self) -> dict:

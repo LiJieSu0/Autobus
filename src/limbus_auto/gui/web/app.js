@@ -327,3 +327,24 @@ async function init() {
 }
 window.addEventListener("pywebviewready", init);
 if (!window.pywebview) setTimeout(() => { if (!api) init(); }, 1500);
+
+// ---------- 資料（wiki） ----------
+const CAT_STATE = { idle: "未更新", running: "更新中…", done: "完成", error: "失敗" };
+let catTimer = null;
+async function loadCatalog() {
+  const c = await call("catalog_status");
+  $("catFetched").textContent = c.fetched_at ? c.fetched_at.replace("T", " ").slice(0, 19) + " UTC" : "—";
+  $("catCounts").textContent = Object.entries(c.counts || {}).map(([k, v]) => `${k} ${v}`).join(" · ") +
+    (c.warnings ? `（警告 ${c.warnings}）` : "");
+  $("catState").textContent = CAT_STATE[c.job.state] || c.job.state;
+  $("updateData").disabled = c.job.state === "running";
+  if (c.job.text) $("catDiff").textContent = c.job.text;
+  clearTimeout(catTimer);
+  if (c.job.state === "running") catTimer = setTimeout(loadCatalog, 2000);
+}
+$("updateData").addEventListener("click", async () => {
+  const r = await call("update_catalog");
+  if (!r.ok) alert(r.error);
+  loadCatalog();
+});
+document.querySelector('nav button[data-page="data"]').addEventListener("click", loadCatalog);

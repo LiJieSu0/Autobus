@@ -139,7 +139,20 @@ other</textarea>
 
       <section id="data" class="page" hidden>
         <div class="page-heading"><div><div class="eyebrow">DATA</div><h1>資料</h1></div></div>
-        <div class="card"><div class="placeholder">尚未實作（wiki 資料更新、飾品／事件／主題包瀏覽）。設計稿見 docs/design/gui-mockup.html。</div></div>
+        <div class="card">
+          <div class="card-head"><h3>wiki 資料</h3><button id="updateData" class="btn-primary">↻ 更新 wiki 資料</button></div>
+          <div class="card-body">
+            <div class="info-line"><span class="muted">目前版本（抓取時間）</span><span class="mono" id="catFetched">—</span></div>
+            <div class="info-line"><span class="muted">筆數</span><span class="mono" id="catCounts">—</span></div>
+            <div class="info-line"><span class="muted">更新狀態</span><span id="catState">—</span></div>
+            <p class="muted small">從 limbuscompany.wiki.gg 重新抓飾品／事件／主題包並覆寫 resources/catalog（含飾品圖示，需數分鐘）。執行鏡牢時不能更新。資料來源：Limbus Company Wiki 貢獻者，CC BY-SA 4.0。</p>
+          </div>
+        </div>
+        <div class="card" style="margin-top:16px">
+          <div class="card-head"><h3>最近更新差異</h3></div>
+          <div class="card-body"><pre class="mono small" id="catDiff" style="white-space:pre-wrap;max-height:320px;overflow:auto">（尚未在這次開啟中更新）</pre></div>
+        </div>
+        <div class="card" style="margin-top:16px"><div class="placeholder">飾品／事件／主題包瀏覽：尚未實作。</div></div>
       </section>
       <section id="history" class="page" hidden>
         <div class="page-heading"><div><div class="eyebrow">ARCHIVE / EVIDENCE</div><h1>紀錄與證據</h1><p>從停止原因回溯畫面與決策。</p></div><button id="refreshRuns">↻ 重新整理</button></div>
