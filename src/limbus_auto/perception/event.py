@@ -52,7 +52,9 @@ def parse_desc(desc: str) -> dict:
         else:
             keyword = next((k for k in KEYWORDS if k in s), None)
     gains = "gain" in s or "heal" in s or "earn" in s or "obtain" in s
-    negative = any(w in s for w in NEGATIVE_WORDS if w != "-") and not gains
+    # 收益與負面分開記（Codex 審查 #15：「Gain …; take damage」不能算無判定正面）；「Damage Up」是增益狀態
+    neg_text = s.replace("damageup", "")
+    negative = any(w in neg_text for w in NEGATIVE_WORDS if w != "-")
     return {"judged": judged, "rate": rate, "keyword": keyword, "gains": gains, "negative": negative}
 
 

@@ -137,3 +137,12 @@ def test_consecutive_result_clicks_use_different_points():
     wf, wait = EventWorkflow(), live_view("event_result_text_wait_01.png")
     points = [wf.step(wait).point for _ in range(4)]
     assert len(set(points)) == 4
+
+
+def test_mixed_gain_and_damage_is_not_a_sure_positive():
+    # Codex 審查 #15：收益＋受傷的選項不能當成「無判定正面」優先選
+    from limbus_auto.perception.event import parse_desc
+
+    mixed = parse_desc("Gain 1 random E.G.O Gift. All Sinners take 10 damage.")
+    assert mixed["gains"] and mixed["negative"]
+    assert not parse_desc("Gain 2 Damage Up next turn")["negative"]
