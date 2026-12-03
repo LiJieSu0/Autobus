@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import ctypes
+import time
 from ctypes import wintypes
 from dataclasses import dataclass
 
@@ -167,12 +168,19 @@ class GameWindow:
             return True
         if self.is_minimized():
             win32gui.ShowWindow(self.hwnd, win32con.SW_RESTORE)
-        try:
-            win32api.keybd_event(win32con.VK_MENU, 0, 0, 0)
-            win32api.keybd_event(win32con.VK_MENU, 0, win32con.KEYEVENTF_KEYUP, 0)
-            win32gui.SetForegroundWindow(self.hwnd)
-        except Exception:  # pywintypes.error：被前景鎖擋下；由呼叫端用 is_foreground 判斷
-            pass
+        # 切換要一點時間才生效，GUI（WebView2）在前景時第一次常被擋：最多試 3 次，每次等到 1 秒
+        for _ in range(3):
+            try:
+                win32api.keybd_event(win32con.VK_MENU, 0, 0, 0)
+                win32api.keybd_event(win32con.VK_MENU, 0, win32con.KEYEVENTF_KEYUP, 0)
+                win32gui.BringWindowToTop(self.hwnd)
+                win32gui.SetForegroundWindow(self.hwnd)
+            except Exception:  # pywintypes.error：被前景鎖擋下；由呼叫端用 is_foreground 判斷
+                pass
+            for _ in range(10):
+                if self.is_foreground():
+                    return True
+                time.sleep(0.1)
         return self.is_foreground()
 
     def check_supported(self) -> SupportResult:
