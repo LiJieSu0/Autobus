@@ -12,7 +12,9 @@ from dataclasses import dataclass
 from limbus_auto.config.schema import Settings
 from limbus_auto.domain.states import TerminationReason
 from limbus_auto.domain.steps import Expect, Stop, Wait
-from limbus_auto.perception.shop import ShelfItem, read_cost, read_heal_price, read_shelf
+from difflib import SequenceMatcher
+
+from limbus_auto.perception.shop import ShelfItem, match_gift_name, norm_name, read_cost, read_heal_price, read_shelf
 from limbus_auto.perception.view import View
 from limbus_auto.workflows.common import click_anchor, click_point, left_scene
 from limbus_auto.workflows.gift_pick import gift_score
@@ -34,6 +36,11 @@ KEYWORD_POINTS = {
 }
 KEYWORD_DIALOG_REFRESH = (1176.0, 840.0)
 KEYWORD_DIALOG_CANCEL = (743.0, 840.0)
+# 購買確認框（live shop_purchase_popup_01）：標題「Purchase E.G.O Gifts」與黃底商品名
+POPUP_TITLE_ROI = (500, 220, 560, 60)
+POPUP_NAME_ROI = (505, 530, 270, 130)
+POPUP_NAME_MIN_RATIO = 0.6
+MAX_POPUP_READS = 3
 
 
 def refresh_keyword(weights: dict[str, int]) -> str | None:
@@ -80,6 +87,15 @@ def plan_purchases(items: list[ShelfItem], cost: int, weights: dict[str, int],
     return plan, skipped
 
 
+def same_item(popup_name: str, item: ShelfItem) -> bool:
+    """確認框商品名與貨架上預定購買的是同一件（gift_id 相同，或名稱相似）。"""
+    gid, _ = match_gift_name(popup_name, None)
+    if gid is not None and gid == item.gift_id:
+        return True
+    a, b = norm_name(popup_name), norm_name(item.name_text)
+    return bool(a and b) and (a in b or b in a or SequenceMatcher(None, a, b).ratio() >= POPUP_NAME_MIN_RATIO)
+
+
 class ShopWorkflow:
     def __init__(self, settings: Settings | None = None) -> None:
         self._s = settings or Settings()
@@ -92,6 +108,7 @@ class ShopWorkflow:
         self._bought: set[str] = set()
         self._cost: int | None = None
         self._pending: BuyDecision | None = None
+        self._popup_reads = 0
         self._open_retries = 0
         self._verify: tuple[int | None, BuyDecision] | None = None
         self._healed = False
@@ -219,6 +236,7 @@ class ShopWorkflow:
 
     def _open_purchase(self, d: BuyDecision, retry: bool = False):
         self._pending = d
+        self._popup_reads = 0
         return click_point(d.item.click, f"shop:open_purchase {d.item.name_text} ({d.reason}){' retry' if retry else ''}",
                            Expect(check=lambda v: v.has("shop.purchase"), timeout=4.0,
                                   description="item_click->purchase_popup"), retryable=True)
@@ -261,9 +279,22 @@ class ShopWorkflow:
 
     # ---- 購買確認框 ----
     def _confirm_purchase(self, view: View):
-        d, self._pending = self._pending, None
+        d = self._pending
         if d is None:
             return Stop(TerminationReason.UNKNOWN, "shop_purchase_popup_without_pending_item")
+        # 按 Purchase 前核對確認框真的是預定的飾品（Codex 審查 #5：貨架重排時可能點到 Replace Skill 等）
+        title = " ".join(l.text for l in view.ocr(POPUP_TITLE_ROI, 0.3))
+        name = " ".join(l.text for l in view.ocr(POPUP_NAME_ROI, 0.3))
+        if not title or not name:
+            self._popup_reads += 1
+            if self._popup_reads >= MAX_POPUP_READS:
+                return Stop(TerminationReason.UNKNOWN, f"shop_purchase_popup_unreadable:{title!r}/{name!r}")
+            return Wait("shop_purchase_popup_settling", 0.6)
+        if "gift" not in title.lower() or "skill" in title.lower():
+            return Stop(TerminationReason.UNKNOWN, f"shop_purchase_not_a_gift:{title}")
+        if not same_item(name, d.item):
+            return Stop(TerminationReason.UNKNOWN, f"shop_purchase_item_mismatch:{name}!={d.item.name_text}")
+        self._pending = None
         self._verify = (self._cost, d)
         act = click_anchor(view, "shop.purchase", f"shop:purchase {d.item.name_text}",
                            Expect(check=lambda v: not v.has("shop.purchase"), timeout=6.0,

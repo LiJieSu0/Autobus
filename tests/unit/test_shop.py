@@ -235,3 +235,41 @@ def test_rest_page_without_heal_setting_only_returns():
     # Codex 審查：開啟時已在治療頁、或接管後停在那裡，不能因 shop_heal=False 以外的路徑點全體治療
     step = ShopWorkflow().step(_RestOptions())
     assert isinstance(step, Act) and step.reason == "shop:heal_return"
+
+
+def _popup(title, name):
+    from limbus_auto.workflows.shop import POPUP_NAME_ROI, POPUP_TITLE_ROI
+
+    canned = {tuple(COST_ROI): [("510", (859, 176, 66, 57))], tuple(SHELF_ROI): SHELF_LINES}
+    if title:
+        canned[tuple(POPUP_TITLE_ROI)] = [(title, (680, 235, 300, 30))]
+    if name:
+        canned[tuple(POPUP_NAME_ROI)] = [(n, (540, 570 + 30 * i, 200, 28)) for i, n in enumerate(name)]
+    return live_view_ocr("shop_purchase_popup_01.png", canned)
+
+
+def _pending_wf(name_text, gift_id):
+    from limbus_auto.workflows.shop import BuyDecision
+
+    wf = ShopWorkflow()
+    wf._pending = BuyDecision(ShelfItem(name_text, gift_id, 148, (1200.0, 500.0)), 3, "test")
+    return wf
+
+
+def test_purchase_confirmed_only_when_popup_shows_the_planned_gift():
+    # Codex 審查 #5：按 Purchase 前核對確認框的標題與商品名
+    ok = _pending_wf("High-tensility Shoes", None).step(_popup("Purchase E.G.0 Gifts", ["High-tensility", "Shoes"]))
+    assert isinstance(ok, Act) and ok.reason.startswith("shop:purchase")
+    wrong = _pending_wf("Melted Paraffin", None).step(_popup("Purchase E.G.0 Gifts", ["High-tensility", "Shoes"]))
+    assert isinstance(wrong, Stop) and "item_mismatch" in wrong.detail
+    skill = _pending_wf("High-tensility Shoes", None).step(_popup("Replace Skill", ["High-tensility", "Shoes"]))
+    assert isinstance(skill, Stop) and "not_a_gift" in skill.detail
+
+
+def test_unreadable_purchase_popup_waits_then_stops():
+    from limbus_auto.workflows.shop import MAX_POPUP_READS
+
+    wf = _pending_wf("High-tensility Shoes", None)
+    view = _popup(None, None)
+    steps = [wf.step(view) for _ in range(MAX_POPUP_READS)]
+    assert all(isinstance(s, Wait) for s in steps[:-1]) and isinstance(steps[-1], Stop)
