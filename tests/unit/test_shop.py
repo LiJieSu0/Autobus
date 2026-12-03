@@ -273,3 +273,16 @@ def test_unreadable_purchase_popup_waits_then_stops():
     view = _popup(None, None)
     steps = [wf.step(view) for _ in range(MAX_POPUP_READS)]
     assert all(isinstance(s, Wait) for s in steps[:-1]) and isinstance(steps[-1], Stop)
+
+
+def test_resume_drops_shelf_plan_but_keeps_irreversible_progress():
+    # Codex #10：接管期間貨架可能被刷新／重排，恢復後要重新辨識；已買與刷新次數不能重置
+    from limbus_auto.workflows.shop import BuyDecision
+
+    wf = ShopWorkflow()
+    d = BuyDecision(ShelfItem("Green Spirit", "green_spirit", 146, (1100.0, 400.0)), 2, "score=2")
+    wf._plan, wf._pending, wf._leave_pt = [d], d, (1.0, 2.0)
+    wf._bought, wf._refreshes, wf._kw_opened = {"meat_tenderizer"}, 2, True
+    wf.on_resume()
+    assert wf._plan is None and wf._pending is None and wf._leave_pt is None
+    assert wf._bought == {"meat_tenderizer"} and wf._refreshes == 2 and wf._kw_opened

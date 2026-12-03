@@ -125,7 +125,14 @@ class ShopWorkflow:
         self._rerollable = 0  # 貨架上未買的飾品格數（刷新只會換掉這些）
 
     def on_resume(self) -> None:
-        self._pending = None  # 接管後重新觀察；已規劃的購買清單保留
+        # 接管期間貨架可能被刷新／重排：丟掉畫面衍生的計畫與座標，重新辨識（Codex #10）。
+        # 已買清單、刷新次數、Keyword Refresh 進度與購買核對（_verify 以 Cost 變化為證）保留。
+        self._pending = None
+        self._plan = None
+        self._popup_reads = 0
+        self._open_retries = 0
+        self._leave_pt = None
+        self._leave_waits = 0
 
     # ---- 場景入口 ----
     def step(self, view: View):
