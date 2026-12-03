@@ -179,3 +179,15 @@ def test_slow_decision_rechecks_screen_and_drops_stale_action(tmp_path):
     res = rig.run(Slow())
     assert res.detail == "saw:event" and rig.sent == []
     assert any(e["kind"] == "stale_decision" for e in rig.trace.events)
+
+
+def test_rejected_action_does_not_count_as_a_repeat():
+    # live 12/03：GUI 按「繼續」後遊戲不在前景，同一動作被拒絕 4 次就被判成 repeated_action
+    pm = ProgressMonitor(VirtualClock(), max_repeat=3)
+    pm.observe("event")
+    key = ("event", "click", (1390.0, 330.0))
+    for _ in range(5):
+        assert pm.acted(key) is None
+        pm.unacted()
+    assert [pm.acted(key) for _ in range(3)] == [None, None, None]
+    assert pm.acted(key).reason is T.UNKNOWN

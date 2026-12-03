@@ -132,3 +132,21 @@ def test_mirror_session_start_stop_resume_status(monkeypatch):
     assert not st["running"] and st["exit_code"] == 0 and st["last_result"] == "user_stopped user_stopped"
     assert st["run_index"] == 1  # session_stop 已鎖存，不會開第 2 輪
     assert any("runs: completed=0/3" in ln for ln in lines)
+
+
+def test_live_resume_brings_the_game_back_to_the_foreground():
+    # GUI 按「繼續」時前景是 GUI：要先切回遊戲再解除暫停
+    from types import SimpleNamespace
+
+    import limbus_auto.dev_run as dr
+    from limbus_auto.diagnostics.replay import FakeInput
+    from limbus_auto.runtime.pause import PauseController
+
+    calls = []
+    win = SimpleNamespace(bring_to_foreground=lambda: calls.append("fg") or True)
+    s = dr.MirrorSession(win, "run_end", False, None, 1, log=lambda _l: None)
+    pause = PauseController(FakeInput())
+    pause.takeover()
+    s._cur["pause"] = pause
+    s.resume()
+    assert calls == ["fg"] and not pause.paused

@@ -70,6 +70,10 @@ class ProgressMonitor:
             return Verdict(TerminationReason.UNKNOWN, f"repeated_action:{key}")
         return None
 
+    def unacted(self) -> None:
+        """上一次 acted 的動作沒送出（被拒絕）：不算重複次數（拒絕次數另由 controller 的 max_rejects 管）。"""
+        self._repeat = max(0, self._repeat - 1)
+
     def _find_loop(self) -> list[str] | None:
         for period in (2, 3):
             n = period * self._cycles

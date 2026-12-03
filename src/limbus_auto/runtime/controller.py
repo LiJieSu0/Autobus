@@ -233,6 +233,7 @@ class Controller:
         except ActionRejected as e:
             if e.reason == "stopped":
                 return self._finish(TerminationReason.USER_STOPPED, self._cancel.reason or str(e))
+            self._progress.unacted()  # 沒送出的動作不算「重複動作」（live 12/03：繼續後遊戲不在前景，拒絕 4 次被判卡住）
             if e.reason == "paused":  # 送出途中被接管：動作作廢，等「繼續」後重新觀察
                 self._trace.event("act_rejected", reason="paused")
                 return None

@@ -163,6 +163,9 @@ class MirrorSession:
         """使用者接管暫停後的「繼續」（控制器會重新觀察、重置工作流，不從中斷步驟續做）。"""
         pause = self._cur.get("pause")
         if pause is not None:
+            if not self.dry_run:  # GUI 按「繼續」時前景是 GUI：先把遊戲切回前景，否則每個動作都被 not_foreground 拒絕
+                if not self.win.bring_to_foreground():
+                    self._log("resume: could not bring the game to the foreground")
             pause.resume()
 
     def start(self) -> bool:
