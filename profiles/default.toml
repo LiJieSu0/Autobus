@@ -2,7 +2,9 @@ schema_version = 1
 team_slot = 2
 runs = 1
 weight_mode = "weighted"
-theme_blacklist = ["Automated Factory"]
+theme_blacklist = [
+    "Automated Factory",
+]
 theme_whitelist = []
 reward_card_preference = [
     "ego_gift",
@@ -10,12 +12,20 @@ reward_card_preference = [
     "ego_resource",
     "other",
 ]
-starlight_picks = [1, 2, 3, 4]
+starlight_picks = [
+    1,
+    2,
+    3,
+    4,
+]
 shop_heal = false
 shop_buy_other = true
 shop_refresh_max = 3
 shop_keyword_refresh_min_cost = 600
-act_delay = [0.5, 1.3]
+act_delay = [
+    0.5,
+    1.3,
+]
 settlement_consume = true
 auto_fit_window = true
 language = "en"
@@ -23,10 +33,10 @@ notify_toast = true
 notify_sound = true
 
 [keyword_weights]
-charge = 3
-tremor = 2
-bleed = 1
-other = 0
+charge = 4
+tremor = 3
+bleed = 2
+other = 1
 
 [route_preference]
 event = [
