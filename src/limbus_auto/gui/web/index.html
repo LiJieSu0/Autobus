@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>limbus-auto — 鏡牢自動化助手</title>
+<link rel="stylesheet" href="style.css">
+<style>
+.scene img { width: 100%; height: 100%; object-fit: contain; display: block; background: #101518; }
+.scene-empty { position: absolute; inset: 0; display: grid; place-items: center; color: var(--dim); }
+.placeholder { padding: 40px 20px; text-align: center; color: var(--muted); }
+.form-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+.weight-row { grid-template-columns: 1fr 65px 24px 24px 24px; }
+.msg { margin-left: 12px; font-size: 12px; }
+textarea { width: 100%; background: var(--bg); border: 1px solid var(--border); color: var(--text); border-radius: 6px; padding: 8px 10px; font: 12px var(--mono); }
+.decision-row { padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 12px; }
+.decision-row:last-child { border: 0; }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside aria-label="主導覽">
+    <div class="brand"><div class="brand-name">limbus-auto</div><div class="brand-sub">MIRROR ASSISTANT</div></div>
+    <nav>
+      <button data-page="dashboard" aria-current="page"><span class="nav-icon" aria-hidden="true">◈</span>儀表板<span class="nav-num">01</span></button>
+      <button data-page="strategy"><span class="nav-icon" aria-hidden="true">≋</span>策略設定<span class="nav-num">02</span></button>
+      <button data-page="data"><span class="nav-icon" aria-hidden="true">▤</span>資料<span class="nav-num">03</span></button>
+      <button data-page="history"><span class="nav-icon" aria-hidden="true">◷</span>紀錄與證據<span class="nav-num">04</span></button>
+      <button data-page="system"><span class="nav-icon" aria-hidden="true">⚙</span>系統<span class="nav-num">05</span></button>
+    </nav>
+    <div class="aside-bottom small muted">緊急停止 <kbd>F10</kbd></div>
+  </aside>
+
+  <main>
+    <div class="topbar"><span id="connMsg">等待後端連線…</span><span>移動滑鼠／鍵盤會自動暫停，按「繼續」恢復</span></div>
+    <div class="content">
+
+      <section id="dashboard" class="page">
+        <div class="page-heading">
+          <div><div class="eyebrow">OPERATIONS / MIRROR DUNGEON</div><h1>鏡牢控制台</h1><p>觀察決策、掌握進度，隨時接管。</p></div>
+          <span class="badge stopped" id="statusBadge" role="status"><span class="dot"></span>閒置</span>
+        </div>
+        <div class="card">
+          <div class="control-card">
+            <div>
+              <div class="control-title"><h3 id="operationTitle">尚未開始</h3></div>
+              <div class="muted small" id="operationDetail">按「開始」會先把遊戲視窗帶到前景再執行。</div>
+              <div class="progress" role="progressbar" aria-label="本次完成進度"><span id="runProgress" style="width:0"></span></div>
+            </div>
+            <div class="controls" aria-label="執行控制">
+              <button class="btn-primary" id="startBtn">▶ 開始</button>
+              <button id="pauseBtn" disabled>▶ 繼續</button>
+              <button class="btn-danger" id="stopBtn" disabled>■ 停止</button>
+            </div>
+          </div>
+          <div class="stats" style="border-top:1px solid var(--border)">
+            <div class="stat"><div class="stat-label">執行輪數</div><div class="stat-value"><input id="runsInput" type="number" min="1" max="99" value="1"></div></div>
+            <div class="stat"><div class="stat-label">目前輪</div><div class="stat-value mono" id="sumRound">0 <small>/ 0</small></div></div>
+            <div class="stat"><div class="stat-label">上一輪結果</div><div class="stat-value small mono" id="sumResult">—</div></div>
+            <div class="stat"><div class="stat-label">模擬（dry-run）</div><div class="stat-value"><label class="switch"><input type="checkbox" id="dryRun" aria-label="模擬"><span class="switch-track"></span></label></div></div>
+          </div>
+        </div>
+
+        <div class="dashboard-grid">
+          <div class="card">
+            <div class="card-head"><h3>遊戲畫面（最新關鍵幀）</h3><span class="small muted" id="frameLabel"></span></div>
+            <div class="scene"><img id="frameImg" alt="最新關鍵幀" hidden><div class="scene-empty" id="frameEmpty">尚無關鍵幀</div></div>
+            <div class="scene-foot"><span id="frameName">—</span><span>960 × 540</span></div>
+          </div>
+          <div class="card">
+            <div class="card-head"><h3>最近決策</h3><span class="muted small" id="decisionCount"></span></div>
+            <div class="decision" id="decisionList"><span class="muted">尚無決策</span></div>
+          </div>
+        </div>
+
+        <div class="card log-card">
+          <div class="card-head"><div class="flex"><h3>即時紀錄</h3><span class="muted small" id="logCount">0 筆</span></div>
+            <div class="log-filters" aria-label="紀錄等級篩選"><button data-level="ALL" aria-pressed="true">全部</button><button data-level="INFO" aria-pressed="false">INFO</button><button data-level="WARN" aria-pressed="false">WARN</button><button data-level="ERROR" aria-pressed="false">ERROR</button></div></div>
+          <div class="log-stream" id="logStream" role="log" aria-live="off" tabindex="0"></div>
+        </div>
+      </section>
+
+      <section id="strategy" class="page" hidden>
+        <div class="page-heading">
+          <div><div class="eyebrow">CONFIGURATION / STRATEGY</div><h1>策略設定</h1><p>儲存到 profiles/default.toml；下一次開始時套用（執行中不影響本次）。</p></div>
+          <div class="flex"><button class="btn-primary" id="saveStrategy">儲存設定</button><span class="msg" id="saveMsg" role="status"></span></div>
+        </div>
+        <div class="settings-grid">
+          <div class="stack">
+            <div class="card">
+              <div class="card-head"><h3>關鍵字優先策略</h3><span class="small muted">使用 ↑ ↓ 排序（順位）</span></div>
+              <div class="card-body">
+                <div class="segmented" aria-label="決策模式"><button data-mode="weighted" aria-pressed="true">加權</button><button data-mode="lexicographic" aria-pressed="false">嚴格順位</button></div>
+                <p class="muted small" id="modeHelp" style="margin-top:9px"></p>
+                <div id="weightList"></div>
+                <form class="add-keyword" id="keywordForm"><input id="newKeyword" placeholder="新增關鍵字" aria-label="新增關鍵字" maxlength="24"><button type="submit" style="white-space:nowrap">＋ 新增</button></form>
+                <div class="preview">
+                  <div class="flex between"><h3>候選評分預覽</h3><span class="small copper">每行一個候選，填命中的關鍵字（逗號分隔）</span></div>
+                  <textarea id="previewInput" rows="3" aria-label="候選關鍵字">charge
+tremor, bleed
+other</textarea>
+                  <div id="scorePreview" style="margin-top:8px"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="stack">
+            <div class="card">
+              <div class="card-head"><h3>執行</h3></div>
+              <div class="card-body">
+                <div class="form-row"><label for="teamSlot">隊伍欄位（team_slot）</label><input id="teamSlot" type="number" min="1" max="99"></div>
+                <div class="form-row"><label for="runsSetting">預設輪數（runs）</label><input id="runsSetting" type="number" min="1" max="99"></div>
+                <div class="form-row"><label for="delayMin">動作間隔 min（秒）</label><input id="delayMin" type="number" min="0" step="0.1"></div>
+                <div class="form-row"><label for="delayMax">動作間隔 max（秒）</label><input id="delayMax" type="number" min="0" step="0.1"></div>
+                <div class="switch-row"><div><h3>結算一律消耗資源</h3><p class="muted small">settlement_consume</p></div><label class="switch"><input type="checkbox" id="settlementConsume" aria-label="結算消耗資源"><span class="switch-track"></span></label></div>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-head"><h3>主題包篩選</h3><span class="muted small">主題包英文名，逗號分隔</span></div>
+              <div class="card-body">
+                <div class="field"><label for="blacklist">黑名單（theme_blacklist）</label><input id="blacklist" style="width:100%"></div>
+                <div class="field"><label for="whitelist">白名單（theme_whitelist，空＝不限）</label><input id="whitelist" style="width:100%"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="data" class="page" hidden>
+        <div class="page-heading"><div><div class="eyebrow">DATA</div><h1>資料</h1></div></div>
+        <div class="card"><div class="placeholder">尚未實作（wiki 資料更新、飾品／事件／主題包瀏覽）。設計稿見 docs/design/gui-mockup.html。</div></div>
+      </section>
+      <section id="history" class="page" hidden>
+        <div class="page-heading"><div><div class="eyebrow">HISTORY</div><h1>紀錄與證據</h1></div></div>
+        <div class="card"><div class="placeholder">尚未實作（歷次執行與失敗證據）。</div></div>
+      </section>
+      <section id="system" class="page" hidden>
+        <div class="page-heading"><div><div class="eyebrow">SYSTEM</div><h1>系統</h1></div></div>
+        <div class="card"><div class="placeholder">尚未實作（通知、視窗、語言設定）。</div></div>
+      </section>
+
+    </div>
+  </main>
+</div>
+<script src="app.js"></script>
+</body>
+</html>
