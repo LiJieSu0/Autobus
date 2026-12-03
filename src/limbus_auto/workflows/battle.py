@@ -14,12 +14,13 @@ MAX_ENTER_CYCLES = 3  # P→Enter 循環上限
 # 卡住時的滑鼠「喚醒」點擊：左下角空白暗區（live run 6 戰鬥畫面，不是角色、技能或按鈕）
 NUDGE_POINT = (170.0, 840.0)
 NUDGE_CLICKS = 2
-# 勝率模式「已選中」的 UI 證據：技能卡條（battle.win_rate_card）。實機尚未確認 P 之前是否已可見。
-WIN_RATE_EVIDENCE = "battle.win_rate_card"
+# 勝率模式「已選中」的 UI 證據：技能卡條（battle.win_rate_card），或齒輪上方的 START 牌子（技能都選好才出現；
+# live 12/04 7 人隊伍卡條認不到，又按一次 P 反而取消選擇——P 是開關）。
+WIN_RATE_EVIDENCE = ("battle.win_rate_card", "battle.start_plate")
 
 
 def win_rate_selected(view: View) -> bool:
-    return view.scene == "battle_select" and view.has(WIN_RATE_EVIDENCE)
+    return view.scene == "battle_select" and any(view.has(a) for a in WIN_RATE_EVIDENCE)
 
 
 class BattleWorkflow:

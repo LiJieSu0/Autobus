@@ -486,3 +486,12 @@ def test_server_error_popup_clicks_retry_then_stops_if_it_persists():
     x, y = steps[0].point
     assert 1000 < x < 1250 and 650 < y < 750  # 右邊的 Retry，不是左邊的 Close
     assert isinstance(steps[3], Stop) and "server_error_persists" in steps[3].detail
+
+
+def test_start_plate_marks_win_rate_selected_for_seven_sinners():
+    # live 12/04：7 人隊伍時技能卡條範本認不到，又按一次 P 反而取消選擇（P 是開關）→ 改看 START 牌子
+    from limbus_auto.workflows.battle import win_rate_selected
+    from tests.live_helpers import live_view_ocr
+
+    assert win_rate_selected(live_view_ocr("battle_selected_7_01.png", {}))
+    assert not win_rate_selected(live_view_ocr("battle_unselected_7_01.png", {}))

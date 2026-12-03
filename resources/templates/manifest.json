@@ -3619,6 +3619,28 @@
     330,
     140
    ]
+  },
+  "battle.start_plate": {
+   "language": "shared",
+   "category": "battle",
+   "file": "shared/battle/start_plate.png",
+   "source": "limbus-auto live capture 2026-12-04 (1920 base)",
+   "source_size": [
+    67,
+    30
+   ],
+   "element_size": [
+    67,
+    30
+   ],
+   "masked": false,
+   "threshold": 0.7,
+   "roi": [
+    1200,
+    650,
+    500,
+    250
+   ]
   }
  }
 }
