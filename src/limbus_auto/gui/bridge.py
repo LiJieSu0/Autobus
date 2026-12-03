@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import base64
 import json
+import re
 import threading
 import time
 from dataclasses import asdict
@@ -14,6 +15,7 @@ from pathlib import Path
 from limbus_auto.config import schema
 
 LOG_LIMIT = 2000
+MAX_KEYFRAMES = 60
 _ERROR_WORDS = ("crashed", "not found", "unsupported", "failed to start", "could not", "capture_failed")
 
 
@@ -31,8 +33,11 @@ def _jsonable(obj):
 
 
 class Bridge:
-    def __init__(self, session_factory, profile_path: Path | str, traces_root: Path | str = "traces") -> None:
+    def __init__(self, session_factory, profile_path: Path | str, traces_root: Path | str = "traces",
+                 window_factory=None, notifier_factory=None) -> None:
         self._factory = session_factory
+        self._window_factory = window_factory      # () -> GameWindow（測試可注入）
+        self._notifier_factory = notifier_factory  # (toast, sound) -> notifier
         self._profile = Path(profile_path)
         self._traces = Path(traces_root)
         self._session = None
@@ -156,6 +161,99 @@ class Bridge:
             return []
         evs = [e for e in tr.events if e.get("kind") in ("decision", "act")]
         return _jsonable(evs[-max(1, int(n)):])
+
+    # ---------------- 紀錄與證據 ----------------
+    def _run_dir(self, run_id: str) -> Path | None:
+        """只接受 traces 根目錄下實際存在的 run_* 子目錄名（擋 .. 與路徑分隔）。"""
+        if not isinstance(run_id, str) or not run_id.startswith("run_") or run_id != Path(run_id).name:
+            return None
+        d = self._traces / run_id
+        return d if d.is_dir() else None
+
+    @staticmethod
+    def _events(d: Path) -> list[dict]:
+        out: list[dict] = []
+        for f in sorted(d.glob("dump_*/events.jsonl")):
+            try:
+                for line in f.read_text(encoding="utf-8").splitlines():
+                    try:
+                        out.append(json.loads(line))
+                    except ValueError:
+                        pass
+            except OSError:
+                pass
+        return out
+
+    @staticmethod
+    def _frames(d: Path) -> list[str]:
+        kd = d / "keyframes"
+        return sorted(p.name for p in kd.glob("*.jpg")) if kd.is_dir() else []
+
+    def list_runs(self, limit: int = 30) -> list[dict]:
+        if not self._traces.is_dir():
+            return []
+        dirs = sorted((x for x in self._traces.iterdir() if x.is_dir() and x.name.startswith("run_")),
+                      key=lambda x: x.name, reverse=True)[:max(1, int(limit))]
+        out = []
+        for d in dirs:
+            stop = next((e for e in reversed(self._events(d)) if e.get("kind") == "stop"), None)
+            m = re.match(r"run_(\d{8})_(\d{6})", d.name)
+            start = (f"{m[1][:4]}-{m[1][4:6]}-{m[1][6:]} {m[2][:2]}:{m[2][2:4]}:{m[2][4:]}" if m else "")
+            out.append({"id": d.name, "start": start,
+                        "reason": stop.get("reason", "") if stop else "進行中／未結束",
+                        "detail": stop.get("detail", "") if stop else "",
+                        "finished": stop is not None, "keyframes": len(self._frames(d))})
+        return out
+
+    def run_detail(self, run_id: str) -> dict:
+        d = self._run_dir(run_id)
+        if d is None:
+            return {"ok": False, "error": "找不到該次執行"}
+        decisions = [{"scene": e.get("scene", ""), "step": e.get("step", ""), "reason": e.get("reason", "")}
+                     for e in self._events(d) if e.get("kind") == "decision"]
+        frames = self._frames(d)
+        return {"ok": True, "id": run_id, "decisions": decisions[-200:],
+                "total_keyframes": len(frames), "keyframes": frames[-MAX_KEYFRAMES:]}
+
+    def keyframe_image(self, run_id: str, name: str) -> dict:
+        d = self._run_dir(run_id)
+        if d is None or not isinstance(name, str) or name not in self._frames(d):
+            return {"ok": False, "error": "找不到關鍵幀"}
+        try:
+            b64 = base64.b64encode((d / "keyframes" / name).read_bytes()).decode("ascii")
+        except OSError as e:
+            return {"ok": False, "error": str(e)}
+        return {"ok": True, "name": name, "data_url": f"data:image/jpeg;base64,{b64}"}
+
+    # ---------------- 系統 ----------------
+    def detect_window(self) -> dict:
+        """只做 Win32 查詢（找視窗、讀 client 尺寸），不截圖、不切前景。"""
+        try:
+            if self._window_factory is not None:
+                w = self._window_factory()
+            else:
+                from limbus_auto.platform.windows.window import GameWindow
+                w = GameWindow()
+            if not w.find():
+                return {"ok": True, "found": False, "supported": False, "issues": ["no_window"], "width": 0, "height": 0}
+            r = w.check_supported()
+            return {"ok": True, "found": True, "supported": bool(r.ok), "issues": list(r.issues),
+                    "width": r.width, "height": r.height}
+        except Exception as e:  # noqa: BLE001
+            return {"ok": False, "error": f"{type(e).__name__}: {e}"}
+
+    def test_toast(self) -> dict:
+        try:
+            cfg = schema.load(self._profile)
+            if self._notifier_factory is not None:
+                n = self._notifier_factory(cfg.notify_toast, cfg.notify_sound)
+            else:
+                from limbus_auto.notify import ToastNotifier
+                n = ToastNotifier(toast=cfg.notify_toast, sound=cfg.notify_sound)
+            n.notify("limbus-auto 測試通知", "看到這則訊息代表通知設定正常")
+            return {"ok": True, "toast": cfg.notify_toast, "sound": cfg.notify_sound}
+        except Exception as e:  # noqa: BLE001
+            return {"ok": False, "error": f"{type(e).__name__}: {e}"}
 
 
 def _type_errors(cur: dict, data: dict) -> str:

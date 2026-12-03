@@ -153,3 +153,29 @@ def test_notify_async_delivers_title_and_message():
 
 def test_toast_notifier_with_everything_off_does_nothing():
     ToastNotifier(toast=False, sound=False).notify("t", "m")
+
+
+def test_slow_decision_rechecks_screen_and_drops_stale_action(tmp_path):
+    # Codex 審查 #1：決策（OCR）期間畫面換了 → 送出前重看，舊座標的動作作廢
+    from limbus_auto.domain.actions import ActionKind
+    from limbus_auto.domain.steps import Act, Expect, Stop
+    from limbus_auto.domain.states import TerminationReason
+    from tests.run_helpers import CountingCapture, Rig, ScriptedSensor
+
+    sensor = ScriptedSensor([("shop", {}), ("event", {}), ("event", {})])
+    rig = Rig(tmp_path, CountingCapture(), sensor)
+
+    class Slow:
+        def on_resume(self):
+            pass
+
+        def step(self, view):
+            if view.scene == "shop":
+                rig.clock.advance(3.0)  # 模擬慢 OCR
+                return Act(ActionKind.CLICK, "shop:buy", Expect(check=lambda v: True, timeout=1.0, description="x"),
+                           point=(960.0, 540.0))
+            return Stop(TerminationReason.UNKNOWN, f"saw:{view.scene}")
+
+    res = rig.run(Slow())
+    assert res.detail == "saw:event" and rig.sent == []
+    assert any(e["kind"] == "stale_decision" for e in rig.trace.events)

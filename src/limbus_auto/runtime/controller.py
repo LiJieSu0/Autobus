@@ -43,6 +43,7 @@ class Workflow(Protocol):
 class ControllerConfig:
     poll_interval: float = 0.3
     act_ttl: float = 5.0
+    recheck_after: float = 2.0  # 從截圖到決策完成超過這麼久，送出前重看一次
     capture_retries: int = 3
     max_rejects: int = 3
     max_retries: int = 2  # 同一個動作後置條件連續失敗的重試上限
@@ -149,6 +150,20 @@ class Controller:
             if isinstance(step, Wait):
                 self._sleep(step.seconds, self._cancel)
                 continue
+            if self._clock() - view.frame.timestamp > self._cfg.recheck_after:
+                # 決策太久（商店／事件 OCR 實測可達 11 秒）：送出前重看一次（Codex 審查 #1）
+                fresh = self._observe()
+                if isinstance(fresh, RunResult):
+                    return fresh
+                if fresh is None:
+                    continue
+                if is_defeat(fresh):
+                    return self._finish(TerminationReason.DEFEAT, "defeat_scene")
+                if fresh.scene != view.scene:  # 畫面已換：舊決策作廢，用新畫面重新決策
+                    self._trace.event("stale_decision", scene=view.scene, now=fresh.scene,
+                                      reason=getattr(step, "reason", ""))
+                    self._carry = fresh
+                    continue
             result = self._act(view, step)
             if result is not None:
                 return result

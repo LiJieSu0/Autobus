@@ -216,6 +216,83 @@ $("saveStrategy").addEventListener("click", async () => {
   if (r.ok) { fillSettings(r.settings); showSaveMsg(true, "已儲存"); } else showSaveMsg(false, r.error);
 });
 
+// ---------- 紀錄與證據 ----------
+const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
+const ISSUE = { minimized: "視窗已最小化", too_narrow: "寬度小於 1280 px", not_16_9: "長寬比不是 16:9", no_window: "找不到遊戲視窗" };
+let runSel = "";
+
+async function loadRuns() {
+  const runs = await call("list_runs", 30);
+  const body = $("runList");
+  if (!Array.isArray(runs) || !runs.length) { body.replaceChildren(el("tr", {}, el("td", { colSpan: 4, className: "muted", textContent: "尚無紀錄" }))); return; }
+  body.replaceChildren(...runs.map((r) => {
+    const tr = el("tr", { className: r.id === runSel ? "selected" : "" },
+      el("td", { className: "mono", textContent: r.start || r.id }),
+      el("td", {}, el("span", { className: "badge " + (!r.finished ? "paused" : r.reason === "completed" ? "running" : "stopped"), textContent: r.reason })),
+      el("td", { textContent: r.detail }), el("td", { className: "mono", textContent: String(r.keyframes) }));
+    tr.addEventListener("click", () => { runSel = r.id; loadRuns(); openRun(r.id); });
+    return tr;
+  }));
+}
+
+async function openRun(id) {
+  const d = await call("run_detail", id);
+  $("runDetail").hidden = false;
+  if (!d.ok) { $("runTitle").textContent = d.error; return; }
+  $("runTitle").textContent = id;
+  $("runFrameCount").textContent = `關鍵幀 ${d.keyframes.length} / ${d.total_keyframes}（最新在右）`;
+  $("runDecisions").replaceChildren(...(d.decisions.length ? d.decisions.map((x) =>
+    el("div", { className: "decision-row mono", textContent: `${x.scene} · ${x.step} · ${x.reason}` }))
+    : [el("span", { className: "muted", textContent: "無決策紀錄（執行可能尚未結束）" })]));
+  const box = $("thumbs");
+  const obs = "IntersectionObserver" in window ? new IntersectionObserver((ents) => ents.forEach(async (en) => {
+    if (!en.isIntersecting) return;
+    obs.unobserve(en.target);
+    const r = await call("keyframe_image", id, en.target.dataset.name);
+    if (r.ok) en.target.replaceChildren(el("img", { src: r.data_url, alt: r.name }));
+  }), { root: box }) : null;
+  box.replaceChildren(...d.keyframes.map((n) => {
+    const t = el("div", { className: "th", title: n, textContent: n.split("_").slice(1).join("_").replace(".jpg", "").slice(0, 22) });
+    t.dataset.name = n;
+    t.addEventListener("click", async () => {
+      const r = await call("keyframe_image", id, n);
+      if (!r.ok) return;
+      $("evidenceImg").src = r.data_url; $("evidenceName").textContent = n; $("evidence").hidden = false;
+    });
+    if (obs) obs.observe(t);
+    return t;
+  }));
+  box.scrollLeft = box.scrollWidth;
+}
+$("refreshRuns").addEventListener("click", loadRuns);
+$("closeEvidence").addEventListener("click", () => { $("evidence").hidden = true; });
+$("evidence").addEventListener("click", (e) => { if (e.target === $("evidence")) $("evidence").hidden = true; });
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") $("evidence").hidden = true; });
+document.querySelector('nav button[data-page="history"]').addEventListener("click", loadRuns);
+
+// ---------- 系統 ----------
+async function detectWindow() {
+  const r = await call("detect_window");
+  const badge = $("windowStatus"), box = $("windowInfo");
+  const line = (k, v, cls = "") => el("div", { className: "info-line" }, el("span", { className: "muted", textContent: k }), el("span", { className: cls, textContent: v }));
+  if (!r.ok) { badge.className = "badge stopped"; badge.textContent = "偵測失敗"; box.replaceChildren(line("錯誤", r.error || "")); return; }
+  if (!r.found) { badge.className = "badge stopped"; badge.textContent = "● 找不到視窗"; box.replaceChildren(line("狀態", "請先開啟遊戲", "red")); return; }
+  badge.className = "badge " + (r.supported ? "running" : "paused");
+  badge.textContent = r.supported ? "● 已找到" : "● 已找到（不合規）";
+  const rows = [line("客戶區尺寸", r.width ? `${r.width} × ${r.height} px` : "—", "mono"),
+    line("辨識狀態", r.supported ? "✓ 可開始執行" : "✗ 不可執行", r.supported ? "green" : "red")];
+  r.issues.forEach((i) => rows.push(line("問題", ISSUE[i] || i, "amber")));
+  box.replaceChildren(...rows);
+}
+$("detectWindow").addEventListener("click", detectWindow);
+document.querySelector('nav button[data-page="system"]').addEventListener("click", detectWindow);
+$("testToast").addEventListener("click", async () => {
+  const r = await call("test_toast");
+  const m = $("toastMsg");
+  m.textContent = r.ok ? "已送出" : (r.error || "失敗");
+  m.className = "msg small " + (r.ok ? "green" : "red");
+});
+
 // ---------- 啟動與輪詢 ----------
 let started = false;
 async function init() {
