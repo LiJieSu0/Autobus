@@ -199,12 +199,16 @@ class Controller:
         ctx = FrameContext(frame)
         obs = self._sensor.observe(ctx)
         self._trace.add_frame(frame.frame_id, frame.raw)
+        extra: dict = {}
         if obs.scene != self._last_key_scene:  # 場景切換：存一張關鍵幀
             self._last_key_scene = obs.scene
-            self._trace.keyframe(f"scene_{obs.scene}", frame.raw)
+            kf = self._trace.keyframe(f"scene_{obs.scene}", frame.raw)
+            if kf is not None:
+                extra["keyframe"] = kf.name
         self._trace.event(
             "observe", frame=frame.frame_id, scene=obs.scene,
             ambiguous=obs.evidence.get("ambiguous", False),
+            hits=_box_hits(obs.evidence.get("hits")), **extra,
         )
         return View(frame, obs, ctx, self._sensor)
 
@@ -313,3 +317,19 @@ class Controller:
             dump = None
         notify_async(self._notifier, f"limbus-auto: {reason.value}", detail or reason.value)
         return RunResult(reason, detail, self._acts, self._steps, dump)
+
+
+def _box_hits(hits) -> list[dict]:
+    """observe 證據 → 精簡的 box 命中清單（略過 OCR 命中），供儀表板疊辨識框。"""
+    out: list[dict] = []
+    if not isinstance(hits, dict):
+        return out
+    for scene, lst in hits.items():
+        for h in lst or []:
+            box = h.get("box") if isinstance(h, dict) else None
+            if not box or len(box) != 4:
+                continue
+            out.append({"scene": scene, "anchor": h.get("anchor"),
+                        "box": [int(round(v)) for v in box],
+                        "score": round(float(h.get("score", 0.0)), 3)})
+    return out

@@ -36,7 +36,9 @@ textarea { width: 100%; background: var(--bg); border: 1px solid var(--border); 
 .ov-row { display: grid; grid-template-columns: 1fr 1fr 24px; gap: 8px; padding: 5px 0; font-size: 12px; align-items: center; }
 .decision-row summary { cursor: pointer; }
 .decision-row pre { margin: 6px 0 0; white-space: pre-wrap; font: 11px var(--mono); color: var(--muted); }
-.frame-box { position: absolute; border: 2px solid #4fd1a5; pointer-events: none; }
+.frame-boxes { position: absolute; inset: 0; pointer-events: none; }
+.frame-box { position: absolute; border: 2px solid #4fd1a5; box-sizing: border-box; pointer-events: none; }
+.frame-box-label { position: absolute; left: -2px; bottom: 100%; background: #0b1114dd; color: #4fd1a5; font: 10px var(--mono); padding: 0 3px; white-space: nowrap; }
 </style>
 </head>
 <body>
@@ -85,8 +87,8 @@ textarea { width: 100%; background: var(--bg); border: 1px solid var(--border); 
 
         <div class="dashboard-grid">
           <div class="card">
-            <div class="card-head"><h3>遊戲畫面（最新關鍵幀）</h3><span class="small muted" id="frameLabel"></span></div>
-            <div class="scene"><img id="frameImg" alt="最新關鍵幀" hidden><div class="scene-empty" id="frameEmpty">尚無關鍵幀</div></div>
+            <div class="card-head"><h3>遊戲畫面（最新關鍵幀）</h3><span class="small muted" id="frameLabel"></span><label class="small muted"><input type="checkbox" id="showBoxes" checked> 顯示辨識框</label></div>
+            <div class="scene"><img id="frameImg" alt="最新關鍵幀" hidden><div class="frame-boxes" id="frameBoxes"></div><div class="scene-empty" id="frameEmpty">尚無關鍵幀</div></div>
             <div class="scene-foot"><span id="frameName">—</span><span>960 × 540</span></div>
           </div>
           <div class="card">

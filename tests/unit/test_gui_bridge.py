@@ -1,3 +1,4 @@
+import json
 import shutil
 from pathlib import Path
 from types import SimpleNamespace
@@ -129,7 +130,9 @@ def test_latest_keyframe_from_session_trace_and_fallback(tmp_path):
     r = b.latest_keyframe()  # 沒 session：取最新的 trace 目錄、最大序號
     assert r["name"] == "000010_act_click_start.jpg" and r["label"] == "act_click_start"
     assert r["data_url"] == "data:image/jpeg;base64,QkJC"
-    assert b.latest_keyframe(known=r["name"]) == {"ok": True, "name": r["name"], "label": r["label"], "unchanged": True}
+    assert b.latest_keyframe(known=r["name"]) == {"ok": True, "name": r["name"], "label": r["label"], "unchanged": True,
+                                                  "hits": [], "base_size": [1920, 1080]}
+    assert r["hits"] == [] and r["base_size"] == [1920, 1080]
     # 有 session 時用它的 trace 目錄
     b2, _, _ = make(tmp_path, trace=SimpleNamespace(dir=old, events=[]))
     b2.start(1)
@@ -155,3 +158,23 @@ def test_keywordless_weight_saves_and_unknown_keyword_is_rejected(tmp_path):
     before = prof.read_text(encoding="utf-8")
     bad = b.save_settings({"keyword_weights": {"chrage": 3}})
     assert not bad["ok"] and prof.read_text(encoding="utf-8") == before
+
+
+def test_latest_keyframe_hits_from_session_events_and_dump(tmp_path):
+    hit = {"scene": "menu", "anchor": "btn", "box": [10, 20, 30, 40], "score": 0.9}
+    d = tmp_path / "traces" / "run_h"
+    _frame(d, "000003_scene_menu.jpg", b"A")
+    _frame(d, "000007_act_click_x.jpg", b"B")
+    evs = [{"kind": "observe", "seq": 4, "hits": [hit], "keyframe": "000003_scene_menu.jpg"},
+           {"kind": "observe", "seq": 6, "hits": [{**hit, "anchor": "later"}]}]
+    b, _, _ = make(tmp_path, trace=SimpleNamespace(dir=d, events=evs))
+    b.start(1)
+    # act 關鍵幀沒有 keyframe 欄位：取序號 <= 7 的最近 observe
+    assert b.latest_keyframe()["hits"][0]["anchor"] == "later"
+    assert b._hits_for(d, "000003_scene_menu.jpg") == [hit]
+    assert b._hits_for(d, "nonsense.jpg") == []
+    # 事後（無 session）從 dump events.jsonl 讀
+    (d / "dump_000").mkdir()
+    (d / "dump_000" / "events.jsonl").write_text(json.dumps(evs[0]) + chr(10), encoding="utf-8")
+    b2, _, _ = make(tmp_path)
+    assert b2._hits_for(d, "000003_scene_menu.jpg") == [hit]

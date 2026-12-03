@@ -167,6 +167,22 @@ class Bridge:
             return max(runs, key=lambda d: d.stat().st_mtime) if runs else None
         return None
 
+    def _hits_for(self, d: Path | None, name: str) -> list[dict]:
+        """關鍵幀對應的辨識框：優先 keyframe 欄位相符的 observe 事件，否則取序號不晚於該幀的最近一筆。"""
+        try:
+            tr = getattr(self._session, "trace", None)
+            evs = list(tr.events) if tr is not None else (self._events(d) if d is not None else [])
+            obs = [e for e in evs if e.get("kind") == "observe"]
+            hit = next((e for e in obs if e.get("keyframe") == name), None)
+            if hit is None:
+                m = re.match(r"(\d+)_", name)
+                if m:
+                    prior = [e for e in obs if isinstance(e.get("seq"), int) and e["seq"] <= int(m[1])]
+                    hit = prior[-1] if prior else None
+            return _jsonable([h for h in ((hit or {}).get("hits") or []) if isinstance(h, dict)])
+        except Exception:  # noqa: BLE001
+            return []
+
     def latest_keyframe(self, known: str = "") -> dict:
         """目前 trace 最新一張關鍵幀（960x540 jpg）。known = 前端已顯示的檔名，相同就不重送圖。"""
         d = self._trace_dir()
@@ -176,13 +192,15 @@ class Bridge:
         last = frames[-1]
         label = last.stem.split("_", 1)[1] if "_" in last.stem else last.stem
         if last.name == known:
-            return {"ok": True, "name": last.name, "label": label, "unchanged": True}
+            return {"ok": True, "name": last.name, "label": label, "unchanged": True,
+                    "hits": self._hits_for(d, last.name), "base_size": [1920, 1080]}
         try:
             b64 = base64.b64encode(last.read_bytes()).decode("ascii")
         except OSError as e:
             return {"ok": False, "error": str(e)}
         return {"ok": True, "name": last.name, "label": label, "path": str(last),
-                "data_url": f"data:image/jpeg;base64,{b64}"}
+                "data_url": f"data:image/jpeg;base64,{b64}",
+                "hits": self._hits_for(d, last.name), "base_size": [1920, 1080]}
 
     def recent_decisions(self, n: int = 5) -> list[dict]:
         tr = getattr(self._session, "trace", None)

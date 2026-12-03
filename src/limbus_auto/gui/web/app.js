@@ -74,12 +74,56 @@ async function refreshFrame() {
   if (!r.ok) return;
   $("frameName").textContent = r.name;
   $("frameLabel").textContent = r.label || "";
-  if (r.unchanged) return;
+  frameHits = Array.isArray(r.hits) ? r.hits : [];
+  frameBase = Array.isArray(r.base_size) && r.base_size[0] > 0 ? r.base_size : [1920, 1080];
+  if (r.unchanged) { renderBoxes(); return; }
   frameKnown = r.name;
   $("frameImg").src = r.data_url;
   $("frameImg").hidden = false;
   $("frameEmpty").hidden = true;
+  renderBoxes();
 }
+
+// ---------- 辨識框疊圖 ----------
+let frameHits = [];
+let frameBase = [1920, 1080];
+let showBoxes = true;
+try { showBoxes = localStorage.getItem("showBoxes") !== "0"; } catch (e) { /* 無儲存空間就用預設 */ }
+
+function renderBoxes() {
+  const layer = $("frameBoxes");
+  if (!layer) return;
+  layer.replaceChildren();
+  const img = $("frameImg");
+  if (!showBoxes || img.hidden || !frameHits.length) return;
+  const cw = layer.clientWidth, ch = layer.clientHeight;
+  const k = Math.min(cw / frameBase[0], ch / frameBase[1]);  // img 為 object-fit: contain
+  if (!(k > 0)) return;
+  const ox = (cw - frameBase[0] * k) / 2, oy = (ch - frameBase[1] * k) / 2;
+  for (const h of frameHits) {
+    if (!Array.isArray(h.box) || h.box.length !== 4) continue;
+    const [x, y, w, hh] = h.box;
+    const el = document.createElement("div");
+    el.className = "frame-box";
+    el.style.left = `${ox + x * k}px`;
+    el.style.top = `${oy + y * k}px`;
+    el.style.width = `${w * k}px`;
+    el.style.height = `${hh * k}px`;
+    const tag = document.createElement("span");
+    tag.className = "frame-box-label";
+    tag.textContent = `${h.anchor ?? "?"} ${typeof h.score === "number" ? h.score.toFixed(2) : ""}`.trim();
+    el.append(tag);
+    layer.append(el);
+  }
+}
+$("showBoxes").checked = showBoxes;
+$("showBoxes").addEventListener("change", () => {
+  showBoxes = $("showBoxes").checked;
+  try { localStorage.setItem("showBoxes", showBoxes ? "1" : "0"); } catch (e) { /* ignore */ }
+  renderBoxes();
+});
+window.addEventListener("resize", renderBoxes);
+$("frameImg").addEventListener("load", renderBoxes);
 
 async function refreshDecisions() {
   const list = await call("recent_decisions", 6);
