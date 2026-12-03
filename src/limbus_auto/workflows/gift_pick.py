@@ -13,6 +13,7 @@ from pathlib import Path
 import cv2
 import numpy as np
 
+from limbus_auto.config.schema import keyword_weight
 from limbus_auto.imaging.imageio import read_image
 from limbus_auto.perception.factory import PROJECT_ROOT
 
@@ -79,7 +80,7 @@ def gift_score(gift_id: str | None, weights: dict[str, int]) -> int:
     g = load_gifts().get(gift_id)
     if g is None:
         return -1
-    return weights.get(g.get("keyword") or "other", weights.get("other", 0))
+    return keyword_weight(weights, g.get("keyword"))
 
 
 def pick_gift(crops: list[np.ndarray], weights: dict[str, int]) -> GiftChoice:

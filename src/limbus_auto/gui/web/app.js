@@ -125,11 +125,27 @@ function setMode(m) {
 }
 document.querySelectorAll("[data-mode]").forEach((b) => b.addEventListener("click", () => setMode(b.dataset.mode)));
 
+// 權重表可用的鍵（與 config/schema.py WEIGHT_KEYS 一致）
+const KEYWORD_LABELS = {
+  charge: "充電", tremor: "震顫", bleed: "流血", burn: "燒傷", rupture: "破裂", sinking: "沉淪",
+  poise: "呼吸", slash: "斬擊", pierce: "突刺", blunt: "打擊", keywordless: "無關鍵字", other: "其他（未列出）",
+};
+const kwLabel = (k) => (KEYWORD_LABELS[k] ? `${k}（${KEYWORD_LABELS[k]}）` : k);
+
+function renderKeywordOptions() {
+  const free = Object.keys(KEYWORD_LABELS).filter((k) => !weights.some((kv) => kv[0] === k));
+  const sel = $("newKeyword");
+  sel.replaceChildren(...(free.length
+    ? free.map((k) => Object.assign(document.createElement("option"), { value: k, textContent: kwLabel(k) }))
+    : [Object.assign(document.createElement("option"), { value: "", textContent: "全部都已加入" })]));
+  sel.disabled = !free.length;
+}
+
 function renderWeights() {
   $("weightList").replaceChildren(...weights.map((kv, i) => {
     const row = document.createElement("div");
     row.className = "weight-row";
-    const name = Object.assign(document.createElement("span"), { textContent: kv[0] });
+    const name = Object.assign(document.createElement("span"), { textContent: kwLabel(kv[0]) });
     const num = Object.assign(document.createElement("input"), { type: "number", value: kv[1], step: 1 });
     num.setAttribute("aria-label", `${kv[0]} 權重`);
     num.addEventListener("input", () => { kv[1] = parseInt(num.value, 10); renderPreview(); });
@@ -142,14 +158,14 @@ function renderWeights() {
       mk("✕", "刪除", () => { weights.splice(i, 1); renderWeights(); }));
     return row;
   }));
+  renderKeywordOptions();
   renderPreview();
 }
 
 $("keywordForm").addEventListener("submit", (ev) => {
   ev.preventDefault();
-  const k = $("newKeyword").value.trim();
+  const k = $("newKeyword").value;
   if (k && !weights.some((kv) => kv[0] === k)) { weights.push([k, 0]); renderWeights(); }
-  $("newKeyword").value = "";
 });
 
 function renderPreview() {

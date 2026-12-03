@@ -104,7 +104,7 @@ textarea { width: 100%; background: var(--bg); border: 1px solid var(--border); 
                 <div class="segmented" aria-label="決策模式"><button data-mode="weighted" aria-pressed="true">加權</button><button data-mode="lexicographic" aria-pressed="false">嚴格順位</button></div>
                 <p class="muted small" id="modeHelp" style="margin-top:9px"></p>
                 <div id="weightList"></div>
-                <form class="add-keyword" id="keywordForm"><input id="newKeyword" placeholder="新增關鍵字" aria-label="新增關鍵字" maxlength="24"><button type="submit" style="white-space:nowrap">＋ 新增</button></form>
+                <form class="add-keyword" id="keywordForm"><select id="newKeyword" aria-label="新增關鍵字"></select><button type="submit" style="white-space:nowrap">＋ 新增</button></form>
                 <div class="preview">
                   <div class="flex between"><h3>候選評分預覽</h3><span class="small copper">每行一個候選，填命中的關鍵字（逗號分隔）</span></div>
                   <textarea id="previewInput" rows="3" aria-label="候選關鍵字">charge

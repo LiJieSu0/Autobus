@@ -8,6 +8,17 @@ import tomli_w
 
 SCHEMA_VERSION = 1
 REWARD_CARD_KINDS = ("ego_gift", "cost", "ego_resource", "other")
+KEYWORDS = ("charge", "tremor", "bleed", "burn", "rupture", "sinking", "poise", "slash", "pierce", "blunt")
+# 權重表可用的鍵：10 個關鍵字、keywordless（無關鍵字飾品）、other（沒列出的關鍵字；也是 keywordless 未設定時的預設）
+WEIGHT_KEYS = KEYWORDS + ("keywordless", "other")
+
+
+def keyword_weight(weights: dict[str, int], keyword: str | None) -> int:
+    """飾品／選項的關鍵字 → 權重。catalog 的無關鍵字飾品記為 "other"，事件說明讀到的是 "keywordless"。"""
+    other = weights.get("other", 0)
+    if keyword in (None, "", "other", "keywordless"):
+        return weights.get("keywordless", other)
+    return weights.get(keyword, other)
 
 
 @dataclass
@@ -50,6 +61,9 @@ def validate(s: Settings) -> None:
         raise ConfigError(f"unsupported schema_version {s.schema_version}")
     if s.weight_mode not in ("weighted", "lexicographic"):
         raise ConfigError(f"weight_mode invalid: {s.weight_mode!r}")
+    unknown = sorted(set(s.keyword_weights) - set(WEIGHT_KEYS))
+    if unknown:
+        raise ConfigError(f"keyword_weights has unknown keys: {unknown}")
     if s.team_slot < 1:
         raise ConfigError("team_slot must be >= 1")
     if sorted(set(s.reward_card_preference) - set(REWARD_CARD_KINDS)):

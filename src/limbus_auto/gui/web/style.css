@@ -134,7 +134,7 @@ kbd { background: var(--surface-raised); border: 1px solid #535a5d; border-botto
 .drag-handle { cursor: grab; color: var(--dim); }
 .weight-row.dragging { opacity: .4; }
 .add-keyword { display: flex; gap: 8px; margin-top: 12px; }
-.add-keyword input { width: 100%; }
+.add-keyword input, .add-keyword select { width: 100%; }
 .preview { background: var(--bg); border-radius: 6px; padding: 12px; margin-top: 14px; }
 .preview-row { display: flex; align-items: center; justify-content: space-between; padding: 6px 0; border-bottom: 1px solid #2c3235; font-size: 12px; gap: 10px; }
 .preview-row:last-child { border: 0; }

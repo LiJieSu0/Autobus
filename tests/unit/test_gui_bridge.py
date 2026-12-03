@@ -146,3 +146,12 @@ def test_recent_decisions(tmp_path):
     assert [e["seq"] for e in got] == [2, 3]
     assert [e["seq"] for e in b.recent_decisions(10)] == [1, 2, 3]
     assert b.recent_decisions(10)[0]["point"] == [1.0, 2.0]
+
+
+def test_keywordless_weight_saves_and_unknown_keyword_is_rejected(tmp_path):
+    b, _, prof = make(tmp_path)
+    ok = b.save_settings({"keyword_weights": {"charge": 4, "keywordless": 0, "other": 1}})
+    assert ok["ok"] and schema.load(prof).keyword_weights == {"charge": 4, "keywordless": 0, "other": 1}
+    before = prof.read_text(encoding="utf-8")
+    bad = b.save_settings({"keyword_weights": {"chrage": 3}})
+    assert not bad["ok"] and prof.read_text(encoding="utf-8") == before

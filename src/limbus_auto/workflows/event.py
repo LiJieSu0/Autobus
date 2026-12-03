@@ -7,7 +7,7 @@
 其他事件頁面（故事頁 SKIP、結果頁 Continue／Proceed、Commence 戰鬥、判定選罪人）也在這裡處理。"""
 from __future__ import annotations
 
-from limbus_auto.config.schema import Settings
+from limbus_auto.config.schema import Settings, keyword_weight
 from limbus_auto.domain.states import TerminationReason
 from limbus_auto.domain.steps import Expect, Stop, Wait
 from limbus_auto.perception.event import EventOption, best_sinner, find_event, read_options, read_sinner_rates, squash
@@ -51,7 +51,7 @@ def choose_option(options: list[EventOption], cat_event: dict | None, weights: d
     def kw_score(o: EventOption) -> int:
         if o.keyword is None:
             return -1
-        return weights.get(o.keyword, weights.get("other", 0)) if o.keyword != "keywordless" else weights.get("other", 0)
+        return keyword_weight(weights, o.keyword)
 
     # 2. 無判定且正面
     sure = []

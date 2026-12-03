@@ -41,4 +41,20 @@ def test_future_schema_version_rejected():
 
 def test_shipped_default_profile_loads():
     root = Path(__file__).resolve().parents[2]
-    assert load(root / "profiles" / "default.toml") == Settings(team_slot=2, theme_blacklist=["Automated Factory"])  # 使用者的預設隊伍是第 2 隊
+    # 使用者的預設隊伍是第 2 隊；權重由使用者在 GUI 調整（2026-12-03）
+    assert load(root / "profiles" / "default.toml") == Settings(
+        team_slot=2, theme_blacklist=["Automated Factory"],
+        keyword_weights={"charge": 4, "tremor": 3, "bleed": 2, "other": 1})
+
+
+def test_keywordless_weight_defaults_to_other_and_unknown_keys_are_rejected():
+    from limbus_auto.config.schema import ConfigError, Settings, keyword_weight, validate
+
+    w = {"charge": 4, "other": 1}
+    assert keyword_weight(w, "charge") == 4 and keyword_weight(w, "burn") == 1
+    assert keyword_weight(w, "keywordless") == 1 and keyword_weight(w, "other") == 1  # 未設定 → 跟 other
+    w["keywordless"] = 0
+    assert keyword_weight(w, "keywordless") == 0 and keyword_weight(w, None) == 0 and keyword_weight(w, "burn") == 1
+    import pytest
+    with pytest.raises(ConfigError):
+        validate(Settings(keyword_weights={"chrage": 3}))
