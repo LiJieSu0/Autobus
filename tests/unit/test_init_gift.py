@@ -31,3 +31,13 @@ def test_without_readable_count_falls_back_to_one_gift():
     view = live_view_ocr(FIX, {})
     assert wf.step(view).reason == "init_gift:gift_row_1"
     assert wf.step(view).reason == "init_gift:confirm"
+
+
+def test_rows_exhausted_but_count_short_stops_instead_of_confirming():
+    # Codex 審查 #14：點擊被動畫吃掉時，三列都點過仍 1/2 → 不能按確認
+    from limbus_auto.domain.steps import Stop
+
+    wf = picked_group_workflow()
+    wf._picked = 3
+    step = wf.step(view_with_count("1/2"))
+    assert isinstance(step, Stop) and step.detail == "init_gift_count_short:1/2"

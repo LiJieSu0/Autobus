@@ -68,6 +68,8 @@ class InitGiftWorkflow:
                 self._picked += 1
                 return click_point((confirm[0], confirm[1] + dy), f"init_gift:gift_row_{self._picked} ({n}/{m})",
                                    stay_scene("init_gift", description=f"gift_{self._picked}_clicked"))
+            if n < m:  # 三列都點過仍未選滿（點擊被動畫吃掉等）：不按確認（Codex 審查 #14）
+                return Stop(TerminationReason.UNKNOWN, f"init_gift_count_short:{n}/{m}")
             return click_anchor(view, "init_gift.confirm", f"init_gift:confirm ({n}/{m})",
                                 left_scene("init_gift", description="init_gift_confirm->next"))
         if self._picked < self._n:
