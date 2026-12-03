@@ -214,6 +214,9 @@ class Controller:
         except ActionRejected as e:
             if e.reason == "stopped":
                 return self._finish(TerminationReason.USER_STOPPED, self._cancel.reason or str(e))
+            if e.reason == "paused":  # 送出途中被接管：動作作廢，等「繼續」後重新觀察
+                self._trace.event("act_rejected", reason="paused")
+                return None
             self._rejects += 1
             self._trace.event("act_rejected", reason=e.reason, n=self._rejects)
             if self._rejects > self._cfg.max_rejects:

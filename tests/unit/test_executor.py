@@ -197,3 +197,28 @@ def test_drag_with_bad_endpoints_or_duration_is_rejected(env, p1, p2, dur):
     with pytest.raises(ActionRejected) as e:
         ex.execute(drag_intent(p1, p2, dur), cancel)
     assert e.value.reason == "invalid_intent" and inp.calls == []
+
+
+def test_takeover_mid_action_rejects_before_any_further_input():
+    # Codex 審查 #2：接管後已提交的動作不能繼續送（guard 每次 move／down 前都看暫停）
+    from limbus_auto.runtime.dispatcher import InputDispatcher
+    from tests.unit.test_dispatcher import FakeLow
+
+    low = FakeLow()
+    disp = InputDispatcher(low)
+    state = {"paused": False}
+    real_move = low.mouse_move
+
+    def move_then_takeover(pt):
+        real_move(pt)
+        state["paused"] = True  # 使用者在拖曳第一段後動了滑鼠
+
+    low.mouse_move = move_then_takeover
+    ex = ActionExecutor(disp, FakeWindow(), paused=lambda: state["paused"])
+    try:
+        with pytest.raises(ActionRejected) as e:
+            ex.execute(drag_intent(), CancellationToken())
+        assert e.value.reason == "paused"
+        assert [x[0] for x in low.log] == ["mouse_move"]  # 沒有 down、沒有後續移動
+    finally:
+        disp.close()

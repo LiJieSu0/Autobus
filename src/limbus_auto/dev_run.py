@@ -268,7 +268,7 @@ class MirrorSession:
             trace = Trace(stamp if n == 1 else f"{stamp}_r{i}", Path("traces"))
             self._trace = trace
             controller = Controller(
-                capture=capture, sensor=sensor, executor=ActionExecutor(cur["input"], window),
+                capture=capture, sensor=sensor, executor=ActionExecutor(cur["input"], window, paused=lambda: cur["pause"].paused),
                 input_port=cur["input"], cancel=cur["cancel"], trace=trace, pause=cur["pause"],
                 notifier=notifier,
                 config=ControllerConfig(max_acts=max_acts, act_delay=tuple(settings.act_delay)),

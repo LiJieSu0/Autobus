@@ -30,10 +30,12 @@ class ActionExecutor:
         input_port: InputPort,
         window: WindowPort,
         clock: Callable[[], float] = time.monotonic,
+        paused: Callable[[], bool] = lambda: False,
     ) -> None:
         self._input = input_port
         self._window = window
         self._clock = clock
+        self._paused = paused  # 使用者接管：guard 在每次 move／down 前都看（Codex 審查 #2）
 
     def execute(self, intent: ActionIntent, cancel: CancellationToken) -> ActionReceipt:
         kind = self._validate_shape(intent)
@@ -97,6 +99,8 @@ class ActionExecutor:
     ) -> None:
         if cancel.cancelled:
             raise ActionRejected("stopped", cancel.reason)
+        if self._paused():
+            raise ActionRejected("paused")
         if intent.deadline is not None and self._clock() > intent.deadline:
             raise ActionRejected("expired")
         if intent.geometry_version != snap.version or (
