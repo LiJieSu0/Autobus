@@ -61,3 +61,16 @@ def test_waits_while_cards_fade_in_instead_of_dragging_blind():
     wf.step(lit)
     act = wf.step(lit)
     assert act.kind is ActionKind.DRAG and "To be Cleaved" in act.reason
+
+
+def test_unreadable_titles_with_blacklist_stop_instead_of_dragging_blind():
+    # Codex 審查：讀不到卡名時盲拖最左卡可能正是黑名單（Automated Factory）
+    from limbus_auto.domain.steps import Stop
+    from limbus_auto.workflows.theme_pack import MAX_NAME_WAITS
+
+    wf = ThemePackWorkflow(Settings(theme_blacklist=["Automated Factory"]))
+    dark = live_view_ocr("theme_pack_01.png", {tuple(TITLE_ROI): []})
+    for _ in range(MAX_NAME_WAITS):
+        wf.step(dark)
+    step = wf.step(dark)
+    assert isinstance(step, Stop) and "titles_unreadable" in step.detail

@@ -273,7 +273,7 @@ class ShopWorkflow:
     # ---- 治療面板 ----
     def _rest(self, view: View):
         if view.has("rest.return"):  # 選項頁
-            if not self._heal_clicked:
+            if self._s.shop_heal and not self._heal_clicked:  # 不治療時（預設）就算停在治療頁也只按返回
                 self._heal_clicked = True
                 return click_point(HEAL_ALL_CARD, "shop:heal_all (Moderately heal every Sinner)",
                                    Expect(check=lambda v: not v.has("rest.return"), timeout=5.0,

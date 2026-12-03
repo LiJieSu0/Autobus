@@ -38,7 +38,8 @@ class MirrorWorkflow:
         self._battles_done = 0
 
     def on_resume(self) -> None:
-        for w in (self.entry, self.init_gift, self.battle, self.reward_card, self.shop, self.event, self.settlement):
+        for w in (self.entry, self.init_gift, self.gift_get, self.theme_pack, self.map, self.battle,
+                  self.reward_card, self.shop, self.event, self.settlement):
             w.on_resume()
 
     def step(self, view: View):

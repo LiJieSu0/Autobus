@@ -96,6 +96,8 @@ class GiftGetWorkflow:
             n = parse_count(self._count_text(view))[1]
             owned = owned_cards(view, [c[1] for c in self._cards])
             choices = pick_by_names([c[0] for c in self._cards], self._weights, n, owned)
+            if not choices:  # 計數讀成 0/0 等
+                return Stop(TerminationReason.UNKNOWN, f"gift_pick_no_choice:{self._count_text(view)}")
             self._order = [c.index for c in choices]
             self.notes.append("gift_pick: " + choices[0].reason + f" -> {[self._cards[i][0] for i in self._order]}")
         cnt = parse_count_opt(self._count_text(view))

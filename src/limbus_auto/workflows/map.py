@@ -72,6 +72,7 @@ class MapWorkflow:
         if pick is None:
             kinds = sorted({n.kind for n in nodes}) or ["unknown"]
             return Stop(TerminationReason.UNKNOWN, f"not_implemented:{'+'.join(kinds)}")
+        self._empty_waits = self._drags = 0  # 同一實例跨節點共用：等待／拖曳預算按節點重算
         return click_point(
             pick.center, f"map:{pick.kind}@{pick.center} of {[n.kind for n in nodes]}",
             Expect(check=lambda v: v.scene != "map" or v.has("map.enter"), timeout=8.0,

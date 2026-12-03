@@ -110,14 +110,13 @@ def run_mirror(win, until: str, dry_run: bool, max_acts: int | None, runs: int |
         print(f"unsupported window: {list(support.issues)}")
         return 1
     settings = schema.load(PROFILE)
-    cancel = CancellationToken()
     sensor = SceneSensor(build_recognizer(settings.language, with_ocr=False))
-    hot = backend = None
+    hot = None
     if dry_run:
-        input_port = FakeInput()
         window = _AlwaysForeground(win)
         max_acts = 1 if max_acts is None else max_acts
         notifier = None
+        new_input = FakeInput
     else:
         from limbus_auto.platform.windows.hotkeys import HotkeyService
         from limbus_auto.platform.windows.input import SendInputBackend
@@ -127,29 +126,47 @@ def run_mirror(win, until: str, dry_run: bool, max_acts: int | None, runs: int |
             print("could not bring the game to the foreground")
             return 1
         time.sleep(0.5)
-        backend = input_port = InputDispatcher(SendInputBackend())
         window = win
         notifier = ToastNotifier(settings.notify_toast, settings.notify_sound)
-    pause = PauseController(input_port)
+        new_input = lambda: InputDispatcher(SendInputBackend())  # noqa: E731
     capture = _FallbackCapture(win)
-    executor = ActionExecutor(input_port, window)
+    # 控制器結束（含正常完成）會鎖存 cancel 並 halt 輸入，所以每輪換新的 token／輸入／暫停；
+    # F10 另外鎖存整個連跑的 session_stop，熱鍵轉給目前這一輪
+    session_stop = CancellationToken()
+    cur: dict = {}
+
+    def new_round() -> None:
+        old = cur.get("input")
+        if old is not None and hasattr(old, "close"):
+            old.close()
+        cur["cancel"] = CancellationToken()
+        cur["input"] = new_input()
+        cur["pause"] = PauseController(cur["input"])
+
+    def on_stop() -> None:
+        session_stop.cancel("user_stopped")
+        make_stop_handler(cur["cancel"], cur["input"])()
+
+    new_round()
     if not dry_run:
-        hot = HotkeyService(on_stop=make_stop_handler(cancel, input_port), on_takeover=pause.takeover)
+        hot = HotkeyService(on_stop=on_stop, on_takeover=lambda e=None: cur["pause"].takeover(e))
         try:
             hot.start()
         except OSError as e:
             print(f"hotkey service failed to start: {e}")
-            backend.close()
+            cur["input"].close()
             return 1
         print("F10 = emergency stop; moving the mouse/keyboard pauses (resume is external)")
     n = resolve_runs(until, runs, settings.runs)
     stamp = time.strftime("run_%Y%m%d_%H%M%S")
 
     def run_once(i: int):
+        if i > 1:
+            new_round()
         trace = Trace(stamp if n == 1 else f"{stamp}_r{i}", Path("traces"))
         controller = Controller(
-            capture=capture, sensor=sensor, executor=executor, input_port=input_port,
-            cancel=cancel, trace=trace, pause=pause, notifier=notifier,
+            capture=capture, sensor=sensor, executor=ActionExecutor(cur["input"], window),
+            input_port=cur["input"], cancel=cur["cancel"], trace=trace, pause=cur["pause"], notifier=notifier,
             config=ControllerConfig(max_acts=max_acts, act_delay=tuple(settings.act_delay)),
         )
         workflow = MirrorWorkflow(settings, until)
@@ -158,12 +175,12 @@ def run_mirror(win, until: str, dry_run: bool, max_acts: int | None, runs: int |
         return result
 
     try:
-        completed, last = run_loop(n, run_once, lambda: cancel.cancelled)
+        completed, last = run_loop(n, run_once, lambda: session_stop.cancelled)
     finally:
         if hot:
             hot.stop()
-        if backend:
-            backend.close()
+        if hasattr(cur["input"], "close"):
+            cur["input"].close()
     if n > 1:
         print(f"runs: completed={completed}/{n} last={last.reason.value} {last.detail}")
     return 0

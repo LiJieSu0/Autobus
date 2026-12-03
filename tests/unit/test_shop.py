@@ -218,3 +218,20 @@ def test_other_gifts_are_planned_only_after_refreshing_is_done():
     wf._others_phase = True
     wf._survey(view)
     assert [d.item.gift_id for d in wf._plan] == ["gathering_skulls"]  # 同分取最左
+
+
+class _RestOptions:
+    """治療選項頁（沒有 live 截圖）：只有 rest.return。"""
+    scene = "rest"
+
+    def has(self, tid):
+        return tid == "rest.return"
+
+    def anchor_center(self, tid):
+        return (1700.0, 950.0) if tid == "rest.return" else None
+
+
+def test_rest_page_without_heal_setting_only_returns():
+    # Codex 審查：開啟時已在治療頁、或接管後停在那裡，不能因 shop_heal=False 以外的路徑點全體治療
+    step = ShopWorkflow().step(_RestOptions())
+    assert isinstance(step, Act) and step.reason == "shop:heal_return"

@@ -142,6 +142,8 @@ class ThemePackWorkflow:
             if card is None:
                 return Stop(TerminationReason.UNKNOWN, f"theme_pack:{why}")
             x, y, label = card.x, CARD_Y, f"theme_pack:drag {why}"
+        elif self._s.theme_blacklist:  # 讀不到卡名就無法避開黑名單（自動工廠）：停下，不盲拖
+            return Stop(TerminationReason.UNKNOWN, "theme_pack:titles_unreadable_with_blacklist")
         else:
             idx, why = pick_pack(None, self._s.theme_whitelist, self._s.theme_blacklist)
             x, y = CARD_CENTERS[idx]
