@@ -3,7 +3,8 @@ until="first_battle"：第一場戰鬥結束即完成。"""
 from __future__ import annotations
 
 from limbus_auto.config.schema import Settings
-from limbus_auto.domain.steps import Finished, Wait
+from limbus_auto.domain.states import TerminationReason
+from limbus_auto.domain.steps import Finished, Stop, Wait
 from limbus_auto.perception.view import View
 from limbus_auto.workflows.battle import BATTLE_SCENES, BattleWorkflow
 from limbus_auto.workflows.common import not_implemented
@@ -44,10 +45,11 @@ class MirrorWorkflow:
 
     def step(self, view: View):
         scene = view.scene
+        if view.has("popup.use_lunacy"):
+            # 付費貨幣（Lunacy）彈窗：不論主要場景判成什麼都最優先停下，不點任何東西（Codex 審查 #4）
+            return Stop(TerminationReason.RESOURCE_SHORT, f"use_lunacy_popup:scene={scene}")
         if scene in TRANSIENT:
             return Wait(f"transient:{scene}")
-        if scene == "popup" and view.has("popup.use_lunacy"):
-            return self.settlement.step(view)  # 付費貨幣補腦啡肽的彈窗：只會回 Stop(RESOURCE_SHORT)，不點任何東西
         if scene in ("mirror_menu", "popup") and self.settlement.claim_started and view.has("settle.claim_rewards")                 and not view.has("shop.leave"):
             return self.settlement.confirm_claim(view)  # "Claim the rewards?"
         if scene == "settlement" or (scene == "battle_result" and view.has("settle.battle_statistics")):

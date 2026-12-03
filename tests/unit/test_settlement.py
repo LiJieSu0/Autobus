@@ -74,3 +74,13 @@ def test_lunacy_popup_stops_with_resource_short(monkeypatch):
     monkeypatch.setattr(type(view), "has", lambda self, a: a == "popup.use_lunacy")
     step = wf.step(view)
     assert isinstance(step, Stop) and step.reason is TerminationReason.RESOURCE_SHORT
+
+
+def test_lunacy_popup_stops_the_mirror_whatever_the_scene(monkeypatch):
+    # Codex 審查 #4：彈窗被判成商店／鏡牢選單時也不能走到通用 Confirm
+    from limbus_auto.workflows.mirror import MirrorWorkflow
+
+    view = live_view("shop_leave_confirm_01.png")
+    monkeypatch.setattr(type(view), "has", lambda self, a: a in ("popup.use_lunacy", "shop.leave"))
+    step = MirrorWorkflow(until="run_end").step(view)
+    assert isinstance(step, Stop) and step.reason is TerminationReason.RESOURCE_SHORT
