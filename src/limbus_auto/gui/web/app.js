@@ -86,13 +86,18 @@ async function refreshDecisions() {
   if (!Array.isArray(list) || !list.length) return;
   $("decisionCount").textContent = `最近 ${list.length} 筆`;
   $("decisionList").replaceChildren(...list.reverse().map((e) => {
-    const row = document.createElement("div");
+    const row = document.createElement("details");
     row.className = "decision-row";
-    const head = Object.assign(document.createElement("div"), { className: "eyebrow", textContent: `${e.kind.toUpperCase()} #${e.seq}` });
-    const body = document.createElement("div");
-    body.textContent = Object.entries(e).filter(([k]) => !["t", "seq", "kind"].includes(k))
-      .map(([k, v]) => `${k}=${typeof v === "object" ? JSON.stringify(v) : v}`).join("  ");
-    row.append(head, body);
+    const fields = Object.entries(e).filter(([k]) => !["t", "seq", "kind"].includes(k));
+    const fmt = (v) => (typeof v === "object" && v !== null ? JSON.stringify(v) : v);
+    const summary = document.createElement("summary");
+    summary.append(Object.assign(document.createElement("span"), { className: "eyebrow", textContent: `${e.kind.toUpperCase()} #${e.seq ?? ""} ` }),
+      Object.assign(document.createElement("span"), { textContent: [e.scene, e.step, e.act_kind, e.reason].filter(Boolean).join(" · ") || "（展開看欄位）" }));
+    // 理由欄位（reason／score 類）獨立列出，其餘欄位留在精簡 JSON
+    const why = fields.filter(([k]) => /reason|score|why|expect/i.test(k)).map(([k, v]) => `${k}: ${fmt(v)}`);
+    const raw = document.createElement("pre");
+    raw.textContent = (why.length ? why.join("\n") + "\n--\n" : "") + JSON.stringify(Object.fromEntries(fields));
+    row.append(summary, raw);
     return row;
   }));
 }
@@ -202,9 +207,79 @@ function fillSettings(s) {
   $("settlementConsume").checked = s.settlement_consume;
   $("blacklist").value = s.theme_blacklist.join(", ");
   $("whitelist").value = s.theme_whitelist.join(", ");
+  $("shopHeal").checked = s.shop_heal;
+  $("shopBuyOther").checked = s.shop_buy_other;
+  $("shopRefreshMax").value = s.shop_refresh_max;
+  $("shopKwRefreshCost").value = s.shop_keyword_refresh_min_cost;
+  setStarlight(s.starlight_picks);
+  overrides = Object.entries(s.event_overrides || {});
+  renderOverrides();
+  $("notifyToast").checked = s.notify_toast;
+  $("notifySound").checked = s.notify_sound;
   setMode(s.weight_mode);
   renderWeights();
 }
+
+// 星光選卡：核取方塊與文字欄互相同步，順序以文字欄為準
+function parseStarlight(text) {
+  const parts = csv(text);
+  const nums = parts.map((x) => (/^\d+$/.test(x) ? parseInt(x, 10) : NaN));
+  const bad = parts.find((x, i) => !(nums[i] >= 1 && nums[i] <= 10));
+  return bad !== undefined ? { error: `星光卡號必須是 1–10 的整數（「${bad}」不合法）` } : { picks: nums };
+}
+function setStarlight(list) {
+  $("starlightText").value = list.join(", ");
+  syncChips();
+}
+function syncChips() {
+  const r = parseStarlight($("starlightText").value);
+  const on = new Set(r.picks || []);
+  $("starlightChips").replaceChildren(...Array.from({ length: 10 }, (_, i) => {
+    const n = i + 1;
+    const cb = Object.assign(document.createElement("input"), { type: "checkbox", checked: on.has(n) });
+    cb.addEventListener("change", () => {
+      const cur = (parseStarlight($("starlightText").value).picks || []).filter((x) => x !== n);
+      if (cb.checked) cur.push(n);
+      $("starlightText").value = cur.join(", ");
+    });
+    return el("label", {}, cb, String(n));
+  }));
+}
+$("starlightText").addEventListener("input", syncChips);
+
+// 事件手動指定
+let overrides = [];
+let catEvents = [];
+function renderOverrides() {
+  const evName = (k) => { const e = catEvents.find((x) => x.id === k || x.name === k); return e ? `${e.name}（${e.id}）` : k; };
+  $("overrideList").replaceChildren(...(overrides.length ? overrides.map(([k, v], i) => el("div", { className: "ov-row" },
+    el("span", { textContent: evName(k) }), el("span", { className: "mono", textContent: v }),
+    Object.assign(el("button", { type: "button", textContent: "✕" }), { onclick: () => { overrides.splice(i, 1); renderOverrides(); } })))
+    : [el("span", { className: "muted small", textContent: "尚無手動指定" })]));
+}
+async function loadCatEvents() {
+  const r = await call("catalog_events");
+  if (!r.ok) return;
+  catEvents = r.events;
+  $("ovEventList").replaceChildren(...catEvents.map((e) => Object.assign(document.createElement("option"), { value: e.name, label: e.id })));
+  renderOverrides();
+}
+function evByInput(v) { return catEvents.find((e) => e.name === v || e.id === v); }
+$("ovEvent").addEventListener("input", () => {
+  const e = evByInput($("ovEvent").value.trim());
+  $("ovOptionList").replaceChildren(...(e ? e.options.map((t) => Object.assign(document.createElement("option"), { value: t.slice(0, 60) })) : []));
+});
+$("overrideForm").addEventListener("submit", (ev) => {
+  ev.preventDefault();
+  const name = $("ovEvent").value.trim(), opt = $("ovOption").value.trim();
+  if (!name || !opt) return showSaveMsg(false, "事件與選項都要填");
+  const e = evByInput(name);
+  if (catEvents.length && !e) return showSaveMsg(false, `catalog 找不到事件「${name}」`);
+  const key = e ? e.id : name;
+  overrides = overrides.filter(([k]) => k !== key).concat([[key, opt]]);
+  $("ovOption").value = "";
+  renderOverrides();
+});
 
 function showSaveMsg(ok, text) {
   const el = $("saveMsg");
@@ -224,7 +299,18 @@ $("saveStrategy").addEventListener("click", async () => {
     theme_whitelist: csv($("whitelist").value),
     act_delay: [parseFloat($("delayMin").value), parseFloat($("delayMax").value)],
     settlement_consume: $("settlementConsume").checked,
+    shop_heal: $("shopHeal").checked,
+    shop_buy_other: $("shopBuyOther").checked,
+    shop_refresh_max: parseInt($("shopRefreshMax").value, 10),
+    shop_keyword_refresh_min_cost: parseInt($("shopKwRefreshCost").value, 10),
+    event_overrides: Object.fromEntries(overrides),
   };
+  const sl = parseStarlight($("starlightText").value);
+  if (sl.error) return showSaveMsg(false, sl.error);
+  patch.starlight_picks = sl.picks;
+  if ([patch.shop_refresh_max, patch.shop_keyword_refresh_min_cost].some((n) => Number.isNaN(n) || n < 0)) {
+    return showSaveMsg(false, "商店的次數與 Cost 必須是 0 以上的整數");
+  }
   if (Number.isNaN(patch.team_slot) || Number.isNaN(patch.runs) || patch.act_delay.some(Number.isNaN)) {
     return showSaveMsg(false, "請填入有效數字");
   }
@@ -302,6 +388,13 @@ async function detectWindow() {
 }
 $("detectWindow").addEventListener("click", detectWindow);
 document.querySelector('nav button[data-page="system"]').addEventListener("click", detectWindow);
+$("saveNotify").addEventListener("click", async () => {
+  const r = await call("save_settings", { notify_toast: $("notifyToast").checked, notify_sound: $("notifySound").checked });
+  const m = $("notifyMsg");
+  m.textContent = r.ok ? "已儲存" : (r.error || "失敗");
+  m.className = "msg small " + (r.ok ? "green" : "red");
+  if (r.ok) settings = r.settings;
+});
 $("testToast").addEventListener("click", async () => {
   const r = await call("test_toast");
   const m = $("toastMsg");
@@ -317,6 +410,7 @@ async function init() {
   api = window.pywebview && window.pywebview.api;
   $("connMsg").textContent = api ? "已連線" : "後端未連線（用瀏覽器直接開啟時為預期行為）";
   const r = await call("get_settings");
+  loadCatEvents();
   if (r.ok) fillSettings(r.settings); else showSaveMsg(false, r.error || "讀取設定失敗");
   const tick = async () => {
     await Promise.all([refreshStatus(), refreshLog()]);
@@ -348,3 +442,37 @@ $("updateData").addEventListener("click", async () => {
   loadCatalog();
 });
 document.querySelector('nav button[data-page="data"]').addEventListener("click", loadCatalog);
+
+// ---------- 資料瀏覽 ----------
+const BROWSE_COLS = {
+  gifts: [["名稱", (r) => r.name], ["關鍵字", (r) => r.keyword], ["等級", (r) => r.tier], ["罪孽", (r) => r.sin],
+    ["Cost", (r) => (r.cost ?? "")], ["強化", (r) => (r.upgrade_level ?? "")], ["說明", (r) => r.desc]],
+  events: [["名稱", (r) => r.name], ["地點", (r) => r.location],
+    ["選項", (r) => { const ol = document.createElement("ol"); r.options.forEach((o) => ol.append(el("li", { textContent: o.text, title: o.desc }))); return ol; }]],
+  themes: [["名稱", (r) => r.name], ["樓層", (r) => r.floors.join(", ")], ["Boss", (r) => r.bosses.join("、")],
+    ["專屬飾品", (r) => r.gift_names.join("、") || "—"]],
+};
+const PAGE = 50;
+let browse = { kind: "gifts", offset: 0, total: 0 }, browseTimer = null;
+async function loadBrowse() {
+  const r = await call("catalog_browse", browse.kind, $("browseQuery").value, browse.offset, PAGE);
+  const cols = BROWSE_COLS[browse.kind];
+  $("browseHead").replaceChildren(el("tr", {}, ...cols.map((c) => el("th", { textContent: c[0] }))));
+  if (!r.ok) { $("browseBody").replaceChildren(el("tr", {}, el("td", { colSpan: cols.length, className: "muted", textContent: r.error }))); $("browseCount").textContent = ""; return; }
+  browse.total = r.total;
+  $("browseBody").replaceChildren(...(r.rows.length ? r.rows.map((row) => el("tr", {}, ...cols.map((c) => el("td", {}, c[1](row)))))
+    : [el("tr", {}, el("td", { colSpan: cols.length, className: "muted", textContent: "沒有符合的資料" }))]));
+  $("browseCount").textContent = `共 ${r.total} 筆`;
+  $("browsePage").textContent = r.total ? `${r.offset + 1}–${Math.min(r.offset + PAGE, r.total)} / ${r.total}` : "0 / 0";
+  $("browsePrev").disabled = r.offset <= 0;
+  $("browseNext").disabled = r.offset + PAGE >= r.total;
+}
+document.querySelectorAll("#browseTabs button").forEach((b) => b.addEventListener("click", () => {
+  document.querySelectorAll("#browseTabs button").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+  browse = { kind: b.dataset.kind, offset: 0, total: 0 };
+  loadBrowse();
+}));
+$("browseQuery").addEventListener("input", () => { browse.offset = 0; clearTimeout(browseTimer); browseTimer = setTimeout(loadBrowse, 250); });
+$("browsePrev").addEventListener("click", () => { browse.offset = Math.max(0, browse.offset - PAGE); loadBrowse(); });
+$("browseNext").addEventListener("click", () => { browse.offset += PAGE; loadBrowse(); });
+document.querySelector('nav button[data-page="data"]').addEventListener("click", loadBrowse);

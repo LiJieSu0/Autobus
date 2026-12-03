@@ -32,6 +32,31 @@ def _jsonable(obj):
     return json.loads(json.dumps(obj, ensure_ascii=False, default=str))
 
 
+def _gift_row(g: dict) -> dict:
+    r = {"id": g.get("id", ""), "name": g.get("name", ""), "keyword": g.get("keyword") or "", "tier": g.get("tier") or "",
+         "sin": g.get("sin") or "", "cost": g.get("cost"), "upgrade_level": g.get("upgrade_level"),
+         "section": g.get("section") or "", "desc": g.get("desc") or ""}
+    r["_hay"] = " ".join(str(r[k]) for k in ("id", "name", "keyword", "tier", "sin", "section", "desc")).lower()
+    return r
+
+
+def _event_row(e: dict) -> dict:
+    opts = [{"text": str(o.get("text", "")), "desc": str(o.get("desc") or "")} for o in e.get("options") or [] if isinstance(o, dict)]
+    r = {"id": e.get("id", ""), "name": e.get("name", ""), "location": e.get("location") or "", "options": opts}
+    r["_hay"] = " ".join([r["id"], r["name"], r["location"]] + [o["text"] for o in opts]).lower()
+    return r
+
+
+def _theme_row(t: dict) -> dict:
+    r = {"id": t.get("id", ""), "name": t.get("name", ""), "floors": t.get("floors") or [], "bosses": t.get("bosses") or [],
+         "gift_names": t.get("gift_names") or []}
+    r["_hay"] = " ".join([r["id"], r["name"]] + [str(x) for x in r["bosses"] + r["gift_names"]]).lower()
+    return r
+
+
+_BROWSE_KINDS = {"gifts": _gift_row, "events": _event_row, "themes": _theme_row}
+
+
 class Bridge:
     def __init__(self, session_factory, profile_path: Path | str, traces_root: Path | str = "traces",
                  window_factory=None, notifier_factory=None, catalog_dir: Path | str | None = None,
@@ -245,6 +270,43 @@ class Bridge:
         return {"fetched_at": meta.get("fetched_at", ""), "counts": meta.get("counts", {}),
                 "warnings": len(meta.get("warnings", [])), "job": dict(self._catalog_job)}
 
+    def catalog_browse(self, kind: str, query: str = "", offset: int = 0, limit: int = 50) -> dict:
+        """分頁瀏覽 catalog（gifts／events／themes）。query 比對名稱、關鍵字等文字欄位（不分大小寫）。只讀 json，不碰圖示。"""
+        if kind not in _BROWSE_KINDS:
+            return {"ok": False, "error": f"不支援的資料類型: {kind!r}"}
+        try:
+            offset, limit = int(offset), int(limit)
+        except (TypeError, ValueError):
+            return {"ok": False, "error": "offset／limit 必須是整數"}
+        if offset < 0 or limit < 1:
+            return {"ok": False, "error": "offset 必須 >= 0、limit 必須 >= 1"}
+        limit = min(limit, 200)
+        if not isinstance(query, str):
+            return {"ok": False, "error": "query 必須是字串"}
+        try:
+            data = json.loads((self._cat_dir() / f"{kind}.json").read_text(encoding="utf-8"))
+        except (OSError, ValueError) as e:
+            return {"ok": False, "error": f"讀不到 {kind}.json（請先到資料頁更新）: {type(e).__name__}"}
+        if not isinstance(data, list):
+            return {"ok": False, "error": f"{kind}.json 格式不符"}
+        q = query.strip().lower()
+        rows = [_BROWSE_KINDS[kind](x) for x in data if isinstance(x, dict)]
+        if q:
+            rows = [r for r in rows if q in r["_hay"]]
+        total = len(rows)
+        page = [{k: v for k, v in r.items() if k != "_hay"} for r in rows[offset:offset + limit]]
+        return {"ok": True, "kind": kind, "total": total, "offset": offset, "rows": page}
+
+    def catalog_events(self) -> dict:
+        """事件下拉用：id、名稱、選項文字（event_overrides 編輯器用）。"""
+        try:
+            data = json.loads((self._cat_dir() / "events.json").read_text(encoding="utf-8"))
+        except (OSError, ValueError) as e:
+            return {"ok": False, "error": f"讀不到 events.json: {type(e).__name__}"}
+        return {"ok": True, "events": [
+            {"id": e.get("id", ""), "name": e.get("name", ""), "options": [str(o.get("text", "")) for o in e.get("options") or []]}
+            for e in data if isinstance(e, dict) and e.get("id")]}
+
     def update_catalog(self) -> dict:
         """背景執行 wiki 同步（會寫 resources/catalog）。執行鏡牢時不允許，避免換掉正在用的資料。"""
         if self._session is not None and self._session.status().get("running"):
@@ -324,4 +386,12 @@ def _type_errors(cur: dict, data: dict) -> str:
         return "act_delay 必須是數字"
     if not all(isinstance(x, int) and not isinstance(x, bool) for x in data["keyword_weights"].values()):
         return "keyword_weights 的權重必須是整數"
+    if data.get("shop_keyword_refresh_min_cost", 0) < 0:
+        return "shop_keyword_refresh_min_cost 必須 >= 0"
+    picks = data.get("starlight_picks", [])
+    if not isinstance(picks, list) or not all(isinstance(x, int) and not isinstance(x, bool) for x in picks):
+        return "starlight_picks 必須是整數清單"
+    ov = data.get("event_overrides", {})
+    if not isinstance(ov, dict) or not all(isinstance(k, str) and isinstance(v, str) and k.strip() and v.strip() for k, v in ov.items()):
+        return "event_overrides 必須是「事件 → 選項」的非空字串對照"
     return ""

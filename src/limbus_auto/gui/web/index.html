@@ -26,6 +26,17 @@ textarea { width: 100%; background: var(--bg); border: 1px solid var(--border); 
 .evidence-inner { position: relative; max-width: 92vw; max-height: 92vh; }
 .evidence-inner img { max-width: 92vw; max-height: 84vh; display: block; }
 .evidence-inner button { position: absolute; top: -12px; right: -12px; }
+.tabs { display: flex; gap: 6px; margin-bottom: 10px; }
+.tabs button[aria-pressed="true"] { border-color: var(--copper, #c58a4a); }
+.browse-tbl { width: 100%; border-collapse: collapse; font-size: 12px; }
+.browse-tbl th, .browse-tbl td { padding: 7px 10px; text-align: left; border-bottom: 1px solid var(--border); vertical-align: top; }
+.browse-tbl ol { margin: 0; padding-left: 18px; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; }
+.chips label { display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px; border: 1px solid var(--border); border-radius: 4px; font: 12px var(--mono); cursor: pointer; }
+.ov-row { display: grid; grid-template-columns: 1fr 1fr 24px; gap: 8px; padding: 5px 0; font-size: 12px; align-items: center; }
+.decision-row summary { cursor: pointer; }
+.decision-row pre { margin: 6px 0 0; white-space: pre-wrap; font: 11px var(--mono); color: var(--muted); }
+.frame-box { position: absolute; border: 2px solid #4fd1a5; pointer-events: none; }
 </style>
 </head>
 <body>
@@ -127,6 +138,39 @@ other</textarea>
               </div>
             </div>
             <div class="card">
+              <div class="card-head"><h3>商店</h3><span class="muted small">Shop</span></div>
+              <div class="card-body">
+                <div class="switch-row"><div><h3>商店治療（shop_heal）</h3><p class="muted small">共識：不治療，打完一層會回滿</p></div><label class="switch"><input type="checkbox" id="shopHeal" aria-label="商店治療"><span class="switch-track"></span></label></div>
+                <div class="switch-row"><div><h3>剩錢買其他飾品（shop_buy_other）</h3><p class="muted small">關鍵字飾品買完後</p></div><label class="switch"><input type="checkbox" id="shopBuyOther" aria-label="買其他飾品"><span class="switch-track"></span></label></div>
+                <div class="form-row"><label for="shopRefreshMax">一般 Refresh 每家上限（次）</label><input id="shopRefreshMax" type="number" min="0" step="1"></div>
+                <div class="form-row"><label for="shopKwRefreshCost">Keyword Refresh 最低 Cost</label><input id="shopKwRefreshCost" type="number" min="0" step="1"></div>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-head"><h3>星光選卡</h3><span class="muted small">starlight_picks：上排由左數第幾張</span></div>
+              <div class="card-body">
+                <div class="chips" id="starlightChips" role="group" aria-label="星光卡號"></div>
+                <div class="form-row"><label for="starlightText">或輸入清單（逗號分隔，1–10）</label><input id="starlightText" placeholder="1, 2, 3, 4"></div>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-head"><h3>事件手動指定</h3><span class="muted small">event_overrides</span></div>
+              <div class="card-body">
+                <p class="muted small">選項可填選項文字的一段（不分大小寫、忽略空白），或純數字＝畫面上第幾個選項。</p>
+                <div id="overrideList"></div>
+                <form class="add-keyword" id="overrideForm" style="display:grid;grid-template-columns:1fr 1fr auto;gap:8px;margin-top:8px">
+                  <input id="ovEvent" list="ovEventList" placeholder="事件（搜尋名稱）" aria-label="事件">
+                  <input id="ovOption" list="ovOptionList" placeholder="選項文字或編號" aria-label="選項">
+                  <button type="submit" style="white-space:nowrap">＋ 新增</button>
+                </form>
+                <datalist id="ovEventList"></datalist><datalist id="ovOptionList"></datalist>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-head"><h3>選路優先序</h3></div>
+              <div class="card-body"><p class="muted small" id="routeNote">選路優先：事件＝商店 &gt; 普通戰鬥 &gt; 精英（目前固定，不可調）</p></div>
+            </div>
+            <div class="card">
               <div class="card-head"><h3>主題包篩選</h3><span class="muted small">主題包英文名，逗號分隔</span></div>
               <div class="card-body">
                 <div class="field"><label for="blacklist">黑名單（theme_blacklist）</label><input id="blacklist" style="width:100%"></div>
@@ -152,7 +196,17 @@ other</textarea>
           <div class="card-head"><h3>最近更新差異</h3></div>
           <div class="card-body"><pre class="mono small" id="catDiff" style="white-space:pre-wrap;max-height:320px;overflow:auto">（尚未在這次開啟中更新）</pre></div>
         </div>
-        <div class="card" style="margin-top:16px"><div class="placeholder">飾品／事件／主題包瀏覽：尚未實作。</div></div>
+        <div class="card" style="margin-top:16px">
+          <div class="card-head"><h3>瀏覽</h3><span class="muted small" id="browseCount"></span></div>
+          <div class="card-body">
+            <div class="flex between" style="margin-bottom:10px">
+              <div class="tabs" id="browseTabs" role="group" aria-label="資料類型"><button data-kind="gifts" aria-pressed="true">飾品</button><button data-kind="events" aria-pressed="false">事件</button><button data-kind="themes" aria-pressed="false">主題包</button></div>
+              <input id="browseQuery" type="search" placeholder="搜尋名稱／關鍵字…" aria-label="搜尋" style="min-width:220px">
+            </div>
+            <div style="overflow:auto;max-height:480px"><table class="browse-tbl"><thead id="browseHead"></thead><tbody id="browseBody"></tbody></table></div>
+            <div class="flex between" style="margin-top:10px"><button id="browsePrev">‹ 上一頁</button><span class="muted small" id="browsePage"></span><button id="browseNext">下一頁 ›</button></div>
+          </div>
+        </div>
       </section>
       <section id="history" class="page" hidden>
         <div class="page-heading"><div><div class="eyebrow">ARCHIVE / EVIDENCE</div><h1>紀錄與證據</h1><p>從停止原因回溯畫面與決策。</p></div><button id="refreshRuns">↻ 重新整理</button></div>
@@ -185,7 +239,10 @@ other</textarea>
           <div class="stack">
             <div class="card">
               <div class="card-head"><h3>通知</h3><span class="flex"><button id="testToast" class="small" style="padding:4px 8px">測試通知</button><span class="msg small" id="toastMsg" role="status"></span></span></div>
-              <div class="card-body"><p class="muted small">依 profile 的 notify_toast／notify_sound 設定送出一則 Windows 通知。</p></div>
+              <div class="card-body"><div class="switch-row"><div><h3>Windows 通知</h3><p class="muted small">notify_toast：結束或暫停時彈出通知</p></div><label class="switch"><input type="checkbox" id="notifyToast" aria-label="Windows 通知"><span class="switch-track"></span></label></div>
+                <div class="switch-row"><div><h3>提示音</h3><p class="muted small">notify_sound</p></div><label class="switch"><input type="checkbox" id="notifySound" aria-label="提示音"><span class="switch-track"></span></label></div>
+                <div class="flex"><button id="saveNotify" class="btn-primary">儲存通知設定</button><span class="msg small" id="notifyMsg" role="status"></span></div>
+                <p class="muted small" style="margin-top:8px">「測試通知」依已儲存的設定送出。</p></div>
             </div>
             <div class="card">
               <div class="card-head"><h3>熱鍵與使用者接管</h3></div>
