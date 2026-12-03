@@ -4,10 +4,10 @@ from __future__ import annotations
 
 from limbus_auto.config.schema import Settings
 from limbus_auto.domain.states import TerminationReason
-from limbus_auto.domain.steps import Finished, Stop, Wait
+from limbus_auto.domain.steps import Expect, Finished, Stop, Wait
 from limbus_auto.perception.view import View
 from limbus_auto.workflows.battle import BATTLE_SCENES, BattleWorkflow
-from limbus_auto.workflows.common import not_implemented
+from limbus_auto.workflows.common import click_anchor, click_point, not_implemented
 from limbus_auto.workflows.entry import EntryWorkflow
 from limbus_auto.workflows.event import EventWorkflow
 from limbus_auto.workflows.gift_get import GiftGetWorkflow
@@ -19,6 +19,9 @@ from limbus_auto.workflows.shop import ShopWorkflow
 from limbus_auto.workflows.theme_pack import ThemePackWorkflow
 
 TRANSIENT = frozenset({"loading", "unknown"})
+SERVER_ERROR_ANCHORS = ("popup.retry_countdown", "popup.retry", "popup.try_again")
+SERVER_RETRY_POINT = (1106.0, 700.0)  # live popup_server_error_01（base 1920x1080）
+MAX_SERVER_RETRIES = 3  # 連續按 Retry 仍出錯就停（progress 的 repeated_action 上限也是 3）
 
 
 class MirrorWorkflow:
@@ -37,6 +40,7 @@ class MirrorWorkflow:
         self.settlement = SettlementWorkflow()
         self._maps_seen = 0
         self._battles_done = 0
+        self._server_retries = 0
 
     def on_resume(self) -> None:
         for w in (self.entry, self.init_gift, self.gift_get, self.theme_pack, self.map, self.battle,
@@ -48,6 +52,9 @@ class MirrorWorkflow:
         if view.has("popup.use_lunacy"):
             # 付費貨幣（Lunacy）彈窗：不論主要場景判成什麼都最優先停下，不點任何東西（Codex 審查 #4）
             return Stop(TerminationReason.RESOURCE_SHORT, f"use_lunacy_popup:scene={scene}")
+        if any(view.has(a) for a in SERVER_ERROR_ANCHORS):
+            return self._server_error(view)
+        self._server_retries = 0
         if scene in TRANSIENT:
             return Wait(f"transient:{scene}")
         if scene in ("mirror_menu", "popup") and self.settlement.claim_started and view.has("settle.claim_rewards")                 and not view.has("shop.leave"):
@@ -99,3 +106,16 @@ class MirrorWorkflow:
         if scene == "init_gift":
             return self.init_gift.step(view)
         return not_implemented(scene)
+
+    def _server_error(self, view: View):
+        """「A server error has occurred」彈窗（live 12/04 商店購買時）：等 Retry 倒數結束再按 Retry。"""
+        if view.has("popup.retry_countdown"):
+            return Wait("server_error_countdown", 1.0)
+        if self._server_retries >= MAX_SERVER_RETRIES:
+            return Stop(TerminationReason.UNKNOWN, f"server_error_persists:retries={self._server_retries}")
+        self._server_retries += 1
+        expect = Expect(check=lambda v: not any(v.has(a) for a in SERVER_ERROR_ANCHORS), timeout=8.0,
+                        description="server_error_cleared")
+        reason = f"server_error:retry {self._server_retries}/{MAX_SERVER_RETRIES}"
+        # popup.try_again 是訊息文字區；按鈕用 popup.retry，認不到就點 Retry 的固定位置（右邊，左邊是 Close）
+        return click_anchor(view, "popup.retry", reason, expect) or click_point(SERVER_RETRY_POINT, reason, expect)

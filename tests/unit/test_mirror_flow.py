@@ -472,3 +472,17 @@ def test_starlight_picks_top_row_left_to_right_before_enter():
     assert [s.reason for s in steps] == [f"starlight:pick_{n}" for n in (1, 2, 3, 4)] + ["starlight:starlight.enter"]
     assert [round(s.point[0]) for s in steps[:4]] == [344, 643, 939, 1236]
     assert all(s.point[1] == 400.0 for s in steps[:4])
+
+
+def test_server_error_popup_clicks_retry_then_stops_if_it_persists():
+    # live 12/04：商店購買時跳「A server error has occurred」，舊流程當成離開確認框等到停止
+    from limbus_auto.domain.steps import Stop
+    from tests.live_helpers import live_view_ocr
+
+    view = live_view_ocr("popup_server_error_01.png", {})
+    wf = MirrorWorkflow(Settings(), until="run_end")
+    steps = [wf.step(view) for _ in range(4)]
+    assert all(isinstance(s, Act) and s.reason.startswith("server_error:retry") for s in steps[:3])
+    x, y = steps[0].point
+    assert 1000 < x < 1250 and 650 < y < 750  # 右邊的 Retry，不是左邊的 Close
+    assert isinstance(steps[3], Stop) and "server_error_persists" in steps[3].detail
