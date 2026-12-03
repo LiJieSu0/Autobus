@@ -108,39 +108,44 @@ class InputDispatcher:
                 guard()
             send()
 
-    def _click(self, pt, guard: Guard | None) -> None:
-        self._step(lambda: self._low.mouse_move(pt), guard)
+    def _down(self, guard: Guard | None) -> None:
+        """left-down：鎖內再檢查停止與 guard（move 之後視窗可能已換掉／失去前景）。"""
         with self._lock:
             if self._stopped:
                 raise InputStopped("stopped")
+            if guard is not None:
+                guard()
             self._held.add(MOUSE_LEFT)  # 先登記：down 可能部分成功
             self._low.mouse_down()
-        self._up(MOUSE_LEFT, self._low.mouse_up)
+
+    def _release_left(self) -> None:
+        with self._lock:
+            still_held = MOUSE_LEFT in self._held
+        if still_held:
+            self._up(MOUSE_LEFT, self._low.mouse_up)
+
+    def _click(self, pt, guard: Guard | None) -> None:
+        self._step(lambda: self._low.mouse_move(pt), guard)
+        try:
+            self._down(guard)
+        finally:  # down 部分成功後拋例外也要放開（Codex 審查 #6）
+            self._release_left()
 
     def _drag(self, start, end, duration: float, guard: Guard | None) -> None:
         """left-down 於起點 → 分段線性 move → left-up 於終點。每段都在鎖內檢查停止閘門；
         任何離開路徑（含停止、例外）都保證左鍵被放開。"""
         self._step(lambda: self._low.mouse_move(start), guard)
-        with self._lock:
-            if self._stopped:
-                raise InputStopped("stopped")
-            self._held.add(MOUSE_LEFT)
-            self._low.mouse_down()
         try:
+            self._down(guard)
             pause = max(0.0, duration) / DRAG_STEPS
             for i in range(1, DRAG_STEPS + 1):
                 time.sleep(pause)  # 鎖外等待，halt() 隨時可介入
                 pt = (round(start[0] + (end[0] - start[0]) * i / DRAG_STEPS),
                       round(start[1] + (end[1] - start[1]) * i / DRAG_STEPS))
-                with self._lock:
-                    if self._stopped:
-                        raise InputStopped("stopped")
-                    self._low.mouse_move(pt)
+                # 每段都核驗 guard：拖曳途中失去前景或視窗移動就中止（Codex 審查 #3）
+                self._step(lambda: self._low.mouse_move(pt), guard)
         finally:
-            with self._lock:
-                still_held = MOUSE_LEFT in self._held
-            if still_held:
-                self._up(MOUSE_LEFT, self._low.mouse_up)
+            self._release_left()
 
     def _press(self, key: str, guard: Guard | None) -> None:
         with self._lock:

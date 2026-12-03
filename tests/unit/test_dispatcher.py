@@ -257,3 +257,29 @@ def test_drag_after_halt_sends_nothing(disp):
     with pytest.raises(InputStopped):
         d.drag((0, 0), (0, 10), 0.05)
     assert low.log == []
+
+
+def test_drag_aborts_when_guard_fails_midway_and_releases(disp):
+    # Codex 審查 #3：拖曳途中失去前景／視窗移動 → 每段 guard 都核驗，失敗就停並放開左鍵
+    d, low = disp
+    calls = {"n": 0}
+
+    def guard():
+        calls["n"] += 1
+        if calls["n"] > 4:
+            raise RuntimeError("lost foreground")
+
+    with pytest.raises(RuntimeError):
+        d.drag((0, 0), (100, 0), 0.0, guard=guard)
+    moves = [e for e in low.log if e[0] == "mouse_move"]
+    assert len(moves) == 3  # 起點 + 2 段後中止
+    assert low.log[-1] == ("mouse_up",) and d.held == frozenset()
+
+
+def test_click_down_failure_still_sends_up(disp):
+    # Codex 審查 #6：down 可能部分成功後拋例外 → 仍送 up，不留按住狀態
+    d, low = disp
+    low.fail_times["mouse_down"] = 1
+    with pytest.raises(OSError):
+        d.click((1, 2))
+    assert low.log[-1] == ("mouse_up",) and d.held == frozenset()
