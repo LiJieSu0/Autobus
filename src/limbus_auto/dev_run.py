@@ -8,6 +8,7 @@ import time
 from pathlib import Path
 
 from limbus_auto.config import schema
+from limbus_auto.domain.states import TerminationReason
 from limbus_auto.diagnostics.replay import FakeInput
 from limbus_auto.diagnostics.trace import Trace
 from limbus_auto.notify import ToastNotifier
@@ -61,7 +62,46 @@ def _save_pending(result, trace) -> None:
     print(f"pending screenshot: {dst}")
 
 
-def run_mirror(win, until: str, dry_run: bool, max_acts: int | None) -> int:
+def resolve_runs(until: str, runs: int | None, default: int) -> int:
+    """連跑輪數：只有 until=run_end 才連跑；--runs 未給時用 settings.runs。"""
+    if until != "run_end":
+        return 1
+    return max(1, default if runs is None else runs)
+
+
+def run_loop(n: int, run_once, cancelled=lambda: False):
+    """最多跑 n 輪；僅 completed/run_end_done 且未取消才續跑。回傳 (完成輪數, 最後一輪結果)。"""
+    completed, last = 0, None
+    for i in range(1, n + 1):
+        if n > 1:
+            print(f"=== run {i}/{n} ===")
+        last = run_once(i)
+        if last.reason is not TerminationReason.COMPLETED or last.detail != "run_end_done":
+            break
+        completed += 1
+        if cancelled():
+            break
+    return completed, last
+
+
+def _print_summary(controller, trace, workflow, result, dry_run: bool) -> None:
+    for it in controller.intents:
+        target = f"click base={tuple(round(v, 1) for v in it.point)}" if it.point else f"key {it.key}"
+        print(f"[{'dry-run ' if dry_run else ''}intent] {target}  precondition={it.precondition} "
+              f"expect={it.postcondition}")
+    for e in trace.events:
+        if e["kind"] in ("observe", "decision"):
+            print(f"  {e['kind']}: " + ", ".join(f"{k}={v}" for k, v in e.items() if k not in ("t", "kind")))
+    for w in (workflow.shop, workflow.event, workflow.gift_get, workflow.reward_card, workflow.settlement):
+        for note in w.notes:
+            print(f"note: {note}")
+    print(f"event catalog hits={workflow.event.catalog_hits} misses={workflow.event.catalog_misses}")
+    _save_pending(result, trace)
+    print(f"result: {result.reason.value} detail={result.detail} acts={result.acts} steps={result.steps} "
+          f"dump={result.dump_dir}")
+
+
+def run_mirror(win, until: str, dry_run: bool, max_acts: int | None, runs: int | None = None) -> int:
     if not win.find():
         print("game window not found")
         return 1
@@ -71,7 +111,6 @@ def run_mirror(win, until: str, dry_run: bool, max_acts: int | None) -> int:
         return 1
     settings = schema.load(PROFILE)
     cancel = CancellationToken()
-    trace = Trace(time.strftime("run_%Y%m%d_%H%M%S"), Path("traces"))
     sensor = SceneSensor(build_recognizer(settings.language, with_ocr=False))
     hot = backend = None
     if dry_run:
@@ -92,12 +131,8 @@ def run_mirror(win, until: str, dry_run: bool, max_acts: int | None) -> int:
         window = win
         notifier = ToastNotifier(settings.notify_toast, settings.notify_sound)
     pause = PauseController(input_port)
-    controller = Controller(
-        capture=_FallbackCapture(win), sensor=sensor,
-        executor=ActionExecutor(input_port, window), input_port=input_port,
-        cancel=cancel, trace=trace, pause=pause, notifier=notifier,
-        config=ControllerConfig(max_acts=max_acts, act_delay=tuple(settings.act_delay)),
-    )
+    capture = _FallbackCapture(win)
+    executor = ActionExecutor(input_port, window)
     if not dry_run:
         hot = HotkeyService(on_stop=make_stop_handler(cancel, input_port), on_takeover=pause.takeover)
         try:
@@ -107,26 +142,28 @@ def run_mirror(win, until: str, dry_run: bool, max_acts: int | None) -> int:
             backend.close()
             return 1
         print("F10 = emergency stop; moving the mouse/keyboard pauses (resume is external)")
-    try:
+    n = resolve_runs(until, runs, settings.runs)
+    stamp = time.strftime("run_%Y%m%d_%H%M%S")
+
+    def run_once(i: int):
+        trace = Trace(stamp if n == 1 else f"{stamp}_r{i}", Path("traces"))
+        controller = Controller(
+            capture=capture, sensor=sensor, executor=executor, input_port=input_port,
+            cancel=cancel, trace=trace, pause=pause, notifier=notifier,
+            config=ControllerConfig(max_acts=max_acts, act_delay=tuple(settings.act_delay)),
+        )
         workflow = MirrorWorkflow(settings, until)
         result = controller.run(workflow)
+        _print_summary(controller, trace, workflow, result, dry_run)
+        return result
+
+    try:
+        completed, last = run_loop(n, run_once, lambda: cancel.cancelled)
     finally:
         if hot:
             hot.stop()
         if backend:
             backend.close()
-    for it in controller.intents:
-        target = f"click base={tuple(round(v, 1) for v in it.point)}" if it.point else f"key {it.key}"
-        print(f"[{'dry-run ' if dry_run else ''}intent] {target}  precondition={it.precondition} "
-              f"expect={it.postcondition}")
-    for e in trace.events:
-        if e["kind"] in ("observe", "decision"):
-            print(f"  {e['kind']}: " + ", ".join(f"{k}={v}" for k, v in e.items() if k not in ("t", "kind")))
-    for w in (workflow.shop, workflow.event, workflow.gift_get, workflow.reward_card, workflow.settlement):
-        for note in w.notes:
-            print(f"note: {note}")
-    print(f"event catalog hits={workflow.event.catalog_hits} misses={workflow.event.catalog_misses}")
-    _save_pending(result, trace)
-    print(f"result: {result.reason.value} detail={result.detail} acts={result.acts} steps={result.steps} "
-          f"dump={result.dump_dir}")
+    if n > 1:
+        print(f"runs: completed={completed}/{n} last={last.reason.value} {last.detail}")
     return 0

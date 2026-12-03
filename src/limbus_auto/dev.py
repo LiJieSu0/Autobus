@@ -147,7 +147,7 @@ def stoptest(win: GameWindow, simulate_f10: float | None, seconds: float = 10.0)
 def run(win: GameWindow, args) -> int:
     from limbus_auto.dev_run import run_mirror
 
-    return run_mirror(win, until=args.until, dry_run=args.dry_run, max_acts=args.max_acts)
+    return run_mirror(win, until=args.until, dry_run=args.dry_run, max_acts=args.max_acts, runs=args.runs)
 
 
 def main() -> int:
@@ -167,6 +167,7 @@ def main() -> int:
     p.add_argument("--until", default="first_battle", choices=["first_battle", "floor_end", "run_end"], help="run: 跑到哪裡結束")
     p.add_argument("--dry-run", action="store_true", help="run: 用 FakeInput，只印出將送的 intent，不送進遊戲")
     p.add_argument("--max-acts", type=int, default=None, help="run: 送出 N 個動作後結束（dry-run 預設 1）")
+    p.add_argument("--runs", type=int, default=None, help="run: 連跑 N 輪（僅 --until run_end；預設用 profile 的 runs）")
     args = p.parse_args()
     win = GameWindow()
     if args.cmd == "detect":
