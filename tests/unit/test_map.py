@@ -103,3 +103,24 @@ def test_theme_specific_battle_icons_are_found_on_the_grid():
     assert [n.kind for n in nodes] == ["lit", "lit"]
     assert all(abs(n.center[0] - 1088) < 8 for n in nodes)
     assert abs(nodes[0].center[1] - 386) < 10 and abs(nodes[1].center[1] - 706) < 10
+
+
+def _act(wf, view, limit=5):
+    from limbus_auto.domain.steps import Wait
+
+    for _ in range(limit):
+        step = wf.step(view)
+        if not isinstance(step, Wait):
+            return step
+    raise AssertionError("no act")
+
+
+def test_node_that_does_not_move_the_train_is_skipped_next_time():
+    # live 12/04 S.E.A.：下方暗的戰鬥節點旁有橘色「75」標記，被當成亮起而誤選；點了 3 次沒反應就停下。
+    # 現在點一次沒反應（又回到火車同位置的地圖）就改點下一個候選（亮的精英節點）
+    view = live_view("map_sea_badge_01.png")
+    wf = MapWorkflow(Settings())
+    first = _act(wf, view)
+    assert isinstance(first, Act) and first.point == (1087.0, 743.0)
+    second = _act(wf, view)
+    assert isinstance(second, Act) and second.point == (1087.0, 421.0) and "elite" in second.reason
