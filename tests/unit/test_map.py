@@ -124,3 +124,10 @@ def test_node_that_does_not_move_the_train_is_skipped_next_time():
     assert isinstance(first, Act) and first.point == (1087.0, 743.0)
     second = _act(wf, view)
     assert isinstance(second, Act) and second.point == (1087.0, 421.0) and "elite" in second.reason
+
+
+def test_purple_floor_event_node_is_found_when_template_center_is_off_hex_center():
+    # live 12/04 Dregs of the Manor（紫色樓層）：唯一可走的是 "?" 事件節點，舊判定在範本中心量外框不夠亮 → not_implemented
+    train, nodes = next_nodes(live_view("map_purple_event_01.png"))
+    assert train is not None
+    assert [n.kind for n in nodes] == ["event"] and abs(nodes[0].center[0] - 1088) < 5 and nodes[0].center[1] > 400

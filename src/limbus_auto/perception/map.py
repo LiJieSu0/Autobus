@@ -31,6 +31,9 @@ COLUMN_TOL = 120
 # live 實測（半徑 36~70）可達 101~217、不可達 27（2026-12-02 map_01~10；商店六角較小，所以內徑取 36）。同欄可能有不連到火車的節點，只認亮的。
 LIT_RING = (36, 70)
 LIT_MIN_V = 85  # live run 13 Floor 3（橘色亮背景）：未連到的暗節點 67~72，可達最低 101
+# 範本中心不一定是六角中心（live 12/04 紫色樓層 Dregs of the Manor：事件 "?" 範本中心比六角中心高 9，
+# 在範本中心量外框 p90＝78 不到門檻，下移 10 量＝102）：上下各偏 10 也量，任一亮就算
+LIT_PROBE_DY = (0.0, 10.0, -10.0)
 
 
 @dataclass(frozen=True)
@@ -92,7 +95,7 @@ def next_nodes(view: View) -> tuple[tuple[float, float] | None, list[MapNode]]:
             cx, cy = m.center
             if not (MIN_DX <= cx - train[0] <= MAX_DX) or abs(cy - train[1]) > MAX_DY:
                 continue
-            if not is_lit(view, (float(cx), float(cy))):
+            if not any(is_lit(view, (float(cx), float(cy) + dy)) for dy in LIT_PROBE_DY):
                 continue
             found.append(MapNode(kind, (float(cx), float(cy)), m.score))
     found += grid_candidates(view, train, found)
