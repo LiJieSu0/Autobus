@@ -33,7 +33,12 @@ class Settings:
     route_preference: dict[str, list[str]] = field(
         default_factory=lambda: {"event": ["shop", "normal", "elite"]}
     )
-    theme_blacklist: list[str] = field(default_factory=list)
+    theme_blacklist: list[str] = field(default_factory=lambda: [
+            # 使用者 2026-12-04：普牢避開的主題包；排越前面越危險（全是黑名單又不能重整時，選最後面的）
+            "The Wedge in the Wake of Dawnbreak", "Nocturnal Sweeping", "Spring Cultivation",
+            "Yield My Flesh to Claim Their Bones", "Automated Factory", "Vain Pride", "Insignificant Envy",
+            "Crawling Abyss", "Murder on the WARP Express", "Hatred and Despair", "The Dusk of Amber",
+        ])
     theme_whitelist: list[str] = field(default_factory=list)
     event_overrides: dict[str, str] = field(default_factory=dict)
     reward_card_preference: list[str] = field(
@@ -44,6 +49,7 @@ class Settings:
     defeat_auto_settle: bool = True  # 戰敗（全員死亡）時不停止：Accept results → 正常結算（使用者 2026-12-04）；絕不按 Retry
     shop_buy_other: bool = True  # 關鍵字飾品買完後，剩錢買其他飾品
     shop_refresh_max: int = 3  # 一般 Refresh 每家商店最多次數
+    theme_refresh_max: int = 3  # 主題包三張都是黑名單時，每輪最多按幾次 Refresh（開場星光 1-4 給 3 次，使用者 2026-12-04）
     shop_keyword_refresh_min_cost: int = 600  # Cost 至少這麼多才用一次 Keyword Refresh
     act_delay: list[float] = field(default_factory=lambda: [0.5, 1.3])  # 每個動作後隨機停頓秒數 [min, max]
     settlement_consume: bool = True
@@ -77,6 +83,8 @@ def validate(s: Settings) -> None:
         raise ConfigError(f"act_delay must be [min, max] with 0 <= min <= max: {s.act_delay}")
     if s.shop_refresh_max < 0:
         raise ConfigError("shop_refresh_max must be >= 0")
+    if s.theme_refresh_max < 0:
+        raise ConfigError("theme_refresh_max must be >= 0")
 
 
 def from_dict(data: dict) -> Settings:

@@ -3,7 +3,17 @@ team_slot = 2
 runs = 1
 weight_mode = "weighted"
 theme_blacklist = [
+    "The Wedge in the Wake of Dawnbreak",
+    "Nocturnal Sweeping",
+    "Spring Cultivation",
+    "Yield My Flesh to Claim Their Bones",
     "Automated Factory",
+    "Vain Pride",
+    "Insignificant Envy",
+    "Crawling Abyss",
+    "Murder on the WARP Express",
+    "Hatred and Despair",
+    "The Dusk of Amber",
 ]
 theme_whitelist = []
 reward_card_preference = [

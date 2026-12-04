@@ -426,7 +426,7 @@ def test_theme_pack_drags_leftmost_card_downward_and_leaves_refresh_alone(tmp_pa
     pack = ("theme_pack", {"theme_pack.feature": (1733, 97, 95, 95)})
     script = [pack] * (MAX_NAME_WAITS + 1) + [("mystery", {"shop.leave": (1781, 90, 58, 44)})]
     rig, _ = make(tmp_path, script)
-    res = rig.run(MirrorWorkflow())
+    res = rig.run(MirrorWorkflow(Settings(theme_blacklist=[])))  # 有黑名單時讀不到卡名會停下（另有測試）
     drags = [c for c in rig.sent if c[0] == "drag"]
     assert len(drags) == 1 and len(rig.sent) == 1
     _, start, end, _dur = drags[0]

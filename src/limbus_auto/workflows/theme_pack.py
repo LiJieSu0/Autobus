@@ -2,7 +2,8 @@
 把選中的卡片從中心往下拖曳（遊戲提示 "Select a Pack And Pull"）。
 
 卡片數量會隨星光變動（3～5 張、互相重疊），所以點擊 x 取卡名文字的中心。讀不到任何卡名時退回最左卡。
-"Refresh" 絕不點。"""
+全部都是黑名單（使用者 2026-12-04）：按右上 Refresh（theme_pack.refresh），每輪最多 theme_refresh_max 次
+（開場星光給的免費次數）；按了卡名沒變＝次數用完。不能再重整時選黑名單中排最後（最不危險）的那張，不停下。"""
 from __future__ import annotations
 
 import json
@@ -16,7 +17,7 @@ from limbus_auto.domain.actions import ActionKind
 from limbus_auto.domain.states import TerminationReason
 from limbus_auto.domain.steps import Act, Stop, Wait
 from limbus_auto.perception.view import View
-from limbus_auto.workflows.common import left_scene
+from limbus_auto.workflows.common import click_anchor, left_scene
 from limbus_auto.workflows.gift_pick import CATALOG, gift_score
 
 CARD_CENTERS = ((640.0, 530.0), (960.0, 530.0), (1275.0, 530.0))
@@ -99,6 +100,17 @@ def choose_card(cards: list[PackCard], s: Settings) -> tuple[PackCard | None, st
     return best, f"score={theme_score(best.theme, s.keyword_weights)}:{name(best)}" + (f" skipped={skipped}" if skipped else "")
 
 
+def least_dangerous(cards: list[PackCard], s: Settings) -> PackCard:
+    """全是黑名單時：黑名單排越後面越不危險，取排最後的；同名次取左。"""
+    order = [norm(b) for b in s.theme_blacklist]
+
+    def rank(c: PackCard) -> int:
+        keys = {norm(c.theme["name"]) if c.theme else "", norm(c.text)}
+        return max((i for i, b in enumerate(order) if b in keys), default=len(order))
+
+    return max(cards, key=lambda c: (rank(c), -c.x))
+
+
 def pick_pack(names: list[str] | None, whitelist: list[str], blacklist: list[str]) -> tuple[int | None, str]:
     """回傳 (卡片索引, 理由)；全被黑名單排除回 (None, ...)。"""
     if not names:
@@ -115,16 +127,29 @@ def pick_pack(names: list[str] | None, whitelist: list[str], blacklist: list[str
 
 
 MAX_NAME_WAITS = 10  # 卡片淡入期間讀不到卡名：最多等這麼多次（每次 0.8 秒）才退回最左卡
+REFRESH_SETTLE_WAITS = 5  # 按 Refresh 後卡名仍與按之前相同：再等這麼多次才判定「次數用完」（換卡動畫）
+
+
+def _still_theme_pack():
+    from limbus_auto.domain.steps import Expect
+
+    # 按 Refresh 後應該還在選包畫面；跳出任何彈窗（例如要花費的確認框）就讓控制器停下，不去確認
+    return Expect(check=lambda v: v.scene == "theme_pack", timeout=3.0, description="refresh->still_theme_pack")
 
 
 class ThemePackWorkflow:
     def __init__(self, settings: Settings | None = None) -> None:
         self._s = settings or Settings()
+        self._refreshes = 0  # 本輪已按的 Refresh 次數（不隨 on_resume 歸零）
+        self._refresh_exhausted = False
+        self.picks: list[str] = []  # 本輪依序選了哪些包（供統計）
         self.on_resume()
 
     def on_resume(self) -> None:
         self._waits = 0
         self._last_titles: list[str] | None = None
+        self._pre_refresh: list[str] | None = None  # 按 Refresh 前的卡名
+        self._refresh_waits = 0
 
     def step(self, view: View):
         if view.scene != "theme_pack":
@@ -137,11 +162,27 @@ class ThemePackWorkflow:
             self._waits += 1
             self._last_titles = titles
             return Wait("theme_pack_titles_settling", 0.8)
+        if self._pre_refresh is not None and titles == self._pre_refresh:
+            if self._refresh_waits < REFRESH_SETTLE_WAITS:
+                self._refresh_waits += 1
+                return Wait("theme_pack_refresh_settling", 0.8)
+            self._refresh_exhausted = True  # 按了 Refresh 卡名沒變：次數用完
         if cards:
             card, why = choose_card(cards, self._s)
             if card is None:
-                return Stop(TerminationReason.UNKNOWN, f"theme_pack:{why}")
+                if (not self._refresh_exhausted and self._refreshes < self._s.theme_refresh_max
+                        and view.has("theme_pack.refresh")):
+                    self._refreshes += 1
+                    pre = titles
+                    self.on_resume()
+                    self._pre_refresh = pre
+                    return click_anchor(view, "theme_pack.refresh",
+                                        f"theme_pack:refresh {self._refreshes}/{self._s.theme_refresh_max} (all_blacklisted:{pre})",
+                                        _still_theme_pack(), retryable=False)
+                card = least_dangerous(cards, self._s)
+                why = f"least_dangerous_blacklisted:{card.theme['name'] if card.theme else card.text}"
             x, y, label = card.x, CARD_Y, f"theme_pack:drag {why}"
+            self.picks.append(card.theme["name"] if card.theme else card.text)
         elif self._s.theme_blacklist:  # 讀不到卡名就無法避開黑名單（自動工廠）：停下，不盲拖
             return Stop(TerminationReason.UNKNOWN, "theme_pack:titles_unreadable_with_blacklist")
         else:

@@ -60,7 +60,8 @@ def test_settings_round_trip(tmp_path):
     s = schema.load(prof)  # 真的寫進檔，且其他欄位保留
     assert (s.team_slot, s.weight_mode, s.act_delay, s.theme_whitelist) == (3, "lexicographic", [0.2, 0.9], ["A"])
     assert list(s.keyword_weights) == ["bleed", "charge"]  # 順位保留
-    assert s.theme_blacklist == ["Automated Factory"] and s.settlement_consume is True
+    assert "Automated Factory" in s.theme_blacklist and s.theme_blacklist[0] == "The Wedge in the Wake of Dawnbreak"
+    assert s.settlement_consume is True
     assert b.get_settings()["settings"]["team_slot"] == 3
 
 

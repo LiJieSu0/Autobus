@@ -63,6 +63,24 @@ def _save_pending(result, trace, log=print) -> None:
     log(f"pending screenshot: {dst}")
 
 
+PACK_STATS = Path("traces") / "pack_stats.jsonl"
+
+
+def record_pack_stats(workflow, result, path: Path = PACK_STATS) -> None:
+    """每輪一行：選過的主題包（依序）與結果，之後拿來調整黑白名單（使用者 2026-12-04：先只記錄）。"""
+    import json
+
+    row = {"time": time.strftime("%Y-%m-%d %H:%M:%S"), "result": result.reason.value, "detail": result.detail,
+           "packs": list(getattr(workflow.theme_pack, "picks", [])),
+           "defeat": result.detail in ("run_end_defeat",) or result.reason is TerminationReason.DEFEAT}
+    try:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        with path.open("a", encoding="utf-8") as f:
+            f.write(json.dumps(row, ensure_ascii=False) + "\n")
+    except OSError:
+        pass
+
+
 def resolve_runs(until: str, runs: int | None, default: int) -> int:
     """連跑輪數：只有 until=run_end 才連跑；--runs 未給時用 settings.runs。"""
     if until != "run_end":
@@ -284,6 +302,8 @@ class MirrorSession:
             result = controller.run(workflow)
             self._last_result = f"{result.reason.value} {result.detail}"
             _print_summary(controller, trace, workflow, result, dry_run, log)
+            if not dry_run:
+                record_pack_stats(workflow, result)
             return result
 
         try:

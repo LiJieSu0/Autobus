@@ -293,6 +293,7 @@ function fillSettings(s) {
   $("shopHeal").checked = s.shop_heal;
   $("shopBuyOther").checked = s.shop_buy_other;
   $("shopRefreshMax").value = s.shop_refresh_max;
+  $("themeRefreshMax").value = s.theme_refresh_max;
   $("shopKwRefreshCost").value = s.shop_keyword_refresh_min_cost;
   setStarlight(s.starlight_picks);
   overrides = Object.entries(s.event_overrides || {});
@@ -385,13 +386,14 @@ $("saveStrategy").addEventListener("click", async () => {
     shop_heal: $("shopHeal").checked,
     shop_buy_other: $("shopBuyOther").checked,
     shop_refresh_max: parseInt($("shopRefreshMax").value, 10),
+    theme_refresh_max: parseInt($("themeRefreshMax").value, 10),
     shop_keyword_refresh_min_cost: parseInt($("shopKwRefreshCost").value, 10),
     event_overrides: Object.fromEntries(overrides),
   };
   const sl = parseStarlight($("starlightText").value);
   if (sl.error) return showSaveMsg(false, sl.error);
   patch.starlight_picks = sl.picks;
-  if ([patch.shop_refresh_max, patch.shop_keyword_refresh_min_cost].some((n) => Number.isNaN(n) || n < 0)) {
+  if ([patch.shop_refresh_max, patch.shop_keyword_refresh_min_cost, patch.theme_refresh_max].some((n) => Number.isNaN(n) || n < 0)) {
     return showSaveMsg(false, "商店的次數與 Cost 必須是 0 以上的整數");
   }
   if (Number.isNaN(patch.team_slot) || Number.isNaN(patch.runs) || patch.act_delay.some(Number.isNaN)) {
