@@ -82,7 +82,7 @@ def theme_score(theme: dict | None, weights: dict[str, int]) -> int:
 
 
 def choose_card(cards: list[PackCard], s: Settings) -> tuple[PackCard | None, str]:
-    """白名單 > 專屬飾品關鍵字分數高 > 左；黑名單（catalog 名稱或 OCR 文字）排除。"""
+    """白名單 > 認得的卡 > 專屬飾品關鍵字分數高 > 左；黑名單（catalog 名稱或 OCR 文字）排除。"""
     black = {norm(b) for b in s.theme_blacklist}
     white = {norm(w) for w in s.theme_whitelist}
 
@@ -95,7 +95,8 @@ def choose_card(cards: list[PackCard], s: Settings) -> tuple[PackCard | None, st
     for c in allowed:
         if norm(name(c)) in white:
             return c, f"whitelist:{name(c)}"
-    best = max(allowed, key=lambda c: (theme_score(c.theme, s.keyword_weights), -c.x))
+    # 讀不出卡名（對不到 catalog，例如 S.E.A. 花體字卡名）的卡排在認得的卡之後：它可能正是黑名單包（live 12/04）
+    best = max(allowed, key=lambda c: (c.theme is not None, theme_score(c.theme, s.keyword_weights), -c.x))
     skipped = [name(c) for c in cards if c not in allowed]
     return best, f"score={theme_score(best.theme, s.keyword_weights)}:{name(best)}" + (f" skipped={skipped}" if skipped else "")
 

@@ -135,3 +135,12 @@ def test_default_blacklist_contains_user_avoid_list_in_danger_order():
                  "Insignificant Envy", "Hatred and Despair", "Murder on the WARP Express", "The Dusk of Amber",
                  "Nocturnal Sweeping", "Spring Cultivation"):
         assert name in black and match_theme(name)["name"] == name
+
+
+def test_unmatched_title_ranks_after_recognised_packs():
+    # live 12/04 Floor 2：S.E.A. 花體卡名 OCR 成亂碼、對不到 catalog；同分時它在最左而被選上。
+    # 認不出的卡可能正是黑名單包，所以排在認得的卡之後
+    lines = [("Gaw7 S trange Seas Ahead! E Hondson S:E.A", (200, 670, 200, 30)),
+             ("Lake World", (993, 660, 207, 40))]
+    act = drag_for(lines, Settings())
+    assert act.kind is ActionKind.DRAG and "Lake World" in act.reason
