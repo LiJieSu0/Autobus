@@ -307,10 +307,10 @@ class Controller:
                 continue
             view = self._make_view(res)
             last = view
-            if is_defeat(view):
-                if not self._defeat_passthrough():
-                    return "defeat", view
-                return "ok", view  # 工作流自己處理戰敗：這幀當作下一步的觀察
+            if is_defeat(view) and not self._defeat_passthrough():
+                return "defeat", view
+            # 工作流自己處理戰敗時照常驗證（實機 12/04：戰敗彈窗本身就是 defeat 場景，
+            # 若一看到就算通過，Confirm 會被連點到 repeated_action）
             if self._satisfied(expect, view):
                 return "ok", view
             if self._clock() > deadline:

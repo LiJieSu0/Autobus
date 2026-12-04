@@ -82,11 +82,44 @@ def test_controller_hands_defeat_view_to_workflow_and_notifies_once(tmp_path):
 
 
 # ---------------- DefeatWorkflow ----------------
-def test_clicks_dead_all_confirm_when_visible():
+def test_dead_all_confirm_not_clicked_before_accept_results():
+    # 實機 12/04：沒選選項就按 ✓ Confirm 沒反應，被連點到 repeated_action；選 Accept results 之前一律不按
     wf = DefeatWorkflow()
-    step = wf.step(FakeView("defeat", {"defeat.dead_all_confirm": CONFIRM_BOX}))
-    assert isinstance(step, Act) and step.kind is ActionKind.CLICK and step.point == (898.0, 753.0)
+    assert isinstance(wf.step(FakeView("defeat", {"defeat.dead_all_confirm": CONFIRM_BOX})), Wait)
     assert wf.active
+
+
+def test_live_defeat_popup_selects_accept_then_confirm():
+    """實機戰敗彈窗（第 5 層 5/5）＋真 OCR：先點 Accept results 選項，再點 ✓ Confirm；絕不點 Retry Stage。"""
+    from tests.live_helpers import live_view
+
+    view = live_view("defeat_popup_01.png")
+    assert view.scene == "defeat"
+    wf = DefeatWorkflow()
+    s1 = wf.step(view)
+    assert isinstance(s1, Act) and s1.reason == "defeat:accept_results"
+    x, y = s1.point
+    assert 950 <= x <= 1400 and 620 <= y <= 660  # "Accept results and return to Stage select" 那行
+    s2 = wf.step(view)
+    assert isinstance(s2, Act) and s2.reason == "defeat:confirm" and s2.point == view.anchor_center("defeat.dead_all_confirm")
+    assert not s2.expect.check(view)  # 彈窗還在＝Confirm 尚未生效
+    result = live_view("defeat_result_01.png")  # 之後的 "Defeat" 結果頁（右下 ✓ Confirm）
+    assert result.scene == "battle_result"
+    s3 = wf.step(result)
+    assert isinstance(s3, Act) and s3.reason == "defeat:result_confirm"
+    assert s3.point == result.anchor_center("battle.finish_confirm")
+
+
+def test_defeat_result_page_recognised_when_resuming_mid_flow():
+    """中途接手（沒看過戰敗彈窗）：標題 OCR 讀到 Defeat 也點右下 Confirm；mirror 會轉交戰敗流程並標記結算為戰敗。"""
+    from tests.live_helpers import live_view
+
+    result = live_view("defeat_result_01.png")
+    s = DefeatWorkflow().step(result)
+    assert isinstance(s, Act) and s.reason == "defeat:result_confirm"
+    wf = MirrorWorkflow(Settings(), until="run_end")
+    s2 = wf.step(result)
+    assert isinstance(s2, Act) and s2.reason == "defeat:result_confirm" and wf.settlement.defeated
 
 
 def test_waits_on_defeat_scene_without_confirm_button():
@@ -156,10 +189,13 @@ def test_settlement_claims_without_complete_100_only_when_defeated():
 def test_mirror_routes_defeat_and_finishes_run_end_defeat():
     wf = MirrorWorkflow(Settings(), until="run_end")
     assert wf.handles_defeat
-    assert isinstance(wf.step(FakeView("defeat", {"defeat.dead_all_confirm": CONFIRM_BOX})), Act)
-    assert wf.settlement.defeated
-    acc = wf.step(FakeView("popup", lines=[("Accept Results", (500, 600, 200, 40))]))
+    popup = FakeView("defeat", {"defeat.dead_all_confirm": CONFIRM_BOX},
+                     lines=[("Retry Stage", (950, 482, 142, 34)), ("Accept results and return to Stage select", (952, 626, 357, 22))])
+    acc = wf.step(popup)
     assert isinstance(acc, Act) and acc.reason == "defeat:accept_results"
+    assert wf.settlement.defeated
+    conf = wf.step(popup)
+    assert isinstance(conf, Act) and conf.reason == "defeat:confirm" and conf.point == (898.0, 753.0)
     wf.settlement.claimed = True
     assert wf.step(FakeView("lobby")) == Finished("run_end_defeat")
 
@@ -201,3 +237,17 @@ def test_bridge_validates_defeat_auto_settle_type(tmp_path):
     assert b.save_settings({"defeat_auto_settle": "yes"})["ok"] is False
     assert b.save_settings({"defeat_auto_settle": False})["ok"] is True
     assert schema.load(prof).defeat_auto_settle is False
+
+
+def test_live_partial_exploration_complete_claims_and_marks_defeat():
+    """實機戰敗結算頁（Total Progress 95%，沒有 100% 字樣）：認成 settlement，點 Claim Rewards，記為戰敗結算。"""
+    from tests.live_helpers import live_view
+
+    view = live_view("settle_defeat_95_01.png")
+    assert view.scene == "settlement"
+    wf = MirrorWorkflow(Settings(), until="run_end")
+    step = wf.step(view)
+    assert isinstance(step, Act) and step.reason == "settlement:claim_rewards"
+    assert wf.settlement.defeated
+    wf.settlement.claimed = True
+    assert wf.step(FakeView("lobby")) == Finished("run_end_defeat")

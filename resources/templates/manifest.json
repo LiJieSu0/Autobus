@@ -3641,6 +3641,28 @@
     500,
     250
    ]
+  },
+  "settle.exploration_complete": {
+   "language": "en",
+   "category": "settle",
+   "file": "en/settle/exploration_complete.png",
+   "source": "limbus-auto live capture 2026-12-04 (1920 base)",
+   "source_size": [
+    231,
+    98
+   ],
+   "element_size": [
+    231,
+    98
+   ],
+   "masked": false,
+   "threshold": 0.8,
+   "roi": [
+    150,
+    90,
+    420,
+    220
+   ]
   }
  }
 }

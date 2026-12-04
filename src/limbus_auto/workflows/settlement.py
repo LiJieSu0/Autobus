@@ -1,7 +1,8 @@
 """普通鏡牢結算（live 2026-12-02 實機流程，英文版）：
 
 1. Victory（戰鬥統計＋右下 Confirm＝battle.finish_confirm）→ 點 Confirm
-2. Exploration Complete（settle.complete_100＋右下 Claim Rewards＝settle.claim_rewards）→ 點 Claim Rewards
+2. Exploration Complete（settle.complete_100 或 settle.exploration_complete 標題＋右下 Claim Rewards＝settle.claim_rewards）
+   → 點 Claim Rewards（戰敗時完成度不到 100%，如 95%）
 3. Exploration Reward 對話框（Give Up Rewards／To Window／Claim ✓ -5 腦啡肽）→ **一律點消耗資源的 Claim**
    （settle.use_enkephalin；絕不點 Give Up Rewards＝settle.claim_forfeit、To Window）
 4. "Claim the rewards?" 確認框（mirror_menu.confirm，背後仍看得到 settle.claim_rewards）→ Confirm
@@ -50,6 +51,8 @@ class SettlementWorkflow:
             return click_anchor(view, "settle.use_enkephalin", "settlement:claim_with_enkephalin (consume resource)",
                                 Expect(check=lambda v: not (v.has("settle.use_enkephalin") and v.has("settle.claim_forfeit")),
                                        timeout=6.0, description="claim->confirm_dialog"), retryable=False)
+        if view.has("settle.exploration_complete") and not view.has("settle.complete_100"):
+            self.defeated = True  # 未達 100%（live 2026-12-04 戰敗結算 95%）：中途接手時也記成戰敗結算
         if view.has("settle.claim_rewards") and (view.has("settle.complete_100") or self.defeated):
             return click_anchor(view, "settle.claim_rewards", "settlement:claim_rewards",
                                 Expect(check=lambda v: v.has("settle.use_enkephalin") or v.scene != "settlement", timeout=6.0,

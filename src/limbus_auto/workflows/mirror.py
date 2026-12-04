@@ -9,7 +9,7 @@ from limbus_auto.perception.view import View
 from limbus_auto.workflows.battle import BATTLE_SCENES, BattleWorkflow
 from limbus_auto.runtime.controller import is_defeat
 from limbus_auto.workflows.common import click_anchor, click_point, not_implemented
-from limbus_auto.workflows.defeat import DefeatWorkflow
+from limbus_auto.workflows.defeat import DefeatWorkflow, is_defeat_result
 from limbus_auto.workflows.entry import EntryWorkflow
 from limbus_auto.workflows.event import EventWorkflow
 from limbus_auto.workflows.gift_get import GiftGetWorkflow
@@ -60,7 +60,7 @@ class MirrorWorkflow:
         if any(view.has(a) for a in SERVER_ERROR_ANCHORS):
             return self._server_error(view)
         self._server_retries = 0
-        if self.handles_defeat and is_defeat(view):
+        if self.handles_defeat and (is_defeat(view) or is_defeat_result(view)):
             self.settlement.defeated = True
             return self.defeat.step(view)
         if scene in TRANSIENT:
@@ -71,7 +71,7 @@ class MirrorWorkflow:
             return self.settlement.step(view)
         if self._until == "run_end" and self.settlement.claimed and scene in ("lobby", "md_entry", "title", "starlight"):
             # 看過領取成功證據、且回到大廳／鏡牢選單
-            return Finished("run_end_defeat" if self.defeat.active else "run_end_done")
+            return Finished("run_end_defeat" if self.defeat.active or self.settlement.defeated else "run_end_done")
         if self.handles_defeat and self.defeat.active:
             return self.defeat.step(view)  # 戰敗後、結算尚未開始：Accept results → Confirm
         if scene in BATTLE_SCENES:

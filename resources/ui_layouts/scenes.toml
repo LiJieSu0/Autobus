@@ -218,16 +218,19 @@ anchors = [
 name = "settlement"
 priority = 65
 # claim_rewards／claim_confirm／rewards_acquired／use_enkephalin 都只是「✓」圖示，會誤中任何確認框
-# （live 2026-12-02：獎勵卡的 GET 確認框被判成 settlement），所以場景只認獨特的統計圖示與 100% 字樣。
+# （live 2026-12-02：獎勵卡的 GET 確認框被判成 settlement），所以場景只認獨特的統計圖示與 100% 字樣，
+# 以及 "Exploration Complete" 標題（live 2026-12-04：戰敗結算是 95%，認不到 100% 字樣）。
 anchors = [
   { id = "settle.battle_statistics" },
   { id = "settle.complete_100" },
+  { id = "settle.exploration_complete" },
 ]
 
 # 結算的「Exploration Reward」對話框：Give Up Rewards（✗）與 Claim（✓）同時出現才成立（單看 ✓ 會誤中任何確認框）。
+# priority 66：對話框底下仍看得到 Exploration Complete 標題，與上一條同分會被判 ambiguous。
 [[scene]]
 name = "settlement"
-priority = 65
+priority = 66
 anchors = [
   { id = "settle.use_enkephalin", required = true },
   { id = "settle.claim_forfeit", required = true },
