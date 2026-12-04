@@ -7,7 +7,9 @@ from limbus_auto.domain.states import TerminationReason
 from limbus_auto.domain.steps import Expect, Finished, Stop, Wait
 from limbus_auto.perception.view import View
 from limbus_auto.workflows.battle import BATTLE_SCENES, BattleWorkflow
+from limbus_auto.runtime.controller import is_defeat
 from limbus_auto.workflows.common import click_anchor, click_point, not_implemented
+from limbus_auto.workflows.defeat import DefeatWorkflow
 from limbus_auto.workflows.entry import EntryWorkflow
 from limbus_auto.workflows.event import EventWorkflow
 from limbus_auto.workflows.gift_get import GiftGetWorkflow
@@ -38,13 +40,16 @@ class MirrorWorkflow:
         self.shop = ShopWorkflow(self._settings)
         self.event = EventWorkflow(self._settings)
         self.settlement = SettlementWorkflow()
+        self.defeat = DefeatWorkflow()
+        # 戰敗自動結算只在整輪（run_end）模式啟用；其他模式維持控制器的立即停止（使用者 2026-12-04）
+        self.handles_defeat = self._settings.defeat_auto_settle and until == "run_end"
         self._maps_seen = 0
         self._battles_done = 0
         self._server_retries = 0
 
     def on_resume(self) -> None:
         for w in (self.entry, self.init_gift, self.gift_get, self.theme_pack, self.map, self.battle,
-                  self.reward_card, self.shop, self.event, self.settlement):
+                  self.reward_card, self.shop, self.event, self.settlement, self.defeat):
             w.on_resume()
 
     def step(self, view: View):
@@ -55,6 +60,9 @@ class MirrorWorkflow:
         if any(view.has(a) for a in SERVER_ERROR_ANCHORS):
             return self._server_error(view)
         self._server_retries = 0
+        if self.handles_defeat and is_defeat(view):
+            self.settlement.defeated = True
+            return self.defeat.step(view)
         if scene in TRANSIENT:
             return Wait(f"transient:{scene}")
         if scene in ("mirror_menu", "popup") and self.settlement.claim_started and view.has("settle.claim_rewards")                 and not view.has("shop.leave"):
@@ -62,7 +70,10 @@ class MirrorWorkflow:
         if scene == "settlement" or (scene == "battle_result" and view.has("settle.battle_statistics")):
             return self.settlement.step(view)
         if self._until == "run_end" and self.settlement.claimed and scene in ("lobby", "md_entry", "title", "starlight"):
-            return Finished("run_end_done")  # 看過領取成功證據、且回到大廳／鏡牢選單
+            # 看過領取成功證據、且回到大廳／鏡牢選單
+            return Finished("run_end_defeat" if self.defeat.active else "run_end_done")
+        if self.handles_defeat and self.defeat.active:
+            return self.defeat.step(view)  # 戰敗後、結算尚未開始：Accept results → Confirm
         if scene in BATTLE_SCENES:
             step = self.battle.step(view)
             if isinstance(step, Finished):

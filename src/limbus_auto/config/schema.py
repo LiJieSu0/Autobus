@@ -41,6 +41,7 @@ class Settings:
     )  # 戰後獎勵卡類型偏好（前者優先）；認不出卡型時維持第一張
     starlight_picks: list[int] = field(default_factory=lambda: [1, 2, 3, 4])  # 星光：上排由左數第幾張
     shop_heal: bool = False  # 打完一層會回滿，預設不治療（使用者 2026-12-02）
+    defeat_auto_settle: bool = True  # 戰敗（全員死亡）時不停止：Accept results → 正常結算（使用者 2026-12-04）；絕不按 Retry
     shop_buy_other: bool = True  # 關鍵字飾品買完後，剩錢買其他飾品
     shop_refresh_max: int = 3  # 一般 Refresh 每家商店最多次數
     shop_keyword_refresh_min_cost: int = 600  # Cost 至少這麼多才用一次 Keyword Refresh

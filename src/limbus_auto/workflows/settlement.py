@@ -8,7 +8,9 @@
 5. Pass Level Up 彈窗（settle.rewards_acquired ✓）→ Confirm。**看到這個才算領取成功**；之後回大廳。
 
 資源不足：看到 popup.use_lunacy（用付費貨幣補腦啡肽）→ 立即 Stop(RESOURCE_SHORT)，不點任何東西。
-戰敗不走這裡（控制器在 defeat 場景立即停止、不送輸入）。"""
+戰敗（使用者 2026-12-04）：先由 DefeatWorkflow 處理 dead 畫面與 Accept results，之後同樣走本流程結算；
+戰敗結算頁的完成度不是 100%，所以 defeated=True 時 Claim Rewards 不要求 settle.complete_100
+（仍絕不點 Give Up Rewards／To Window；Lunacy 彈窗照常停止）。"""
 from __future__ import annotations
 
 from limbus_auto.domain.states import TerminationReason
@@ -24,6 +26,7 @@ class SettlementWorkflow:
     def __init__(self) -> None:
         self.notes: list[str] = []
         self.claimed = False  # 已看到領取成功證據（Pass Level Up 彈窗被確認）
+        self.defeated = False  # 這輪是戰敗結算：Claim Rewards 不要求 complete_100
         self.claim_started = False  # 已點過 Claim（之後的確認框才歸結算處理）
         self.on_resume()
 
@@ -47,7 +50,7 @@ class SettlementWorkflow:
             return click_anchor(view, "settle.use_enkephalin", "settlement:claim_with_enkephalin (consume resource)",
                                 Expect(check=lambda v: not (v.has("settle.use_enkephalin") and v.has("settle.claim_forfeit")),
                                        timeout=6.0, description="claim->confirm_dialog"), retryable=False)
-        if view.has("settle.complete_100") and view.has("settle.claim_rewards"):
+        if view.has("settle.claim_rewards") and (view.has("settle.complete_100") or self.defeated):
             return click_anchor(view, "settle.claim_rewards", "settlement:claim_rewards",
                                 Expect(check=lambda v: v.has("settle.use_enkephalin") or v.scene != "settlement", timeout=6.0,
                                        description="claim_rewards->reward_dialog"))

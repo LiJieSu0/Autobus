@@ -71,14 +71,17 @@ def resolve_runs(until: str, runs: int | None, default: int) -> int:
 
 
 def run_loop(n: int, run_once, cancelled=lambda: False, log=print):
-    """最多跑 n 輪；僅 completed/run_end_done 且未取消才續跑。回傳 (完成輪數, 最後一輪結果)。"""
+    """最多跑 n 輪；僅 completed/run_end_done（或戰敗後自動結算的 run_end_defeat）且未取消才續跑。
+    回傳 (完成輪數, 最後一輪結果)。"""
     completed, last = 0, None
     for i in range(1, n + 1):
         if n > 1:
             log(f"=== run {i}/{n} ===")
         last = run_once(i)
-        if last.reason is not TerminationReason.COMPLETED or last.detail != "run_end_done":
+        if last.reason is not TerminationReason.COMPLETED or last.detail not in ("run_end_done", "run_end_defeat"):
             break
+        if last.detail == "run_end_defeat":
+            log(f"run {i}: ended in defeat (auto-settled)")
         completed += 1
         if cancelled():
             break
@@ -93,7 +96,8 @@ def _print_summary(controller, trace, workflow, result, dry_run: bool, log=print
     for e in trace.events:
         if e["kind"] in ("observe", "decision"):
             log(f"  {e['kind']}: " + ", ".join(f"{k}={v}" for k, v in e.items() if k not in ("t", "kind")))
-    for w in (workflow.shop, workflow.event, workflow.gift_get, workflow.reward_card, workflow.settlement):
+    for w in (workflow.shop, workflow.event, workflow.gift_get, workflow.reward_card, workflow.settlement,
+              workflow.defeat):
         for note in w.notes:
             log(f"note: {note}")
     log(f"event catalog hits={workflow.event.catalog_hits} misses={workflow.event.catalog_misses}")

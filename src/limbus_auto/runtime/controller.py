@@ -3,6 +3,8 @@
 每步：截圖（一致性截圖）→ Observation → 工作流 step() → Act／Wait／Stop／Finished。
 Act 經唯一 executor 送出後，以新幀驗證後置條件；驗證用的幀會直接當作下一步的觀察
 （每個畫面只被觀察一次）。戰敗場景在任何地方出現都立即停止，不送任何輸入。
+若工作流宣告 handles_defeat（普通鏡牢 run_end，使用者 2026-12-04 決定），戰敗不停止，
+改交給工作流走「Accept results → 結算」；其餘工作流維持立即停止。
 所有等待都走 sleeper（可取消、測試可注入虛擬時鐘）。"""
 from __future__ import annotations
 
@@ -108,6 +110,8 @@ class Controller:
         self._failures = 0
         self._pause_gen = self._pause.generation
         self._last_key_scene: str | None = None
+        self._handles_defeat = False
+        self._defeat_noted = False
         self.intents: list[ActionIntent] = []
 
     @property
@@ -116,6 +120,7 @@ class Controller:
 
     # ---------------- 主迴圈 ----------------
     def run(self, workflow: Workflow) -> RunResult:
+        self._handles_defeat = bool(getattr(workflow, "handles_defeat", False))
         while True:
             if self._cancel.cancelled:
                 return self._finish(TerminationReason.USER_STOPPED, self._cancel.reason)
@@ -132,7 +137,7 @@ class Controller:
                 return view
             if view is None:  # 取消，回到迴圈頂端處理
                 continue
-            if is_defeat(view):
+            if is_defeat(view) and not self._defeat_passthrough():
                 return self._finish(TerminationReason.DEFEAT, "defeat_scene")
             verdict = self._progress.observe(view.scene)
             if verdict:
@@ -157,7 +162,7 @@ class Controller:
                     return fresh
                 if fresh is None:
                     continue
-                if is_defeat(fresh):
+                if is_defeat(fresh) and not self._defeat_passthrough():
                     return self._finish(TerminationReason.DEFEAT, "defeat_scene")
                 if fresh.scene != view.scene:  # 畫面已換：舊決策作廢，用新畫面重新決策
                     self._trace.event("stale_decision", scene=view.scene, now=fresh.scene,
@@ -167,6 +172,16 @@ class Controller:
             result = self._act(view, step)
             if result is not None:
                 return result
+
+    def _defeat_passthrough(self) -> bool:
+        """工作流自己處理戰敗時回 True（每輪只記一次 trace 事件並通知）；否則呼叫端要立即停止。"""
+        if not self._handles_defeat:
+            return False
+        if not self._defeat_noted:
+            self._defeat_noted = True
+            self._trace.event("defeat_detected")
+            notify_async(self._notifier, "limbus-auto: defeat", "戰敗，自動結算中")
+        return True
 
     # ---------------- 觀察 ----------------
     def _after_resume(self, workflow: Workflow) -> None:
@@ -293,7 +308,9 @@ class Controller:
             view = self._make_view(res)
             last = view
             if is_defeat(view):
-                return "defeat", view
+                if not self._defeat_passthrough():
+                    return "defeat", view
+                return "ok", view  # 工作流自己處理戰敗：這幀當作下一步的觀察
             if self._satisfied(expect, view):
                 return "ok", view
             if self._clock() > deadline:

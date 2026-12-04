@@ -1,5 +1,6 @@
 """戰鬥：技能選擇畫面 → P → 驗證勝率已選中 → Enter → 驗證進入演出 → 等下一個選擇／戰鬥結束。
-戰敗由控制器在任何畫面立即處理（不送任何輸入），這裡不會對戰敗畫面做任何事。"""
+戰敗由控制器攔截：預設立即停止（不送輸入）；run_end 模式交給 DefeatWorkflow 走 Accept results → 結算。
+這裡不會對戰敗畫面做任何事。"""
 from __future__ import annotations
 
 from limbus_auto.domain.actions import ActionKind
