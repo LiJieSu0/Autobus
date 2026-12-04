@@ -251,3 +251,18 @@ def test_live_partial_exploration_complete_claims_and_marks_defeat():
     assert wf.settlement.defeated
     wf.settlement.claimed = True
     assert wf.step(FakeView("lobby")) == Finished("run_end_defeat")
+
+
+def test_battle_effect_false_defeat_is_not_defeat_and_is_retracted():
+    """live 12/04 r3：戰鬥中特效讓鍊條範本單獨命中（0.805）→ 誤入戰敗流程、卡在選技能畫面停下。
+    現在：鍊條＋Confirm 都要命中才算；萬一誤入，還沒按過戰敗按鈕就回到戰鬥 → 撤回，照常打。"""
+    from tests.live_helpers import live_view
+    from limbus_auto.runtime.controller import is_defeat
+
+    assert not is_defeat(live_view("battle_false_defeat_01.png"))
+    wf = MirrorWorkflow(Settings(), until="run_end")
+    wf.defeat.active = True
+    wf.settlement.defeated = True
+    step = wf.step(FakeView("battle_select", {"battle.turn": (20, 95, 47, 33)}))
+    assert not wf.defeat.active and not wf.settlement.defeated
+    assert not (isinstance(step, Stop) and step.reason is T.DEFEAT)

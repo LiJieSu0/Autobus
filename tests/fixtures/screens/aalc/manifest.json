@@ -192,7 +192,8 @@
   },
   {
    "file": "shared__defeat__dead_all_confirm.png",
-   "expected_scene": "defeat",
+   "expected_scene": "unknown",
+   "note": "2026-12-04: defeat now requires dead_all chain + confirm together; the lone check mark is not defeat",
    "anchor": "defeat.dead_all_confirm"
   },
   {

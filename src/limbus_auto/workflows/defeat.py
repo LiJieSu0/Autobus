@@ -74,6 +74,18 @@ class DefeatWorkflow:
     def on_resume(self) -> None:
         self._waits = 0
 
+    @property
+    def committed(self) -> bool:
+        """已在戰敗畫面上按過東西（選 Accept results／Confirm）：之後不能再當成誤判撤回。"""
+        return self._accept_clicked or self._popup_confirmed
+
+    def retract(self) -> None:
+        """誤判戰敗（還沒按過任何東西、畫面又回到正常戰鬥）：回到未啟動狀態。"""
+        self.active = False
+        self._accept_clicks = 0
+        self._waits = 0
+        self.notes.append("defeat: false alarm (back in battle before any click) -> retracted")
+
     def step(self, view: View):
         from limbus_auto.runtime.controller import is_defeat
 

@@ -29,10 +29,12 @@ anchors = [
 name = "defeat"
 layer = "popup"
 priority = 105
+# 鍊條＋✓ Confirm 都要命中（live 12/04 r3：戰鬥特效讓 dead_all 單獨以 0.805 命中 → 誤判戰敗；真彈窗 0.974）
 anchors = [
-  { id = "defeat.dead_all" },
-  { id = "defeat.dead_all_confirm" },
+  { id = "defeat.dead_all", required = true, threshold = 0.9 },
+  { id = "defeat.dead_all_confirm", required = true },
 ]
+min_optional = 0
 
 [[scene]]
 name = "loading"

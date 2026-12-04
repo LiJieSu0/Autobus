@@ -72,6 +72,10 @@ class MirrorWorkflow:
         if self._until == "run_end" and self.settlement.claimed and scene in ("lobby", "md_entry", "title", "starlight"):
             # 看過領取成功證據、且回到大廳／鏡牢選單
             return Finished("run_end_defeat" if self.defeat.active or self.settlement.defeated else "run_end_done")
+        if self.handles_defeat and self.defeat.active and not self.defeat.committed and scene in (
+                "battle_select", "battle_active"):
+            self.defeat.retract()  # 誤判戰敗（live 12/04 r3 戰鬥特效）：還沒按過戰敗按鈕又回到戰鬥 → 照常打
+            self.settlement.defeated = False
         if self.handles_defeat and self.defeat.active:
             return self.defeat.step(view)  # 戰敗後、結算尚未開始：Accept results → Confirm
         if scene in BATTLE_SCENES:

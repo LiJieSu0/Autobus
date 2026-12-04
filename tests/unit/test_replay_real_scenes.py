@@ -3,6 +3,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
+import cv2
 import numpy as np
 import pytest
 
@@ -50,7 +51,8 @@ GIFT = screen("en__init_gift__charge", "en__init_gift__confirm")
 SELECT = screen("shared__battle__win_rate", "shared__battle__turn")
 SELECT_CARD = screen("shared__battle__win_rate", "shared__battle__turn", card=True)
 ACTIVE = screen("shared__battle__pause")
-DEFEAT = screen("shared__defeat__dead_all_confirm")
+# 戰敗＝鍊條＋✓ Confirm 同時命中（live 12/04 後收緊；AALC 只有 ✓ 的黑幕圖已不算戰敗）→ 用實機戰敗彈窗
+DEFEAT = cv2.resize(read_image(FIX.parent / "live" / "defeat_popup_01.png"), (1920, 1080), interpolation=cv2.INTER_AREA)
 RESULT = screen("shared__battle__finish_confirm")
 
 
