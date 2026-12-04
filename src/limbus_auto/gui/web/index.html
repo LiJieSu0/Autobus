@@ -78,7 +78,7 @@ textarea { width: 100%; background: var(--bg); border: 1px solid var(--border); 
             </div>
           </div>
           <div class="stats" style="border-top:1px solid var(--border)">
-            <div class="stat"><div class="stat-label">執行輪數</div><div class="stat-value"><input id="runsInput" type="number" min="1" max="99" value="1"></div></div>
+            <div class="stat"><div class="stat-label">執行輪數</div><div class="stat-value"><span class="stepper"><button type="button" class="step" data-for="runsInput" data-step="-1" aria-label="減少輪數">−</button><input id="runsInput" class="num" type="text" readonly inputmode="numeric" data-min="1" data-max="99" value="1" aria-label="執行輪數"><button type="button" class="step" data-for="runsInput" data-step="1" aria-label="增加輪數">＋</button></span></div></div>
             <div class="stat"><div class="stat-label">目前輪</div><div class="stat-value mono" id="sumRound">0 <small>/ 0</small></div></div>
             <div class="stat"><div class="stat-label">上一輪結果</div><div class="stat-value small mono" id="sumResult">—</div></div>
             <div class="stat"><div class="stat-label">模擬（dry-run）</div><div class="stat-value"><label class="switch"><input type="checkbox" id="dryRun" aria-label="模擬"><span class="switch-track"></span></label></div></div>
@@ -132,10 +132,10 @@ other</textarea>
             <div class="card">
               <div class="card-head"><h3>執行</h3></div>
               <div class="card-body">
-                <div class="form-row"><label for="teamSlot">隊伍欄位（team_slot）</label><input id="teamSlot" type="number" min="1" max="99"></div>
-                <div class="form-row"><label for="runsSetting">預設輪數（runs）</label><input id="runsSetting" type="number" min="1" max="99"></div>
-                <div class="form-row"><label for="delayMin">動作間隔 min（秒）</label><input id="delayMin" type="number" min="0" step="0.1"></div>
-                <div class="form-row"><label for="delayMax">動作間隔 max（秒）</label><input id="delayMax" type="number" min="0" step="0.1"></div>
+                <div class="form-row"><label for="teamSlot">隊伍欄位（team_slot）</label><input id="teamSlot" class="num" type="text" readonly inputmode="numeric" data-min="1" data-max="99"></div>
+                <div class="form-row"><label for="runsSetting">預設輪數（runs）</label><input id="runsSetting" class="num" type="text" readonly inputmode="numeric" data-min="1" data-max="99"></div>
+                <div class="form-row"><label for="delayMin">動作間隔 min（秒）</label><input id="delayMin" class="num" type="text" readonly inputmode="decimal" data-decimal></div>
+                <div class="form-row"><label for="delayMax">動作間隔 max（秒）</label><input id="delayMax" class="num" type="text" readonly inputmode="decimal" data-decimal></div>
                 <div class="switch-row"><div><h3>結算一律消耗資源</h3><p class="muted small">settlement_consume</p></div><label class="switch"><input type="checkbox" id="settlementConsume" aria-label="結算消耗資源"><span class="switch-track"></span></label></div>
               </div>
             </div>
@@ -144,8 +144,8 @@ other</textarea>
               <div class="card-body">
                 <div class="switch-row"><div><h3>商店治療（shop_heal）</h3><p class="muted small">共識：不治療，打完一層會回滿</p></div><label class="switch"><input type="checkbox" id="shopHeal" aria-label="商店治療"><span class="switch-track"></span></label></div>
                 <div class="switch-row"><div><h3>剩錢買其他飾品（shop_buy_other）</h3><p class="muted small">關鍵字飾品買完後</p></div><label class="switch"><input type="checkbox" id="shopBuyOther" aria-label="買其他飾品"><span class="switch-track"></span></label></div>
-                <div class="form-row"><label for="shopRefreshMax">一般 Refresh 每家上限（次）</label><input id="shopRefreshMax" type="number" min="0" step="1"></div>
-                <div class="form-row"><label for="shopKwRefreshCost">Keyword Refresh 最低 Cost</label><input id="shopKwRefreshCost" type="number" min="0" step="1"></div>
+                <div class="form-row"><label for="shopRefreshMax">一般 Refresh 每家上限（次）</label><input id="shopRefreshMax" class="num" type="text" readonly inputmode="numeric" data-min="0"></div>
+                <div class="form-row"><label for="shopKwRefreshCost">Keyword Refresh 最低 Cost</label><input id="shopKwRefreshCost" class="num" type="text" readonly inputmode="numeric" data-min="0"></div>
               </div>
             </div>
             <div class="card">

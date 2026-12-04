@@ -35,6 +35,10 @@ button { border: 1px solid var(--border); border-radius: 6px; background: var(--
 button:hover:not(:disabled) { background: var(--surface-hover); border-color: var(--dim); }
 input, select { background: var(--bg); border: 1px solid var(--border); color: var(--text); padding: 8px 10px; border-radius: 6px; min-width: 0; }
 input[type=number] { width: 74px; }
+input.num { width: 74px; cursor: text; }
+.stepper { display: inline-flex; align-items: center; gap: 4px; }
+.stepper input.num { width: 52px; text-align: center; }
+.stepper button { padding: 4px 10px; }
 input[type=range] { accent-color: var(--copper); width: 100%; }
 input[type=checkbox] { accent-color: var(--copper); }
 h1, h2, h3, p { margin: 0; }

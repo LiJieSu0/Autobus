@@ -12,6 +12,44 @@ const call = async (name, ...args) => {
   try { return await api[name](...args); } catch (e) { return { ok: false, error: String(e) }; }
 };
 
+// ---------- 數字欄位 ----------
+// 中文輸入法（注音）開著時按數字鍵會變成注音符號（2→ㄉ）。欄位設 readonly 讓輸入法不介入，
+// 按鍵自己處理：用 e.code（實體鍵位）判斷，不受輸入法與鍵盤配置影響
+function keyChar(e, decimal) {
+  const m = /^(?:Digit|Numpad)(\d)$/.exec(e.code) || /^(\d)$/.exec(e.key);
+  if (m) return m[1];
+  return decimal && (e.code === "Period" || e.code === "NumpadDecimal" || e.key === ".") ? "." : null;
+}
+function stepNumber(inp, delta) {
+  const min = inp.dataset.min !== undefined ? Number(inp.dataset.min) : -Infinity;
+  const max = inp.dataset.max !== undefined ? Number(inp.dataset.max) : Infinity;
+  const cur = parseInt(inp.value, 10);
+  inp.value = String(Math.min(max, Math.max(min, (Number.isNaN(cur) ? min : cur) + delta)));
+}
+document.querySelectorAll("input.num").forEach((inp) => {
+  const decimal = inp.dataset.decimal !== undefined;
+  inp.addEventListener("focus", () => inp.select());
+  inp.addEventListener("keydown", (e) => {
+    if (inp.disabled || e.ctrlKey || e.altKey || e.metaKey) return;
+    const all = inp.value && inp.selectionStart === 0 && inp.selectionEnd === inp.value.length;
+    const ch = keyChar(e, decimal);
+    if (ch !== null) {
+      const base = all ? "" : inp.value;
+      if (!(ch === "." && base.includes(".")) && base.length < 6) inp.value = base + ch;
+    } else if (e.key === "Backspace") {
+      inp.value = all ? "" : inp.value.slice(0, -1);
+    } else if (e.key === "Delete") {
+      inp.value = "";
+    } else if (!decimal && (e.key === "ArrowUp" || e.key === "ArrowDown")) {
+      stepNumber(inp, e.key === "ArrowUp" ? 1 : -1);
+    } else {
+      return;
+    }
+    e.preventDefault();
+  });
+});
+document.querySelectorAll("button.step").forEach((b) => b.addEventListener("click", () => stepNumber($(b.dataset.for), Number(b.dataset.step))));
+
 // ---------- 導覽 ----------
 document.querySelectorAll("nav button").forEach((b) => b.addEventListener("click", () => {
   document.querySelectorAll("nav button").forEach((x) => x.removeAttribute("aria-current"));
@@ -34,6 +72,7 @@ async function refreshStatus() {
   $("pauseBtn").disabled = s.state !== "paused";
   $("stopBtn").disabled = s.state === "idle";
   $("runsInput").disabled = s.state !== "idle";
+  document.querySelectorAll('button.step[data-for="runsInput"]').forEach((b) => { b.disabled = s.state !== "idle"; });
   $("dryRun").disabled = s.state !== "idle";
   $("operationTitle").textContent = s.state === "idle" ? (s.last_result ? "已結束" : "尚未開始")
     : s.state === "paused" ? "已暫停" : `正在探索 · 第 ${s.run_index} 輪`;
