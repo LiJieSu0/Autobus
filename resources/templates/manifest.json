@@ -3663,6 +3663,28 @@
     420,
     220
    ]
+  },
+  "event.dialog_next": {
+   "language": "shared",
+   "category": "event",
+   "file": "shared/event/dialog_next.png",
+   "source": "limbus-auto live capture 2026-12-05 (1920 base)",
+   "source_size": [
+    31,
+    28
+   ],
+   "element_size": [
+    31,
+    28
+   ],
+   "masked": false,
+   "threshold": 0.9,
+   "roi": [
+    800,
+    650,
+    250,
+    200
+   ]
   }
  }
 }

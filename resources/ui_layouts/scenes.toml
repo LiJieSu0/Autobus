@@ -181,6 +181,7 @@ anchors = [
   { id = "event.continue" },
   { id = "event.proceed" },
   { id = "event.skip" },
+  { id = "event.dialog_next" },  # 對話框右下 ▼（SKIP 變暗、要點對話框才前進；live 12/05 戰中異想體事件）
   { id = "event.check_feature" },
   { id = "event.result_title" },
 ]

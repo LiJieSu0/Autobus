@@ -146,3 +146,17 @@ def test_mixed_gain_and_damage_is_not_a_sure_positive():
     mixed = parse_desc("Gain 1 random E.G.O Gift. All Sinners take 10 damage.")
     assert mixed["gains"] and mixed["negative"]
     assert not parse_desc("Gain 2 Damage Up next turn")["negative"]
+
+
+def test_dialog_with_next_arrow_and_dim_skip_clicks_the_arrow():
+    # live 12/05 戰中異想體事件：按過 SKIP 後 SKIP 變暗、對話框右下出現 ▼，舊版認不出場景 → 20 秒 scene_timeout
+    from limbus_auto.config.schema import Settings
+    from limbus_auto.domain.actions import ActionKind
+    from limbus_auto.workflows.event import EventWorkflow
+    from tests.live_helpers import live_view
+
+    view = live_view("event_dialog_next_01.png")
+    assert view.scene == "event" and not view.has("event.skip")
+    step = EventWorkflow(Settings()).step(view)
+    assert step.kind is ActionKind.CLICK and step.reason == "event:dialog_next_click"
+    assert abs(step.point[0] - 922) < 10 and abs(step.point[1] - 757) < 10

@@ -119,6 +119,8 @@ class EventWorkflow:
             return self._check(view)
         if view.has("event.result_title") and not view.has("event.skip"):
             return self._advance_result(view)
+        if view.has("event.dialog_next") and not view.has("event.skip"):
+            return self._advance_dialog(view)
         return self._skip(view)
 
     def _advance_result(self, view: View):
@@ -130,6 +132,17 @@ class EventWorkflow:
         off = (self._result_clicks % 6) * 12.0
         return click_point((RESULT_TEXT_BOX[0] + off, RESULT_TEXT_BOX[1]), "event:result_text_click",
                            Expect(check=lambda v: True, timeout=1.0, description="result_text_clicked"),
+                           retryable=False)
+
+    def _advance_dialog(self, view: View):
+        """劇情對話框文字停住、右下出現 ▼、SKIP 變暗（live 12/05 戰中異想體事件）：點 ▼ 前進一段。"""
+        self._result_clicks += 1
+        if self._result_clicks > MAX_RESULT_CLICKS:
+            return Stop(TerminationReason.UNKNOWN, "event_dialog_stuck")
+        x, y = view.anchor_center("event.dialog_next")
+        off = (self._result_clicks % 6) * 4.0  # 每次偏移，避免被進度監控當成同一動作重複
+        return click_point((x - off, y - off), "event:dialog_next_click",
+                           Expect(check=lambda v: True, timeout=1.0, description="dialog_next_clicked"),
                            retryable=False)
 
     def _check(self, view: View):
