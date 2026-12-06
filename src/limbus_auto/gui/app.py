@@ -36,7 +36,22 @@ def main() -> int:
         print(f"dpi: {e}")
     os.chdir(PROJECT_ROOT)  # Trace／captures 用相對路徑
     bridge = make_bridge()
-    webview.create_window("limbus-auto — 鏡牢自動化助手", str(WEB_DIR / "index.html"),
-                          js_api=bridge, width=1280, height=820, min_size=(900, 600))
+    window = webview.create_window(
+        "limbus-auto — 鏡牢自動化助手",
+        str(WEB_DIR / "index.html"),
+        js_api=bridge,
+        width=1280,
+        height=820,
+        min_size=(900, 600),
+    )
+
+    def on_closing(*_args):
+        bridge.shutdown()
+
+    try:
+        window.events.closing += on_closing
+    except Exception:
+        pass
     webview.start()
+    bridge.shutdown()
     return 0

@@ -160,7 +160,7 @@ class GameWindow:
     def is_foreground(self) -> bool:
         return bool(self.hwnd) and win32gui.GetForegroundWindow() == self.hwnd
 
-    def bring_to_foreground(self) -> bool:
+    def bring_to_foreground(self, attempts: int = 3) -> bool:
         """把遊戲帶到前景（還原最小化 → 送一次 Alt 解除前景鎖 → SetForegroundWindow）。"""
         if not self.find():
             return False
@@ -169,7 +169,7 @@ class GameWindow:
         if self.is_minimized():
             win32gui.ShowWindow(self.hwnd, win32con.SW_RESTORE)
         # 切換要一點時間才生效，GUI（WebView2）在前景時第一次常被擋：最多試 3 次，每次等到 1 秒
-        for _ in range(3):
+        for _ in range(max(1, attempts)):
             try:
                 win32api.keybd_event(win32con.VK_MENU, 0, 0, 0)
                 win32api.keybd_event(win32con.VK_MENU, 0, win32con.KEYEVENTF_KEYUP, 0)

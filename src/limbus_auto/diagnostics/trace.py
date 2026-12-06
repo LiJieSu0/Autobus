@@ -8,6 +8,7 @@ import threading
 import time
 from collections import deque
 from pathlib import Path
+from typing import Callable
 
 import cv2
 import numpy as np
@@ -23,7 +24,8 @@ class Trace:
     """結構化事件（JSONL）＋影像環形緩衝；失敗時落地到 traces/<run_id>/。"""
 
     def __init__(self, run_id: str, root: Path | str = "traces", max_frames: int = 30,
-                 versions: dict | None = None, clock=time.monotonic, max_keyframes: int = MAX_KEYFRAMES) -> None:
+                 versions: dict | None = None, clock=time.monotonic, max_keyframes: int = MAX_KEYFRAMES,
+                 on_event: Callable[[dict], None] | None = None) -> None:
         self.run_id = run_id
         self.dir = Path(root) / run_id
         self._events: list[dict] = []
@@ -33,11 +35,18 @@ class Trace:
         self._lock = threading.Lock()
         self._max_keyframes = max_keyframes
         self._keyframes = 0
+        self._on_event = on_event
 
     def event(self, kind: str, **fields) -> None:
         with self._lock:
             rec = {"t": self._clock(), "seq": len(self._events), "kind": kind, **fields}
             self._events.append(rec)
+            cb = self._on_event
+        if cb is not None:
+            try:
+                cb(rec)
+            except Exception:
+                pass
 
     @property
     def last_seq(self) -> int:
@@ -61,6 +70,20 @@ class Trace:
             if not ok:
                 return None
             path.write_bytes(buf.tobytes())
+        except OSError:
+            return None
+        return path
+
+    def save_image(self, label: str, image: np.ndarray, *, subdir: str = "stuck", ext: str = ".png") -> Path | None:
+        """立即存一張全尺寸截圖（卡住/例外證據用），失敗不影響執行。"""
+        with self._lock:
+            seq = len(self._events) - 1
+        slug = re.sub(r"[^A-Za-z0-9_.-]+", "_", label)[:60].strip("_") or "frame"
+        path = self.dir / subdir / f"{seq:06d}_{slug}{ext}"
+        try:
+            path.parent.mkdir(parents=True, exist_ok=True)
+            if not write_image(path, image):
+                return None
         except OSError:
             return None
         return path

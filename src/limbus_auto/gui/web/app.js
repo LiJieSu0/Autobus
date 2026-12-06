@@ -6,10 +6,13 @@ let frameKnown = "";
 let settings = null;          // 後端回傳的完整設定
 let weights = [];             // [[keyword, weight], ...]，順序＝順位
 let weightMode = "weighted";
+let closing = false;
+let tickTimer = null;
+window.addEventListener("beforeunload", () => { closing = true; if (tickTimer) clearInterval(tickTimer); });
 
 const call = async (name, ...args) => {
-  if (!api || !api[name]) return { ok: false, error: "後端未連線" };
-  try { return await api[name](...args); } catch (e) { return { ok: false, error: String(e) }; }
+  if (closing || !api || !api[name]) return { ok: false, error: "後端未連線" };
+  try { return await api[name](...args); } catch (e) { return closing ? { ok: false, error: "closing" } : { ok: false, error: String(e) }; }
 };
 
 // ---------- 數字欄位 ----------
@@ -76,7 +79,7 @@ async function refreshStatus() {
   $("dryRun").disabled = s.state !== "idle";
   $("operationTitle").textContent = s.state === "idle" ? (s.last_result ? "已結束" : "尚未開始")
     : s.state === "paused" ? "已暫停" : `正在探索 · 第 ${s.run_index} 輪`;
-  $("operationDetail").textContent = s.state === "paused" ? `原因：${s.pause_reason || "使用者接管"}；處理完按「繼續」，會重新觀察畫面`
+  $("operationDetail").textContent = s.state === "paused" ? `原因：${s.pause_reason || "使用者接管"}；停止操作幾秒後會自動繼續，也可按「繼續」`
     : s.dry_run && s.state === "running" ? "模擬模式：只截圖與記錄，不送輸入" : "";
   $("sumRound").replaceChildren(`${s.run_index} `, Object.assign(document.createElement("small"), { textContent: `/ ${s.run_total}` }));
   $("sumResult").textContent = s.last_result || "—";
@@ -498,11 +501,13 @@ async function init() {
   loadCatEvents();
   if (r.ok) fillSettings(r.settings); else showSaveMsg(false, r.error || "讀取設定失敗");
   const tick = async () => {
+    if (closing) return;
     await Promise.all([refreshStatus(), refreshLog()]);
+    if (closing) return;
     if (lastState !== "idle" || !frameKnown) { await refreshFrame(); await refreshDecisions(); }
   };
   tick();
-  setInterval(tick, 1000);
+  tickTimer = setInterval(tick, 1000);
 }
 window.addEventListener("pywebviewready", init);
 if (!window.pywebview) setTimeout(() => { if (!api) init(); }, 1500);

@@ -8,11 +8,13 @@ Act 經唯一 executor 送出後，以新幀驗證後置條件；驗證用的幀
 所有等待都走 sleeper（可取消、測試可注入虛擬時鐘）。"""
 from __future__ import annotations
 
+import json
 import random
+import threading
 import time
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Callable, Protocol
+from typing import Any, Callable, Protocol
 
 from limbus_auto.diagnostics.trace import Trace
 from limbus_auto.domain.actions import ActionIntent, ActionKind
@@ -51,6 +53,8 @@ class ControllerConfig:
     max_retries: int = 2  # 同一個動作後置條件連續失敗的重試上限
     max_acts: int | None = None  # dry-run 用：送出 N 個動作後結束（不驗證）
     act_delay: tuple[float, float] = (0.0, 0.0)  # 每個動作送出後的隨機停頓 [min, max] 秒
+    takeover_resume_sec: float = 0.0  # 真人接管後停止操作幾秒自動恢復；0 = 只手動繼續
+    stuck_sec: float = 45.0  # 主迴圈超過這麼久沒心跳就自動留證據（0 = 停用）
     seed: int | None = None
 
 
@@ -87,6 +91,8 @@ class Controller:
         progress: ProgressMonitor | None = None,
         pause: PauseController | None = None,
         notifier: Notifier | None = None,
+        bring_to_foreground: Callable[[], bool] = lambda: True,
+        event_log: Callable[[str, dict[str, Any]], None] | None = None,
         config: ControllerConfig = ControllerConfig(),
     ) -> None:
         self._capture = capture
@@ -98,8 +104,10 @@ class Controller:
         self._clock = clock
         self._sleep = sleeper
         self._progress = progress or ProgressMonitor(clock)
-        self._pause = pause or PauseController(input_port)
+        self._pause = pause or PauseController(input_port, clock=clock)
         self._notifier = notifier
+        self._bring_foreground = bring_to_foreground
+        self._event_log = event_log
         self._cfg = config
         self._rng = random.Random(config.seed)
         self._frame_id = 0
@@ -109,69 +117,101 @@ class Controller:
         self._rejects = 0
         self._failures = 0
         self._pause_gen = self._pause.generation
+        self._last_fg_attempt = 0.0
         self._last_key_scene: str | None = None
         self._handles_defeat = False
         self._defeat_noted = False
+        self._last_frame = None
+        self._last_heartbeat = self._clock()
+        self._watchdog: threading.Thread | None = None
+        self._watchdog_stop = threading.Event()
+        self._stuck_dumped = False
         self.intents: list[ActionIntent] = []
 
     @property
     def pause(self) -> PauseController:
         return self._pause
 
+    def _log(self, msg: str, **fields: Any) -> None:
+        if self._event_log is None:
+            return
+        try:
+            self._event_log(msg, fields)
+        except Exception:
+            pass
+
+    def _heartbeat(self, where: str = "") -> None:
+        self._last_heartbeat = self._clock()
+        if where:
+            self._log("heartbeat", where=where, scene=self._last_key_scene, acts=self._acts, steps=self._steps)
+
     # ---------------- 主迴圈 ----------------
     def run(self, workflow: Workflow) -> RunResult:
         self._handles_defeat = bool(getattr(workflow, "handles_defeat", False))
-        while True:
-            if self._cancel.cancelled:
-                return self._finish(TerminationReason.USER_STOPPED, self._cancel.reason)
-            if self._pause.paused:
-                self._sleep(self._cfg.poll_interval, self._cancel)
-                continue
-            if self._pause.generation != self._pause_gen:
-                self._after_resume(workflow)
-            view = self._carry
-            self._carry = None
-            if view is None:
-                view = self._observe()
-            if isinstance(view, RunResult):
-                return view
-            if view is None:  # 取消，回到迴圈頂端處理
-                continue
-            if is_defeat(view) and not self._defeat_passthrough():
-                return self._finish(TerminationReason.DEFEAT, "defeat_scene")
-            verdict = self._progress.observe(view.scene)
-            if verdict:
-                return self._finish(verdict.reason, verdict.detail)
-            self._steps += 1
-            step = workflow.step(view)
-            self._trace.event(
-                "decision", scene=view.scene, step=type(step).__name__,
-                reason=getattr(step, "reason", getattr(step, "detail", "")),
-            )
-            if isinstance(step, Stop):
-                return self._finish(step.reason, step.detail)
-            if isinstance(step, Finished):
-                return self._finish(TerminationReason.COMPLETED, step.detail)
-            if isinstance(step, Wait):
-                self._sleep(step.seconds, self._cancel)
-                continue
-            if self._clock() - view.frame.timestamp > self._cfg.recheck_after:
-                # 決策太久（商店／事件 OCR 實測可達 11 秒）：送出前重看一次（Codex 審查 #1）
-                fresh = self._observe()
-                if isinstance(fresh, RunResult):
-                    return fresh
-                if fresh is None:
+        self._start_watchdog()
+        self._log("controller start", takeover_resume_sec=self._cfg.takeover_resume_sec, stuck_sec=self._cfg.stuck_sec)
+        try:
+            while True:
+                self._heartbeat()
+                if self._cancel.cancelled:
+                    return self._finish(TerminationReason.USER_STOPPED, self._cancel.reason)
+                if self._pause.paused:
+                    self._input.release_all()
+                    if self._maybe_auto_resume():
+                        continue
+                    self._sleep(self._cfg.poll_interval, self._cancel)
                     continue
-                if is_defeat(fresh) and not self._defeat_passthrough():
+                if self._pause.generation != self._pause_gen:
+                    self._after_resume(workflow)
+                view = self._carry
+                self._carry = None
+                if view is None:
+                    view = self._observe()
+                if isinstance(view, RunResult):
+                    return view
+                if view is None:  # 取消，回到迴圈頂端處理
+                    continue
+                if is_defeat(view) and not self._defeat_passthrough():
                     return self._finish(TerminationReason.DEFEAT, "defeat_scene")
-                if fresh.scene != view.scene:  # 畫面已換：舊決策作廢，用新畫面重新決策
-                    self._trace.event("stale_decision", scene=view.scene, now=fresh.scene,
-                                      reason=getattr(step, "reason", ""))
-                    self._carry = fresh
+                verdict = self._progress.observe(view.scene)
+                if verdict:
+                    self._save_stuck_evidence(f"progress_{verdict.reason.value}", verdict.detail)
+                    return self._finish(verdict.reason, verdict.detail)
+                self._steps += 1
+                step = workflow.step(view)
+                self._trace.event(
+                    "decision", scene=view.scene, step=type(step).__name__,
+                    reason=getattr(step, "reason", getattr(step, "detail", "")),
+                )
+                self._log("decision", scene=view.scene, step=type(step).__name__,
+                          reason=getattr(step, "reason", getattr(step, "detail", "")))
+                if isinstance(step, Stop):
+                    return self._finish(step.reason, step.detail)
+                if isinstance(step, Finished):
+                    return self._finish(TerminationReason.COMPLETED, step.detail)
+                if isinstance(step, Wait):
+                    self._sleep(step.seconds, self._cancel)
                     continue
-            result = self._act(view, step)
-            if result is not None:
-                return result
+                if self._clock() - view.frame.timestamp > self._cfg.recheck_after:
+                    # 決策太久（商店／事件 OCR 實測可達 11 秒）：送出前重看一次（Codex 審查 #1）
+                    fresh = self._observe()
+                    if isinstance(fresh, RunResult):
+                        return fresh
+                    if fresh is None:
+                        continue
+                    if is_defeat(fresh) and not self._defeat_passthrough():
+                        return self._finish(TerminationReason.DEFEAT, "defeat_scene")
+                    if fresh.scene != view.scene:  # 畫面已換：舊決策作廢，用新畫面重新決策
+                        self._trace.event("stale_decision", scene=view.scene, now=fresh.scene,
+                                          reason=getattr(step, "reason", ""))
+                        self._log("stale_decision", scene=view.scene, now=fresh.scene)
+                        self._carry = fresh
+                        continue
+                result = self._act(view, step)
+                if result is not None:
+                    return result
+        finally:
+            self._stop_watchdog()
 
     def _defeat_passthrough(self) -> bool:
         """工作流自己處理戰敗時回 True（每輪只記一次 trace 事件並通知）；否則呼叫端要立即停止。"""
@@ -184,6 +224,78 @@ class Controller:
         return True
 
     # ---------------- 觀察 ----------------
+    def _maybe_auto_resume(self) -> bool:
+        idle_sec = self._cfg.takeover_resume_sec
+        if idle_sec <= 0 or not self._pause.paused or self._cancel.cancelled:
+            return False
+        now = self._clock()
+        if (now - self._pause.last_takeover_at) < idle_sec:
+            return False
+        if (now - self._last_fg_attempt) < 5.0:
+            return False
+        self._last_fg_attempt = now
+        if not self._bring_foreground():
+            self._trace.event("auto_resume_blocked", reason="foreground_failed")
+            return False
+        if self._pause.auto_resume(idle_sec, self._clock()):
+            self._trace.event("auto_resume", idle_sec=idle_sec)
+            return True
+        return False
+
+    def _start_watchdog(self) -> None:
+        sec = self._cfg.stuck_sec
+        if sec <= 0:
+            return
+        self._watchdog_stop.clear()
+        self._watchdog = threading.Thread(target=self._watchdog_loop, name="controller-watchdog", daemon=True)
+        self._watchdog.start()
+
+    def _stop_watchdog(self) -> None:
+        self._watchdog_stop.set()
+        t = self._watchdog
+        if t is not None:
+            t.join(timeout=1.0)
+
+    def _watchdog_loop(self) -> None:
+        sec = self._cfg.stuck_sec
+        while not self._watchdog_stop.wait(5.0):
+            if self._cancel.cancelled:
+                return
+            idle = self._clock() - self._last_heartbeat
+            if idle < sec:
+                continue
+            detail = f"idle_{idle:.1f}s"
+            self._log("watchdog stuck", idle_sec=round(idle, 1), scene=self._last_key_scene, acts=self._acts, steps=self._steps)
+            self._save_stuck_evidence("watchdog", detail, once=True)
+            try:
+                import faulthandler
+                p = self._trace.dir / "stuck_traceback.txt"
+                p.parent.mkdir(parents=True, exist_ok=True)
+                with open(p, "a", encoding="utf-8") as f:
+                    f.write(f"\n=== watchdog stuck {detail} scene={self._last_key_scene} acts={self._acts} steps={self._steps} ===\n")
+                    faulthandler.dump_traceback(file=f, all_threads=True)
+            except Exception:
+                pass
+            try:
+                self._trace.dump(f"watchdog_stuck:{detail}")
+            except Exception:
+                pass
+            return
+
+    def _save_stuck_evidence(self, kind: str, detail: str = "", *, once: bool = False) -> None:
+        if once and self._stuck_dumped:
+            return
+        if once:
+            self._stuck_dumped = True
+        frame = self._last_frame
+        path = None
+        if frame is not None:
+            try:
+                path = self._trace.save_image(f"stuck_{kind}", frame, subdir="stuck")
+            except Exception:
+                path = None
+        self._log("stuck evidence", kind=kind, detail=detail, image=str(path) if path else "")
+
     def _after_resume(self, workflow: Workflow) -> None:
         self._pause_gen = self._pause.generation
         self._carry = None
@@ -191,16 +303,20 @@ class Controller:
         self._progress.reset()
         workflow.on_resume()
         self._trace.event("resumed")
+        self._log("resumed")
 
     def _observe(self) -> View | RunResult | None:
         err = ""
         for _ in range(max(1, self._cfg.capture_retries)):
+            self._heartbeat("capture")
             res = self._capture.capture()
             if res.ok:
                 return self._make_view(res)
             err = res.error
+            self._log("capture failed", error=err)
             if self._sleep(0.2, self._cancel):
                 return None
+        self._save_stuck_evidence("capture_failed", err)
         return self._finish(TerminationReason.UNKNOWN, f"capture_failed:{err}")
 
     def _make_view(self, res) -> View:
@@ -213,6 +329,7 @@ class Controller:
         frame = Frame(self._frame_id, self._clock(), snap, img)
         ctx = FrameContext(frame)
         obs = self._sensor.observe(ctx)
+        self._last_frame = frame.raw
         self._trace.add_frame(frame.frame_id, frame.raw)
         extra: dict = {}
         if obs.scene != self._last_key_scene:  # 場景切換：存一張關鍵幀
@@ -225,6 +342,7 @@ class Controller:
             ambiguous=obs.evidence.get("ambiguous", False),
             hits=_box_hits(obs.evidence.get("hits")), **extra,
         )
+        self._heartbeat("observe")
         return View(frame, obs, ctx, self._sensor)
 
     # ---------------- 動作與驗證 ----------------
@@ -234,6 +352,7 @@ class Controller:
         target = act.key if act.kind is ActionKind.KEY else (act.point, act.point2)
         verdict = self._progress.acted((view.scene, act.kind.value, target))
         if verdict:
+            self._save_stuck_evidence(f"progress_{verdict.reason.value}", verdict.detail)
             return self._finish(verdict.reason, verdict.detail)
         frame = view.frame
         intent = ActionIntent(
@@ -251,10 +370,13 @@ class Controller:
             self._progress.unacted()  # 沒送出的動作不算「重複動作」（live 12/03：繼續後遊戲不在前景，拒絕 4 次被判卡住）
             if e.reason == "paused":  # 送出途中被接管：動作作廢，等「繼續」後重新觀察
                 self._trace.event("act_rejected", reason="paused")
+                self._log("act rejected", reason="paused")
                 return None
             self._rejects += 1
             self._trace.event("act_rejected", reason=e.reason, n=self._rejects)
+            self._log("act rejected", reason=e.reason, n=self._rejects)
             if self._rejects > self._cfg.max_rejects:
+                self._save_stuck_evidence("action_rejected", e.reason)
                 return self._finish(TerminationReason.UNKNOWN, f"action_rejected:{e.reason}")
             self._sleep(0.5, self._cancel)
             return None
@@ -262,8 +384,10 @@ class Controller:
         self._acts += 1
         self._trace.event("act", frame=frame.frame_id, act_kind=act.kind.value, point=act.point,
                           key=act.key, reason=act.reason, expect=act.expect.description)
+        self._log("act", act_kind=act.kind.value, point=act.point, key=act.key, reason=act.reason)
         self._trace.keyframe(f"act_{act.reason}", frame.raw)  # 動作當下看到的畫面（決策依據）
         self.intents.append(intent)
+        self._heartbeat("act")
         if self._cfg.max_acts is not None and self._acts >= self._cfg.max_acts:
             return self._finish(TerminationReason.COMPLETED, "max_acts_reached")
         lo, hi = self._cfg.act_delay
@@ -281,12 +405,15 @@ class Controller:
         if status == "paused":
             return None
         if status == "capture_failed":
+            self._save_stuck_evidence("verify_capture_failed", str(last))
             return self._finish(TerminationReason.UNKNOWN, f"capture_failed:{last}")
         self._failures += 1
         self._carry = last
         self._trace.event("postcondition_failed", expect=act.expect.description, n=self._failures)
+        self._log("postcondition failed", expect=act.expect.description, n=self._failures, retryable=act.retryable)
         if act.retryable and self._failures <= self._cfg.max_retries:
             return None
+        self._save_stuck_evidence("postcondition_failed", act.expect.description or act.reason)
         return self._finish(
             TerminationReason.UNKNOWN, f"postcondition_failed:{act.expect.description or act.reason}"
         )
@@ -325,6 +452,7 @@ class Controller:
     # ---------------- 結束 ----------------
     def _finish(self, reason: TerminationReason, detail: str = "") -> RunResult:
         """先關輸入（鎖存閘門）→ trace dump → 非同步通知；後兩者失敗都不影響停止。"""
+        self._log("finish", reason=reason.value, detail=detail, acts=self._acts, steps=self._steps)
         self._cancel.cancel(reason.value)
         self._input.halt()
         dump: Path | None = None

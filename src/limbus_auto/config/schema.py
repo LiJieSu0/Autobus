@@ -52,6 +52,7 @@ class Settings:
     theme_refresh_max: int = 3  # 主題包三張都是黑名單時，每輪最多按幾次 Refresh（開場星光 1-4 給 3 次，使用者 2026-12-04）
     shop_keyword_refresh_min_cost: int = 600  # Cost 至少這麼多才用一次 Keyword Refresh
     act_delay: list[float] = field(default_factory=lambda: [0.5, 1.3])  # 每個動作後隨機停頓秒數 [min, max]
+    takeover_resume_sec: float = 3.0  # 真人接管後停止操作幾秒自動繼續；0 = 只手動
     settlement_consume: bool = True
     auto_fit_window: bool = True
     language: str = "en"
@@ -81,6 +82,8 @@ def validate(s: Settings) -> None:
         raise ConfigError(f"starlight_picks must be card numbers 1..10: {s.starlight_picks}")
     if len(s.act_delay) != 2 or not 0 <= s.act_delay[0] <= s.act_delay[1]:
         raise ConfigError(f"act_delay must be [min, max] with 0 <= min <= max: {s.act_delay}")
+    if not isinstance(s.takeover_resume_sec, (int, float)) or isinstance(s.takeover_resume_sec, bool) or s.takeover_resume_sec < 0:
+        raise ConfigError(f"takeover_resume_sec must be >= 0: {s.takeover_resume_sec!r}")
     if s.shop_refresh_max < 0:
         raise ConfigError("shop_refresh_max must be >= 0")
     if s.theme_refresh_max < 0:

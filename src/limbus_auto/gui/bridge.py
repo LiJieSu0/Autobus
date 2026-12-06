@@ -124,6 +124,17 @@ class Bridge:
         self._append_log("stop requested (GUI)")
         return {"ok": True}
 
+    def shutdown(self) -> None:
+        """視窗關閉時呼叫：停止 session 並等背景執行緒收尾，避免殘留 hook/輸入執行緒。"""
+        s = self._session
+        if s is None:
+            return
+        try:
+            s.stop()
+            s.join(timeout=5)
+        except Exception:
+            pass
+
     def resume(self) -> dict:
         s = self._session
         if s is None or not s.status().get("paused"):

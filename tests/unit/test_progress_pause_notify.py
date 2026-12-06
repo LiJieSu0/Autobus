@@ -92,11 +92,11 @@ def test_reset_clears_history():
 
 
 # ---------------- pause ----------------
-def test_takeover_pauses_and_releases_input():
+def test_takeover_pauses_without_releasing_input_in_hook():
     inp = FakeInput()
     p = PauseController(inp)
     p.takeover()
-    assert p.paused and inp.released == 1 and p.reason.startswith("user_takeover")
+    assert p.paused and inp.released == 0 and p.reason.startswith("user_takeover")
 
 
 def test_takeover_records_event_source():
@@ -106,6 +106,43 @@ def test_takeover_records_event_source():
     p = PauseController(FakeInput())
     p.takeover(Ev())
     assert p.reason == "user_takeover:mouse"
+
+
+def test_takeover_records_timestamp():
+    clock = VirtualClock()
+    p = PauseController(FakeInput(), clock=clock)
+    clock.advance(1.5)
+    p.takeover()
+    assert p.last_takeover_at == 1.5
+
+
+def test_auto_resume_only_after_idle():
+    clock = VirtualClock()
+    p = PauseController(FakeInput(), clock=clock)
+    p.takeover()
+    assert not p.auto_resume(3.0, clock())
+    clock.advance(2.9)
+    assert not p.auto_resume(3.0, clock())
+    clock.advance(0.1)
+    assert p.auto_resume(3.0, clock())
+    assert not p.paused and p.generation == 1
+
+
+def test_auto_resume_noop_when_not_paused():
+    clock = VirtualClock()
+    p = PauseController(FakeInput(), clock=clock)
+    assert not p.auto_resume(3.0, clock())
+
+
+def test_auto_resume_race_new_takeover_resets_idle():
+    clock = VirtualClock()
+    p = PauseController(FakeInput(), clock=clock)
+    p.takeover()
+    clock.advance(3.0)
+    p.takeover()  # 模擬前景切換期間又有真人輸入
+    assert not p.auto_resume(3.0, clock())
+    clock.advance(3.0)
+    assert p.auto_resume(3.0, clock())
 
 
 def test_resume_bumps_generation_only_once():
